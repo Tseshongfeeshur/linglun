@@ -1,0 +1,201 @@
+import 'package:linglun/core/layout/window_layout.dart';
+import 'package:linglun/features/sources/sources_provider.dart';
+import 'package:linglun/features/library/tracks_provider.dart';
+import 'package:linglun/core/drawer/drawer_menu_button.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:linglun/features/sources/scanner/utils/platforms/platform_file_utils.dart';
+import 'package:linglun/core/widgets/show_snack_bar.dart';
+import 'package:linglun/features/sources/widgets/show_scanning_dialog.dart';
+import 'package:path/path.dart' as p;
+
+/// 歌曲来源页：勾选扫描哪些目录（系统音乐目录 + 自定义目录），
+/// 点右下角按钮开始扫描，结果整体替换全局曲库。
+class Sources extends ConsumerStatefulWidget {
+  final bool? hideDrawerButton;
+  const new({super.key, this.hideDrawerButton});
+
+  @override
+  ConsumerState<Sources> createState() => _TrackSourcesState();
+}
+
+class _TrackSourcesState extends ConsumerState<Sources> {
+  late PlatformFileUtils utils;
+  ({String name, String? path}) platformPath = (name: '', path: null);
+
+  Future<void> initPlatformPath() async {
+    // 获取
+    final result = await utils.getPlatformMusicPath();
+    setState(() => platformPath = (name: result.name, path: result.path));
+    final sources = await ref.read(sourcesProvider.future);
+
+    // 若获取到且表中不含，则更新表
+    if (result.path != null && !sources.containsKey(result.path)) {
+      final sourceRepo = ref.read(sourcesRepoProvider);
+      sourceRepo.insert(result.path!, false);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    utils = createPlatformFileUtils();
+    initPlatformPath();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loader = ref.watch(sourcesProvider);
+    final sourceRepo = ref.read(sourcesRepoProvider);
+
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: AppBar(
+        leading:
+            (context.layout == WindowLayout.phone &&
+                widget.hideDrawerButton != true)
+            ? const DrawerMenuButton()
+            : null,
+        title: const Text('歌曲来源'),
+      ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: loader.when(
+            data: (data) => ListView(
+              children: [
+                if (platformPath.path != null)
+                  Column(
+                    children: [
+                      ListTile(
+                        minTileHeight: 0,
+                        minVerticalPadding: 0,
+                        title: Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: Text(
+                            '系统媒体库',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface
+                                  .withAlpha(180),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ),
+                      CheckboxListTile(
+                        secondary: const Icon(Icons.folder_special),
+                        title: Text(platformPath.name),
+                        subtitle: platformPath.path == null
+                            ? null
+                            : Text(platformPath.path!),
+                        value: data[platformPath.path],
+                        onChanged: (value) => sourceRepo.update(
+                          platformPath.path!,
+                          value ?? false,
+                        ),
+                      ),
+                    ],
+                  ),
+                ListTile(
+                  minTileHeight: 0,
+                  minVerticalPadding: 0,
+                  title: Padding(
+                    padding: const EdgeInsets.only(top: 10, bottom: 4),
+                    child: Text(
+                      '自定义文件夹',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface
+                            .withAlpha(180),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.add),
+                  title: const Text('添加文件夹'),
+                  onTap: () async {
+                    var uri = await utils.getDirectory();
+                    if (uri == null) {
+                      if (context.mounted) {
+                        showSnackBar(context, Icons.warning, '未选择任何文件夹');
+                      }
+                      return;
+                    }
+                    sourceRepo.insert(uri, true);
+                  },
+                ),
+                ...data.entries
+                    // 除去系统路径
+                    .where((i) => i.key != platformPath.path)
+                    .map(
+                      (item) => Dismissible(
+                        key: Key(item.key),
+                        background: Container(
+                          color: Theme.of(context).colorScheme.errorContainer,
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 16),
+                              child: Icon(
+                                Icons.delete_forever,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onErrorContainer,
+                              ),
+                            ),
+                          ),
+                        ),
+                        direction: DismissDirection.endToStart,
+                        onDismissed: (_) => sourceRepo.delete(item.key),
+                        child: CheckboxListTile(
+                          secondary: const Icon(Icons.folder),
+                          title: Text(p.basename(item.key)),
+                          subtitle: Text(utils.getSourceKeyFromUri(item.key)),
+                          value: item.value,
+                          onChanged: (value) =>
+                              sourceRepo.update(item.key, value ?? false),
+                        ),
+                      ),
+                    ),
+              ],
+            ),
+            error: (e, _) => Text(e.toString()),
+            loading: () => const Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          final existing = await ref.read(tracksProvider.future);
+
+          // 弹窗取消时返回 null，tracksProvider.update 会忽略它。
+          final uris = await ref.read(sourcesProvider.future);
+          if (context.mounted) {
+            final events = await showScanningDialog(
+              context,
+              uris.keys.where((element) => uris[element] ?? false).toSet(),
+              existing,
+            );
+            if (events != null) {
+              try {
+                await ref
+                    .read(trackRepoProvider)
+                    .update(events.parsed, events.skipped, events.missed);
+              } catch (e) {
+                if (context.mounted) {
+                  showSnackBar(context, Icons.error, e.toString());
+                }
+              }
+            }
+          }
+        },
+        isExtended: true,
+        icon: const Icon(Icons.refresh),
+        label: const Text('刷新曲库'),
+      ),
+    );
+  }
+}
