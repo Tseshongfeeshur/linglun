@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:linglun/data/database/tables/albums.dart';
+import 'package:linglun/data/database/tables/library/albums.dart';
 
 class Tracks extends Table {
   // ====== 标识 ======

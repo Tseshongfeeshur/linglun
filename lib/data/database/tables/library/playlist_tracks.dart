@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:linglun/data/database/tables/playlists.dart';
-import 'package:linglun/data/database/tables/tracks.dart';
+import 'package:linglun/data/database/tables/library/playlists.dart';
+import 'package:linglun/data/database/tables/library/tracks.dart';
 
 class PlaylistTracks extends Table {
   IntColumn get playlistId =>

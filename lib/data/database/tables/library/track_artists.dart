@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:linglun/data/database/tables/artists.dart';
-import 'package:linglun/data/database/tables/tracks.dart';
+import 'package:linglun/data/database/tables/library/artists.dart';
+import 'package:linglun/data/database/tables/library/tracks.dart';
 
 class TrackArtists extends Table {
   IntColumn get trackId =>

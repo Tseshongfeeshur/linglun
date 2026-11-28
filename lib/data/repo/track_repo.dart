@@ -5,7 +5,7 @@ import 'package:linglun/data/models/track_info.dart';
 import 'package:linglun/data/track_scanner/models/parse_event.dart';
 import 'package:linglun/data/track_scanner/utils/collation_of.dart';
 
-class Repo {
+class TrackRepo {
   final LinglunDatabase db;
   new(this.db);
 
@@ -251,14 +251,11 @@ class Repo {
     return result;
   }
 
-  Stream<List<TrackInfo>> watchTracks() {
-    final dataStream = db
-        .customSelect(
-          'SELECT 1',
-          readsFrom: {db.tracks, db.artists, db.albums, db.trackArtists},
-        )
-        .watch()
-        .asyncMap((_) => _loadTracks());
-    return dataStream;
-  }
+  Stream<List<TrackInfo>> watchTracks() => db
+      .customSelect(
+        'SELECT 1',
+        readsFrom: {db.tracks, db.artists, db.albums, db.trackArtists},
+      )
+      .watch()
+      .asyncMap((_) => _loadTracks());
 }

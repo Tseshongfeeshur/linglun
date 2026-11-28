@@ -41,35 +41,32 @@ class _TrackLibState extends ConsumerState<TrackLib> {
           ),
         ],
       ),
-      // 列表限宽 960 并顶部居中（TrackSources 页里没有居中，两页不一致）。
-      body: loader.when(
-        data: (data) => data.isEmpty
-            ? Center(
-                child: FilledButton(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: ((context) =>
-                          const TrackSources(hideDrawerButton: true)),
+      // 列表限宽 960 并顶部居中。
+      body: Align(
+        alignment: AlignmentGeometry.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: loader.when(
+            data: (data) => data.isEmpty
+                ? Center(
+                    child: FilledButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: ((context) =>
+                              const TrackSources(hideDrawerButton: true)),
+                        ),
+                      ),
+                      child: const Text('扫描歌曲'),
                     ),
-                  ),
-                  child: const Text('扫描歌曲'),
-                ),
-              )
-            : Align(
-                alignment: AlignmentGeometry.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  child: TrackListView(
-                    groupedTracks: data,
-                    sortConfig: sortConfig,
-                  ),
-                ),
-              ),
-        error: (err, _) {
-          return Text(err.toString());
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
+                  )
+                : TrackListView(groupedTracks: data, sortConfig: sortConfig),
+            error: (err, _) {
+              return Text(err.toString());
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+          ),
+        ),
       ),
     );
   }

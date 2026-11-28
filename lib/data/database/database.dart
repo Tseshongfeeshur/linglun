@@ -1,16 +1,25 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:linglun/data/database/tables/albums.dart';
-import 'package:linglun/data/database/tables/artists.dart';
-import 'package:linglun/data/database/tables/playlist_tracks.dart';
-import 'package:linglun/data/database/tables/playlists.dart';
-import 'package:linglun/data/database/tables/track_artists.dart';
-import 'package:linglun/data/database/tables/tracks.dart';
+import 'package:linglun/data/database/tables/library/albums.dart';
+import 'package:linglun/data/database/tables/library/artists.dart';
+import 'package:linglun/data/database/tables/library/playlist_tracks.dart';
+import 'package:linglun/data/database/tables/library/playlists.dart';
+import 'package:linglun/data/database/tables/library/track_artists.dart';
+import 'package:linglun/data/database/tables/library/tracks.dart';
+import 'package:linglun/data/database/tables/track_sources/sources.dart';
 
 part 'database.g.dart';
 
 @DriftDatabase(
-  tables: [Tracks, Albums, Artists, TrackArtists, Playlists, PlaylistTracks],
+  tables: [
+    Tracks,
+    Albums,
+    Artists,
+    TrackArtists,
+    Playlists,
+    PlaylistTracks,
+    Sources,
+  ],
 )
 class LinglunDatabase extends _$LinglunDatabase {
   new([QueryExecutor? executor]) : super(executor ?? _openConnection());

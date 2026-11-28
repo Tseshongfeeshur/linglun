@@ -1,5 +1,5 @@
 import 'package:linglun/data/models/window_layout.dart';
-import 'package:linglun/states/repo_provider.dart';
+import 'package:linglun/states/sources/sources_provider.dart';
 import 'package:linglun/states/tracks_provider.dart';
 import 'package:linglun/ui/widgets/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,36 +22,33 @@ class TrackSources extends ConsumerStatefulWidget {
 
 class _TrackSourcesState extends ConsumerState<TrackSources> {
   late PlatformFileUtils utils;
-  ({String name, String? path, bool ticked}) platformPath = (
-    name: '',
-    path: null,
-    ticked: false,
-  );
+  ({String name, String? path}) platformPath = (name: '', path: null);
 
-  Future<void> getPlatformPath() async {
+  Future<void> initPlatformPath() async {
+    // 获取
     final result = await utils.getPlatformMusicPath();
-    var path = result.path;
+    setState(() => platformPath = (name: result.name, path: result.path));
+    final sources = await ref.read(sourcesProvider.future);
 
-    if (context.mounted && path != null) {
-      setState(
-        () => platformPath = (name: result.name, path: path, ticked: true),
-      );
+    // 若获取到且表中不含，则更新表
+    if (result.path != null && !sources.containsKey(result.path)) {
+      final sourceRepo = ref.read(sourcesRepoProvider);
+      sourceRepo.insert(result.path!, false);
     }
   }
-
-  // 自定义来源：路径/URI → 是否勾选。
-  // TODO: 来源列表和勾选状态只在内存里，后续需要接入 Drift。
-  Map<String, bool> userUris = {};
 
   @override
   void initState() {
     super.initState();
     utils = createPlatformFileUtils();
-    getPlatformPath();
+    initPlatformPath();
   }
 
   @override
   Widget build(BuildContext context) {
+    final loader = ref.watch(sourcesProvider);
+    final sourceRepo = ref.read(sourcesRepoProvider);
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
@@ -66,107 +63,107 @@ class _TrackSourcesState extends ConsumerState<TrackSources> {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
-          child: ListView(
-            children: [
-              if (platformPath.path != null)
-                Column(
-                  children: [
-                    ListTile(
-                      minTileHeight: 0,
-                      minVerticalPadding: 0,
-                      title: Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Text(
-                          '系统媒体库',
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface
-                                .withAlpha(180),
-                            fontSize: 14,
+          child: loader.when(
+            data: (data) => ListView(
+              children: [
+                if (platformPath.path != null)
+                  Column(
+                    children: [
+                      ListTile(
+                        minTileHeight: 0,
+                        minVerticalPadding: 0,
+                        title: Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: Text(
+                            '系统媒体库',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface
+                                  .withAlpha(180),
+                              fontSize: 14,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    CheckboxListTile(
-                      secondary: const Icon(Icons.folder_special),
-                      title: Text(platformPath.name),
-                      subtitle: platformPath.path == null
-                          ? null
-                          : Text(platformPath.path!),
-                      value: platformPath.ticked,
-                      onChanged: (value) => setState(
-                        () => platformPath = (
-                          name: platformPath.name,
-                          path: platformPath.path,
-                          ticked: value ?? false,
+                      CheckboxListTile(
+                        secondary: const Icon(Icons.folder_special),
+                        title: Text(platformPath.name),
+                        subtitle: platformPath.path == null
+                            ? null
+                            : Text(platformPath.path!),
+                        value: data[platformPath.path],
+                        onChanged: (value) => sourceRepo.update(
+                          platformPath.path!,
+                          value ?? false,
                         ),
                       ),
-                      // 外层 if 已保证 path != null，这里的判空和 enabled 条件恒成立，是死代码。
-                      enabled: platformPath.path != null,
-                    ),
-                  ],
-                ),
-              ListTile(
-                minTileHeight: 0,
-                minVerticalPadding: 0,
-                title: Padding(
-                  padding: const EdgeInsets.only(top: 10, bottom: 4),
-                  child: Text(
-                    '自定义文件夹',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface
-                          .withAlpha(180),
-                      fontSize: 14,
+                    ],
+                  ),
+                ListTile(
+                  minTileHeight: 0,
+                  minVerticalPadding: 0,
+                  title: Padding(
+                    padding: const EdgeInsets.only(top: 10, bottom: 4),
+                    child: Text(
+                      '自定义文件夹',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface
+                            .withAlpha(180),
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.add),
-                title: const Text('添加文件夹'),
-                onTap: () async {
-                  var uri = await utils.getDirectory();
-                  if (uri == null) {
-                    if (context.mounted) {
-                      showSnackBar(context, Icons.warning, '未选择任何文件夹');
+                ListTile(
+                  leading: const Icon(Icons.add),
+                  title: const Text('添加文件夹'),
+                  onTap: () async {
+                    var uri = await utils.getDirectory();
+                    if (uri == null) {
+                      if (context.mounted) {
+                        showSnackBar(context, Icons.warning, '未选择任何文件夹');
+                      }
+                      return;
                     }
-                    return;
-                  }
-                  setState(() => userUris.addAll({uri: true}));
-                },
-              ),
-              ...userUris.keys.map(
-                (uri) => Dismissible(
-                  key: Key(uri),
-                  background: Container(
-                    color: Theme.of(context).colorScheme.errorContainer,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 16),
-                        child: Icon(
-                          Icons.delete_forever,
-                          color: Theme.of(context).colorScheme.onErrorContainer,
+                    sourceRepo.insert(uri, true);
+                  },
+                ),
+                ...data.entries
+                    // 除去系统路径
+                    .where((i) => i.key != platformPath.path)
+                    .map(
+                      (item) => Dismissible(
+                        key: Key(item.key),
+                        background: Container(
+                          color: Theme.of(context).colorScheme.errorContainer,
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 16),
+                              child: Icon(
+                                Icons.delete_forever,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onErrorContainer,
+                              ),
+                            ),
+                          ),
+                        ),
+                        direction: DismissDirection.endToStart,
+                        onDismissed: (_) => sourceRepo.delete(item.key),
+                        child: CheckboxListTile(
+                          secondary: const Icon(Icons.folder),
+                          title: Text(p.basename(item.key)),
+                          subtitle: Text(utils.getSourceKeyFromUri(item.key)),
+                          value: item.value,
+                          onChanged: (value) =>
+                              sourceRepo.update(item.key, value ?? false),
                         ),
                       ),
                     ),
-                  ),
-                  direction: DismissDirection.endToStart,
-                  onDismissed: (_) => setState(() => userUris.remove(uri)),
-                  child: CheckboxListTile(
-                    secondary: const Icon(Icons.folder),
-                    title: Text(p.basename(uri)),
-                    subtitle: Text(utils.getSourceKeyFromUri(uri)),
-                    value: userUris[uri],
-                    onChanged: (value) {
-                      setState(() {
-                        userUris[uri] = value ?? false;
-                      });
-                    },
-                    enabled: userUris[uri] != null,
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
+            error: (e, _) => Text(e.toString()),
+            loading: () => const Center(child: CircularProgressIndicator()),
           ),
         ),
       ),
@@ -175,16 +172,17 @@ class _TrackSourcesState extends ConsumerState<TrackSources> {
           final existing = await ref.read(tracksProvider.future);
 
           // 弹窗取消时返回 null，tracksProvider.update 会忽略它。
+          final uris = await ref.read(sourcesProvider.future);
           if (context.mounted) {
-            final events = await showScanningDialog(context, {
-              if (platformPath.ticked && platformPath.path != null)
-                platformPath.path!,
-              ...userUris.keys.where((element) => userUris[element] ?? false),
-            }, existing);
+            final events = await showScanningDialog(
+              context,
+              uris.keys.where((element) => uris[element] ?? false).toSet(),
+              existing,
+            );
             if (events != null) {
               try {
                 await ref
-                    .read(repoProvider)
+                    .read(trackRepoProvider)
                     .update(events.parsed, events.skipped, events.missed);
               } catch (e) {
                 if (context.mounted) {
