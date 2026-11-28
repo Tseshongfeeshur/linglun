@@ -5,14 +5,14 @@ import 'package:linglun/features/library/track_sort.dart';
 import 'package:linglun/core/database/database_provider.dart';
 
 // 与仓库通信
-final trackRepoProvider = Provider<TrackRepo>((ref) {
+final tracksRepoProvider = Provider<TracksRepo>((ref) {
   final db = ref.watch(databaseProvider);
-  return TrackRepo(db);
+  return TracksRepo(db);
 });
 
 /// 全局曲库（含被标记 removed 的曲目）监听
 final tracksProvider = StreamProvider<List<TrackInfo>>(
-  (ref) => ref.watch(trackRepoProvider).watchTracks(),
+  (ref) => ref.watch(tracksRepoProvider).watchTracks(),
 );
 
 final groupedTracksProvider = Provider.autoDispose

@@ -182,7 +182,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
             if (events != null) {
               try {
                 await ref
-                    .read(trackRepoProvider)
+                    .read(tracksRepoProvider)
                     .update(events.parsed, events.skipped, events.missed);
               } catch (e) {
                 if (context.mounted) {

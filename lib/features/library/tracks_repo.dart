@@ -6,7 +6,7 @@ import 'package:linglun/features/library/track_info.dart';
 import 'package:linglun/features/sources/scanner/events/parse_event.dart';
 import 'package:linglun/core/text/collation_of.dart';
 
-class TrackRepo {
+class TracksRepo {
   final LinglunDatabase db;
   new(this.db);
 
