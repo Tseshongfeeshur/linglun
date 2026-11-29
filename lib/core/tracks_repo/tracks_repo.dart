@@ -221,7 +221,8 @@ class TracksRepo {
     }
 
     final result = trackRows.map((row) {
-      final artistIds = trackArtistMap[row.id];
+      var artistIds = trackArtistMap[row.id];
+      if (artistIds?.isEmpty ?? false) artistIds = null;
       final album = albumMap[row.albumId];
 
       return TrackInfo(
@@ -230,12 +231,16 @@ class TracksRepo {
         titleCollation: Collation(group: row.titleGroup, sort: row.titleSort),
         artists: artistIds?.map((i) => artistMap[i]!.name).toList() ?? [],
 
-        artistCollation: artistIds == null
-            ? collationOfNullable(null)
-            : Collation(
-                group: artistMap[artistIds[0]]!.nameGroup,
-                sort: artistMap[artistIds[0]]!.nameSort,
-              ),
+        artistCollations:
+            artistIds
+                ?.map(
+                  (i) => Collation(
+                    group: artistMap[i]!.nameGroup,
+                    sort: artistMap[i]!.nameSort,
+                  ),
+                )
+                .toList() ??
+            [collationOfNullable(null)],
         album: album?.title,
         albumCollation: album == null
             ? collationOfNullable(null)

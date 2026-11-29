@@ -36,7 +36,7 @@ void showTrackInfoBottomSheet(
               TextSpan(text: '\n艺术家：', style: _headStyle()),
               TextSpan(text: track.artists.join(' / ')),
               TextSpan(
-                text: '（${track.artistCollation.sort}）',
+                text: '（${track.artistCollations.sort}）',
                 style: _descStyle(context),
               ),
               TextSpan(text: '\n专辑：', style: _headStyle()),

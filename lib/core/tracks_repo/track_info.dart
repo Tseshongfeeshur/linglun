@@ -11,9 +11,9 @@ class TrackInfo {
   final Collation titleCollation;
 
   // artists 不可空，无艺术家时为空列表。
-  // artistCollation 依据为首位歌手，仅供歌曲排序使用。
+  // artistCollation 必须非空列表，因为排序依靠 first。
   final List<String> artists;
-  final Collation artistCollation;
+  final List<Collation> artistCollations;
 
   final String? album;
   final Collation albumCollation;
@@ -42,7 +42,7 @@ class TrackInfo {
     required this.title,
     required this.titleCollation,
     required this.artists,
-    required this.artistCollation,
+    required this.artistCollations,
     this.album,
     required this.albumCollation,
     this.albumArtist,
@@ -65,7 +65,7 @@ class TrackInfo {
     String? title,
     Collation? titleCollation,
     List<String>? artists,
-    Collation? artistCollation,
+    List<Collation>? artistCollations,
     String? album,
     Collation? albumCollation,
     String? albumArtist,
@@ -84,7 +84,7 @@ class TrackInfo {
       title: title ?? this.title,
       titleCollation: titleCollation ?? this.titleCollation,
       artists: artists ?? this.artists,
-      artistCollation: artistCollation ?? this.artistCollation,
+      artistCollations: artistCollations ?? this.artistCollations,
       album: album ?? this.album,
       albumCollation: albumCollation ?? this.albumCollation,
       albumArtist: albumArtist ?? this.albumArtist,

@@ -27,7 +27,7 @@ enum TrackSort {
   /// 不分组的排序依据返回 null。
   String? groupSource(TrackInfo m) => switch (this) {
     TrackSort.title => m.titleCollation.group,
-    TrackSort.artists => m.artistCollation.group,
+    TrackSort.artists => m.artistCollations.first.group,
     TrackSort.album => m.albumCollation.group,
     _ => null,
   };
@@ -68,7 +68,10 @@ List<TrackInfo> sortTracks(List<TrackInfo> list, SortConfig sortConfig) {
       );
     case TrackSort.artists:
       result.sort(
-        (a, b) => compareCollations(a.artistCollation, b.artistCollation),
+        (a, b) => compareCollations(
+          a.artistCollations.first,
+          b.artistCollations.first,
+        ),
       );
     case TrackSort.album:
       result.sort(
