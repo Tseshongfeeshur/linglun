@@ -65,14 +65,16 @@ class _TracksListViewState extends State<TracksListView> {
                       );
                       if (selectedLetter == null) return;
 
-                      itemScrollController.scrollTo(
-                        index: (items.firstWhere((item) {
-                          if (item is! TrackListGroupHead) return false;
-                          return item.group == selectedLetter;
-                        }) as TrackListGroupHead).index,
-                        duration: 400.ms,
-                        curve: Curves.easeInOutCubic,
+                      final listIndex = items.indexWhere(
+                        (i) => i is TrackListGroupHead,
                       );
+                      if (listIndex != -1) {
+                        itemScrollController.scrollTo(
+                          index: listIndex,
+                          duration: 400.ms,
+                          curve: Curves.easeInOutCubic,
+                        );
+                      }
                     },
                   );
               }
