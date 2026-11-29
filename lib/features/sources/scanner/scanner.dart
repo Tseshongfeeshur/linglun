@@ -4,7 +4,7 @@ import 'package:linglun/core/tracks_repo/new_track_info.dart';
 import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 import 'package:linglun/features/sources/scanner/events/parse_event.dart';
-import 'package:linglun/features/sources/scanner/utils/platforms/platform_file_utils.dart';
+import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:linglun/core/tracks_repo/track_info.dart';
@@ -34,7 +34,7 @@ const _extensions = {
 /// 平台相关的部分（遍历方式、读标签）都在 PlatformFileUtils 里。
 class Scanner {
   Stream<DiscoverEvent> discover(
-    PlatformFileUtils utils,
+    PlatformScannerUtils utils,
     Set<String> rootUris,
   ) async* {
     // 去重：来源目录重叠（如同时选了父目录和子目录）时，同一个文件会被
@@ -71,7 +71,7 @@ class Scanner {
   ///   - 库里有、files 里没有 → 标记 removed 后以 TrackParsed 发出。
   /// 最后以 TrackParsedFinish 结束。
   Stream<ParseEvent> parse(
-    PlatformFileUtils utils,
+    PlatformScannerUtils utils,
     List<FileDiscovered> files,
     List<TrackInfo> existing,
   ) async* {

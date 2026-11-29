@@ -4,7 +4,7 @@ import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 import 'package:linglun/features/sources/scanner/events/parse_event.dart';
 import 'package:linglun/features/sources/scan_state.dart';
 import 'package:linglun/features/sources/scanner/scanner.dart';
-import 'package:linglun/features/sources/scanner/utils/platforms/platform_file_utils.dart';
+import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
 
 /// 一次扫描的进度。autoDispose：扫描弹窗关闭（没人监听了）后自动销毁，
 /// 而 startScan 在每个事件处检查 ref.mounted——这就是"取消"的实现方式。
@@ -27,10 +27,13 @@ class _ScanNotifier extends Notifier<ScanState> {
 
       final trackScanner = Scanner();
 
-      final utils = createPlatformFileUtils();
+      final scannerUtils = createPlatformScannerUtils();
 
       // 两阶段接力：先把发现阶段跑完，再把发现的文件交给解析阶段。
-      final discoverStream = trackScanner.discover(utils, urisToDiscover);
+      final discoverStream = trackScanner.discover(
+        scannerUtils,
+        urisToDiscover,
+      );
       await for (final event in discoverStream) {
         if (!ref.mounted) break;
         state = state.applyDiscover(event);
@@ -42,7 +45,11 @@ class _ScanNotifier extends Notifier<ScanState> {
         tracksToParse = state.discoverResult;
       }
 
-      final parseStream = trackScanner.parse(utils, tracksToParse, existing);
+      final parseStream = trackScanner.parse(
+        scannerUtils,
+        tracksToParse,
+        existing,
+      );
       await for (final ParseEvent event in parseStream) {
         if (!ref.mounted) break;
         state = state.applyParse(event);

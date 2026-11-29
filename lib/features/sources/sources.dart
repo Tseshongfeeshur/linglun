@@ -1,10 +1,11 @@
 import 'package:linglun/core/layout/window_layout.dart';
+import 'package:linglun/core/platforms/platform_scanner_utils.dart';
 import 'package:linglun/features/sources/sources_provider.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:linglun/features/sources/scanner/utils/platforms/platform_file_utils.dart';
+import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
 import 'package:linglun/core/widgets/show_snack_bar.dart';
 import 'package:linglun/features/sources/widgets/show_scanning_dialog.dart';
 import 'package:path/path.dart' as p;
@@ -19,12 +20,13 @@ class Sources extends ConsumerStatefulWidget {
 }
 
 class _TrackSourcesState extends ConsumerState<Sources> {
-  late PlatformFileUtils utils;
+  late PlatformFileUtils fileUtils;
+  late PlatformScannerUtils scannerUtils;
   ({String name, String? path}) platformPath = (name: '', path: null);
 
   Future<void> initPlatformPath() async {
     // 获取
-    final result = await utils.getPlatformMusicPath();
+    final result = await fileUtils.getPlatformMusicPath();
     setState(() => platformPath = (name: result.name, path: result.path));
     final sources = await ref.read(sourcesProvider.future);
 
@@ -38,7 +40,8 @@ class _TrackSourcesState extends ConsumerState<Sources> {
   @override
   void initState() {
     super.initState();
-    utils = createPlatformFileUtils();
+    fileUtils = createPlatformFileUtils();
+    scannerUtils = createPlatformScannerUtils();
     initPlatformPath();
   }
 
@@ -116,7 +119,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
                   leading: const Icon(Icons.add),
                   title: const Text('添加文件夹'),
                   onTap: () async {
-                    var uri = await utils.getDirectory();
+                    var uri = await fileUtils.getDirectory();
                     if (uri == null) {
                       if (context.mounted) {
                         showSnackBar(context, Icons.warning, '未选择任何文件夹');
@@ -152,9 +155,13 @@ class _TrackSourcesState extends ConsumerState<Sources> {
                         child: CheckboxListTile(
                           secondary: const Icon(Icons.folder),
                           title: Text(
-                            p.basename(utils.getSourceKeyFromUri(item.key)),
+                            p.basename(
+                              scannerUtils.getSourceKeyFromUri(item.key),
+                            ),
                           ),
-                          subtitle: Text(utils.getSourceKeyFromUri(item.key)),
+                          subtitle: Text(
+                            scannerUtils.getSourceKeyFromUri(item.key),
+                          ),
                           value: item.value,
                           onChanged: (value) =>
                               sourceRepo.update(item.key, value ?? false),
