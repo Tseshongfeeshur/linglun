@@ -10,12 +10,12 @@ class TracksRepo {
   final LinglunDatabase db;
   new(this.db);
 
-  Future<void> update(
-    List<NewTrackInfo> parsed,
+  Future<void> update({
+    required List<NewTrackInfo> parsed,
     // Map<String sourceKey, String uri>
-    Map<String, String> skipped,
-    List<String> missed,
-  ) async {
+    required Map<String, String> skipped,
+    required List<String> missed,
+  }) async {
     await db.transaction(() async {
       for (final e in parsed) {
         // 创建一个事务

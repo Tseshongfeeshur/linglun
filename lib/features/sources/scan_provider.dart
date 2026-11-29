@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/tracks_repo/track_info.dart';
+import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 import 'package:linglun/features/sources/scanner/events/parse_event.dart';
 import 'package:linglun/features/sources/scan_state.dart';
@@ -18,14 +18,13 @@ class _ScanNotifier extends Notifier<ScanState> {
     return ScanState();
   }
 
-  Future<void> startScan(
-    Set<String> urisToDiscover,
-    List<TrackInfo> existing,
-  ) async {
+  Future<void> startScan(Set<String> urisToDiscover) async {
     if (_running) return; // 已经在扫描，忽略重复调用
     _running = true;
 
     try {
+      final existing = await ref.read(tracksProvider.future);
+
       final trackScanner = Scanner();
 
       final utils = createPlatformFileUtils();
@@ -51,6 +50,18 @@ class _ScanNotifier extends Notifier<ScanState> {
     } finally {
       _running = false; // 正常结束、被取消、抛异常时复位
     }
+  }
+
+  Future<void> commitToLibrary() async {
+    await ref
+        .read(tracksRepoProvider)
+        .update(
+          parsed: state.parseUpdates.map((i) => i.track).toList(),
+          skipped: Map.fromEntries(
+            state.parseSkips.map((i) => MapEntry(i.sourceKey, i.uri)),
+          ),
+          missed: state.parseMissings.map((i) => i.sourceKey).toList(),
+        );
   }
 }
 

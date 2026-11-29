@@ -1,11 +1,9 @@
 import 'package:linglun/core/layout/window_layout.dart';
+import 'package:linglun/features/library/track_sort.dart';
 import 'package:linglun/features/sources/sources.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/features/library/tracks_provider.dart';
-
-import 'package:linglun/features/library/track_sort.dart';
 
 import 'package:linglun/features/library/widgets/tracks_actions.dart';
 import 'package:linglun/features/library/widgets/tracks_list_view.dart';
@@ -46,6 +44,7 @@ class _TrackLibState extends ConsumerState<Library> {
         alignment: AlignmentGeometry.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
+          // TODO: 扫描后会先短暂显示空状态
           child: loader.when(
             data: (data) => data.isEmpty
                 ? Center(

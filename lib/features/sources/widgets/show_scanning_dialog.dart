@@ -1,41 +1,20 @@
-import 'package:linglun/features/sources/scanner/events/parse_event.dart';
+import 'package:linglun/core/widgets/show_snack_bar.dart';
 import 'package:linglun/features/sources/scan_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/features/sources/scan_state.dart';
 
-/// 弹出阻塞式扫描对话框，扫描完成并确认后返回新的完整曲库；取消返回 null。
-/// 返回值 = 跳过的旧记录 + 新增/已变化/被标 removed 的记录；
-Future<
-  ({
-    List<TrackParsed> parsed,
-    List<TrackSkipped> skipped,
-    List<TrackMissed> missed,
-  })?
->
-showScanningDialog(
-  BuildContext context,
-  Set<String> uris,
-  List<TrackInfo> existing,
-) async {
-  return await showDialog<
-    ({
-      List<TrackParsed> parsed,
-      List<TrackSkipped> skipped,
-      List<TrackMissed> missed,
-    })
-  >(
+/// 弹出阻塞式扫描对话框，由对话框决定是否写入仓库。
+Future<void> showScanningDialog(BuildContext context, Set<String> uris) async {
+  return await showDialog(
     context: context,
     builder: (BuildContext context) => PopScope(
       // 禁止返回键/点击外部关闭，只能通过对话框里的按钮退出
       // （代码里调用的 Navigator.pop 不受 canPop 限制）。
       canPop: false,
-      child: Dialog(
-        child: _ScanningDialogFrame(urisToDiscover: uris, existing: existing),
-      ),
+      child: Dialog(child: _ScanningDialogFrame(urisToDiscover: uris)),
     ),
     barrierDismissible: false,
   );
@@ -43,8 +22,7 @@ showScanningDialog(
 
 class _ScanningDialogFrame extends ConsumerStatefulWidget {
   final Set<String> urisToDiscover;
-  final List<TrackInfo> existing;
-  const new({required this.urisToDiscover, required this.existing});
+  const new({required this.urisToDiscover});
 
   @override
   ConsumerState<_ScanningDialogFrame> createState() =>
@@ -57,9 +35,7 @@ class _ScanningDialogFrameState extends ConsumerState<_ScanningDialogFrame> {
     super.initState();
     // 对话框一出现就开始扫描；对话框关闭 → scanProvider（autoDispose）销毁
     // → 扫描在下一个事件处停止，这就是"取消"。
-    ref
-        .read(scanProvider.notifier)
-        .startScan(widget.urisToDiscover, widget.existing);
+    ref.read(scanProvider.notifier).startScan(widget.urisToDiscover);
   }
 
   @override
@@ -148,14 +124,14 @@ class _ContentAtScanning extends StatelessWidget {
 }
 
 /// 扫描完成页：三个汇总项（已更新/已跳过/已失败），点开看明细，
-/// 底部"更新曲库"把结果返回给调用方。
-class _ContentAtFinish extends StatelessWidget {
+/// 底部"更新曲库"写仓库。
+class _ContentAtFinish extends ConsumerWidget {
   const new({required this.scanState});
 
   final ScanState scanState;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 480),
       child: Column(
@@ -296,12 +272,27 @@ class _ContentAtFinish extends StatelessWidget {
                 child: const Text('取消'),
               ),
               TextButton(
-                onPressed: () {
-                  Navigator.pop(context, (
-                    parsed: scanState.parseUpdates,
-                    skipped: scanState.parseSkips,
-                    missed: scanState.parseMissings,
-                  ));
+                onPressed: () async {
+                  final updater = ref
+                      .read(scanProvider.notifier)
+                      .commitToLibrary();
+                  _showUpdateDialog(context);
+
+                  var successed = false;
+                  try {
+                    await updater;
+                    successed = true;
+                  } catch (e) {
+                    if (context.mounted) {
+                      showSnackBar(context, Icons.error, e.toString());
+                    }
+                  } finally {
+                    if (context.mounted) Navigator.pop(context);
+                  }
+
+                  if (successed && context.mounted) {
+                    Navigator.pop(context, scanState);
+                  }
                 },
                 child: const Text('更新曲库'),
               ),
@@ -356,5 +347,28 @@ void _showDetailDialog(BuildContext context, String title, List<String> lines) {
         ),
       ),
     ),
+  );
+}
+
+Future<void> _showUpdateDialog(BuildContext context) async {
+  return await showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) {
+      return PopScope(
+        canPop: false,
+        child: Center(
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              shape: BoxShape.circle,
+            ),
+            child: const Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      );
+    },
   );
 }

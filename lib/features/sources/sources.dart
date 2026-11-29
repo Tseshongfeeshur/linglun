@@ -1,6 +1,5 @@
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/features/sources/sources_provider.dart';
-import 'package:linglun/features/library/tracks_provider.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +10,6 @@ import 'package:linglun/features/sources/widgets/show_scanning_dialog.dart';
 import 'package:path/path.dart' as p;
 
 /// 歌曲来源页：勾选扫描哪些目录（系统音乐目录 + 自定义目录），
-/// 点右下角按钮开始扫描，结果整体替换全局曲库。
 class Sources extends ConsumerStatefulWidget {
   final bool? hideDrawerButton;
   const new({super.key, this.hideDrawerButton});
@@ -113,6 +111,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
                     ),
                   ),
                 ),
+                // TODO: Android 端权限由系统管理，需要能处理权限丢失的情况
                 ListTile(
                   leading: const Icon(Icons.add),
                   title: const Text('添加文件夹'),
@@ -171,33 +170,12 @@ class _TrackSourcesState extends ConsumerState<Sources> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
-          final existing = await ref.read(tracksProvider.future);
-
-          // 弹窗取消时返回 null，tracksProvider.update 会忽略它。
           final uris = await ref.read(sourcesProvider.future);
           if (context.mounted) {
-            final events = await showScanningDialog(
+            await showScanningDialog(
               context,
               uris.keys.where((element) => uris[element] ?? false).toSet(),
-              existing,
             );
-            if (events != null) {
-              try {
-                await ref
-                    .read(tracksRepoProvider)
-                    .update(
-                      events.parsed.map((i) => i.track).toList(),
-                      Map.fromEntries(
-                        events.skipped.map((i) => MapEntry(i.sourceKey, i.uri)),
-                      ),
-                      events.missed.map((i) => i.sourceKey).toList(),
-                    );
-              } catch (e) {
-                if (context.mounted) {
-                  showSnackBar(context, Icons.error, e.toString());
-                }
-              }
-            }
           }
         },
         isExtended: true,

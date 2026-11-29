@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/text/collation_of.dart';
+import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 
@@ -59,7 +61,7 @@ class SortConfig {
 // TODO: Dart 的 List.sort 不保证稳定。按艺术家/专辑/播放次数/时长等排序时
 // 会有大量"相等"的项，它们的相对顺序不确定，重新排序后可能乱跳。
 // 建议给每种排序加二级、三级键（例如 艺术家 → 专辑 → 标题 → sourceKey）。
-List<TrackInfo> sortTrackList(List<TrackInfo> list, SortConfig sortConfig) {
+List<TrackInfo> sortTracks(List<TrackInfo> list, SortConfig sortConfig) {
   final result = [...list];
   switch (sortConfig.method) {
     case TrackSort.title:
@@ -110,7 +112,7 @@ class TrackListItem extends TrackListItemType {
 
 /// 把已排好序的列表按分组键切成若干组。要求同组元素在 sortedList 里连续
 /// （排序保证了这一点）。返回的 Map 保持插入顺序，也就是各组在列表里的先后。
-List<TrackListItemType> groupTrackList(
+List<TrackListItemType> groupTracks(
   List<TrackInfo> sortedList,
   SortConfig sortConfig,
 ) {
@@ -134,3 +136,12 @@ List<TrackListItemType> groupTrackList(
   }
   return result;
 }
+
+final groupedTracksProvider = Provider.autoDispose
+    .family<AsyncValue<List<TrackListItemType>>, SortConfig>((ref, sortConfig) {
+      return ref
+          .watch(tracksProvider)
+          .whenData(
+            (data) => groupTracks(sortTracks(data, sortConfig), sortConfig),
+          );
+    });
