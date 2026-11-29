@@ -1,15 +1,16 @@
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/features/library/process_tracks/sort_tracks.dart';
+import 'package:linglun/features/library/sort_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SortButton extends StatelessWidget {
-  final SortConfig sortConfig;
-  final ValueChanged<SortConfig> onSortChanged;
-
-  const new({super.key, required this.sortConfig, required this.onSortChanged});
+class SortButton extends ConsumerWidget {
+  const new({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sortConfig = ref.watch(sortProvider);
+
     return PopupMenuButton<TrackSort>(
       popUpAnimationStyle: AnimationStyle(
         curve: Curves.easeInOutCubic,
@@ -19,11 +20,13 @@ class SortButton extends StatelessWidget {
       // 点已选中的项 = 翻转升降序；点别的项 = 切换依据，并重置为升序。
       onSelected: (value) {
         if (sortConfig.method == value) {
-          onSortChanged(
-            sortConfig.copyWith(descending: !sortConfig.descending),
-          );
+          ref
+              .read(sortProvider.notifier)
+              .onChanged(
+                sortConfig.copyWith(descending: !sortConfig.descending),
+              );
         } else {
-          onSortChanged(sortConfig.copyWith(method: value, descending: false));
+          ref.read(sortProvider.notifier).onChanged(SortConfig(value, false));
         }
       },
       initialValue: sortConfig.method,

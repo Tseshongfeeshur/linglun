@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 /// 弹出分组选择框（字母/假名/#……），返回所选分组键，取消返回 null。
 Future<String?> showLetterSelectingDialog(
   BuildContext context,
-  List<TrackListItemType> groupedTrackList,
+  List<TrackListItemType> processedTracks,
   String currentLetter,
 ) {
   return showDialog<String>(
     context: context,
     builder: (context) {
-      final heads = groupedTrackList
+      final heads = processedTracks
           .whereType<TrackListGroupHead>()
           .map((e) => e.group)
           .toList();

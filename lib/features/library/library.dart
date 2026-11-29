@@ -1,7 +1,7 @@
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/features/library/keyword_provider.dart';
 import 'package:linglun/features/library/process_tracks/processed_tracks_provider.dart';
-import 'package:linglun/features/library/process_tracks/sort_tracks.dart';
+import 'package:linglun/features/library/sort_provider.dart';
 import 'package:linglun/features/sources/sources.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,12 +20,9 @@ class Library extends ConsumerStatefulWidget {
 }
 
 class _TrackLibState extends ConsumerState<Library> {
-  // 默认按标题升序。
-  // TODO: 使用 provider 而非状态
-  SortConfig sortConfig = const SortConfig(TrackSort.title, false);
-
   @override
   Widget build(BuildContext context) {
+    final sortConfig = ref.watch(sortProvider);
     final keyword = ref.watch(keywordProvider);
     final processConfig = ProcessConfig(
       sortConfig: sortConfig,
@@ -40,12 +37,7 @@ class _TrackLibState extends ConsumerState<Library> {
             ? const DrawerMenuButton()
             : null,
         title: const Text('曲库', style: TextStyle(overflow: TextOverflow.fade)),
-        actions: [
-          TracksActions(
-            sortConfig: sortConfig,
-            onSortChanged: (value) => setState(() => sortConfig = value),
-          ),
-        ],
+        actions: [TracksActions()],
       ),
       // 列表限宽 960 并顶部居中。
       body: Align(
@@ -55,7 +47,7 @@ class _TrackLibState extends ConsumerState<Library> {
           child: loader.when(
             data: (data) => data.isEmpty
                 ? EmptyView(searching: keyword.isNotEmpty)
-                : TracksListView(groupedTracks: data, sortConfig: sortConfig),
+                : TracksListView(processedTracks: data),
             error: (err, _) {
               return Text(err.toString());
             },

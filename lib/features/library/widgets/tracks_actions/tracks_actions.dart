@@ -6,15 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_animate/flutter_animate.dart';
 
-import 'package:linglun/features/library/process_tracks/sort_tracks.dart';
-
 /// AppBar 右侧的列表操作区：排序菜单、多选按钮、可展开的搜索框。
 /// 搜索框获得焦点或有文字时展开；窄屏展开时其他按钮折叠让位。
 /// 三者由同一个动画进度 progress（0~1）统一驱动。
 class TracksActions extends StatefulWidget {
-  final SortConfig sortConfig;
-  final ValueChanged<SortConfig> onSortChanged;
-  const new({super.key, required this.sortConfig, required this.onSortChanged});
+  const new({super.key});
 
   @override
   State<TracksActions> createState() => _TracksActionsState();
@@ -67,13 +63,7 @@ class _TracksActionsState extends State<TracksActions> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _Collapsible(
-              progress: progress,
-              child: SortButton(
-                sortConfig: widget.sortConfig,
-                onSortChanged: widget.onSortChanged,
-              ),
-            ),
+            _Collapsible(progress: progress, child: SortButton()),
             _Collapsible(progress: progress, child: const CheckButton()),
             SearchField(
               controller: searchBarController,

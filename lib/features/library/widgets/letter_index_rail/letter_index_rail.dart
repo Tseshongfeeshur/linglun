@@ -13,12 +13,12 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 class LetterIndexRail extends StatefulWidget {
   const new({
     super.key,
-    required this.groupedTrackList,
+    required this.processedTracks,
     required this.itemScrollController,
     required this.keyIndexList,
   });
 
-  final List<TrackListItemType> groupedTrackList;
+  final List<TrackListItemType> processedTracks;
   final ItemScrollController itemScrollController;
   final List<int> keyIndexList;
 
@@ -46,15 +46,15 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
   @override
   void initState() {
     super.initState();
-    slotContents = buildRailSlots(widget.groupedTrackList, widget.keyIndexList);
+    slotContents = buildRailSlots(widget.processedTracks, widget.keyIndexList);
   }
 
   @override
   void didUpdateWidget(covariant LetterIndexRail oldWidget) {
     super.didUpdateWidget(oldWidget);
     // 每次父级重建都重算一遍（只是 O(分组数)，很便宜）。
-    // 也可以只在 groupedTrackList/keyIndexList 真正变化时才重算。
-    slotContents = buildRailSlots(widget.groupedTrackList, widget.keyIndexList);
+    // 也可以只在 processedrackList/keyIndexList 真正变化时才重算。
+    slotContents = buildRailSlots(widget.processedTracks, widget.keyIndexList);
   }
 
   // 第 i 个格子对应的字母下标

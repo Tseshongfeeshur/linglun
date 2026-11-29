@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_result.dart';
 import 'package:linglun/features/library/process_tracks/group_tracks.dart';
-import 'package:linglun/features/library/process_tracks/sort_tracks.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_cache_provider.dart';
+import 'package:linglun/features/library/sort_provider.dart';
 import 'package:linglun/features/library/widgets/letter_index_rail/letter_index_rail.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_thumbnail_cache.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,23 +18,22 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 /// 曲库列表。分组模式下把 {组名: 曲目们} 压平成一维列表
 /// [组头(String), 曲目, 曲目, ..., 组头, 曲目, ...]，交给 ScrollablePositionedList
 /// 渲染，右侧叠一个字母索引栏；不分组时用普通 ListView。
-class TracksListView extends StatefulWidget {
-  final List<TrackListItemType> groupedTracks;
-  final SortConfig sortConfig;
+class TracksListView extends ConsumerStatefulWidget {
+  final List<TrackListItemType> processedTracks;
 
-  const new({super.key, required this.groupedTracks, required this.sortConfig});
+  const new({super.key, required this.processedTracks});
 
   @override
-  State<TracksListView> createState() => _TracksListViewState();
+  ConsumerState<TracksListView> createState() => _TracksListViewState();
 }
 
-class _TracksListViewState extends State<TracksListView> {
+class _TracksListViewState extends ConsumerState<TracksListView> {
   final ItemScrollController itemScrollController = ItemScrollController();
 
   @override
   Widget build(BuildContext context) {
-    final items = widget.groupedTracks;
-    final hasGroups = widget.sortConfig.method.shouldBeGrouped;
+    final items = widget.processedTracks;
+    final hasGroups = ref.watch(sortProvider).method.shouldBeGrouped;
 
     final keyIndexList = items
         .whereType<TrackListGroupHead>()
@@ -92,7 +91,7 @@ class _TracksListViewState extends State<TracksListView> {
             child: Align(
               alignment: Alignment.centerRight,
               child: LetterIndexRail(
-                groupedTrackList: items,
+                processedTracks: items,
                 itemScrollController: itemScrollController,
                 keyIndexList: keyIndexList,
               ),
@@ -124,7 +123,7 @@ class _TrackListGroupHead extends StatelessWidget {
           ),
         ),
       ),
-      // 注意：keyIndexList 必须与 groupedTrackList.keys 同序（都由 TrackListView
+      // 注意：keyIndexList 必须与 processedTracks.keys 同序（都由 TrackListView
       // 的 build 生成）。selectedLetter 来自弹窗，必在 keys 里，indexOf 不会是 -1。
       onTap: onTap,
     );
