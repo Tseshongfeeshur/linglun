@@ -48,10 +48,6 @@ class _TracksListViewState extends State<TracksListView> {
           behavior: hasGroups
               ? ScrollConfiguration.of(context).copyWith(scrollbars: false)
               : ScrollConfiguration.of(context),
-          // TODO: 待办"排序变化时列表项以动画移动位置"：需要给每项稳定的 key
-          // （如 ValueKey(track.sourceKey)）；而 ScrollablePositionedList 本身没有
-          // 重排动画能力，多半得换方案（如自己实现，或改用别的列表）——复杂度不小，
-          // 建议先做小实验。
           child: ScrollablePositionedList.builder(
             itemCount: items.length,
             itemBuilder: (context, index) {

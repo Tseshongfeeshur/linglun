@@ -152,7 +152,9 @@ class _TrackSourcesState extends ConsumerState<Sources> {
                         onDismissed: (_) => sourceRepo.delete(item.key),
                         child: CheckboxListTile(
                           secondary: const Icon(Icons.folder),
-                          title: Text(p.basename(item.key)),
+                          title: Text(
+                            p.basename(utils.getSourceKeyFromUri(item.key)),
+                          ),
                           subtitle: Text(utils.getSourceKeyFromUri(item.key)),
                           value: item.value,
                           onChanged: (value) =>
