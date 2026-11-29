@@ -4,7 +4,7 @@ import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 // ===== 解析阶段（读标签，较慢）的事件 =====
 sealed class ParseEvent {}
 
-/// 新增或已变化的曲目（也用于"库里有、这次没发现"的曲目，此时 removed == true）。
+/// 新增或已变化的曲目。
 class TrackParsed extends ParseEvent {
   final NewTrackInfo track;
 

@@ -8,7 +8,6 @@ import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanne
 import 'package:path/path.dart' as p;
 
 import 'package:linglun/core/tracks_repo/track_info.dart';
-import 'package:linglun/core/text/collation_of.dart';
 
 // 只按扩展名过滤。
 const _extensions = {
@@ -31,7 +30,7 @@ const _extensions = {
 ///   1. discover：遍历来源目录，列出音频文件（去重、按扩展名过滤）；
 ///   2. parse：对每个文件读标签，并与已有曲库比对做增量更新。
 /// 两个阶段由调用方（scan_provider）接力，这样能分别显示进度。
-/// 平台相关的部分（遍历方式、读标签）都在 PlatformFileUtils 里。
+/// 平台相关的部分（遍历方式、读标签）都在 PlatformScannerUtils 里。
 class Scanner {
   Stream<DiscoverEvent> discover(
     PlatformScannerUtils utils,
@@ -68,7 +67,7 @@ class Scanner {
   ///   - 新增/已变化 → TrackParsed（playCount、addTime 沿用旧值）；
   ///   - 文件被移除 → TrackMissed；
   ///   - 失败 → TrackParsedError；
-  ///   - 库里有、files 里没有 → 标记 removed 后以 TrackParsed 发出。
+  ///   - 库里有、files 里没有 → 以 TrackMissed 发出。
   /// 最后以 TrackParsedFinish 结束。
   Stream<ParseEvent> parse(
     PlatformScannerUtils utils,
@@ -118,15 +117,9 @@ class Scanner {
         track: NewTrackInfo(
           sourceKey: item.sourceKey,
           title: title,
-          titleCollation: collationOf(title),
           artists: tag.artists,
-          artistCollations: tag.artists.map((i) => collationOf(i)).toList(),
           album: tag.album,
-          albumCollation: collationOfNullable(tag.album),
           albumArtist: tag.albumArtist,
-          albumArtistCollation: tag.albumArtist == null
-              ? null
-              : collationOf(tag.albumArtist!),
           uri: item.uri,
           fileName: item.name,
           sizeBytes: item.sizeBytes,

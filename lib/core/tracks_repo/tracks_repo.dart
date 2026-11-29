@@ -10,6 +10,33 @@ class TracksRepo {
   final LinglunDatabase db;
   new(this.db);
 
+  Future<int> _findOrCreateArtist(String name) async {
+    int albumArtistId;
+
+    final albumArtist = await (db.select(
+      db.artists,
+    )..where((tbl) => tbl.name.equals(name))).getSingleOrNull();
+    // 若还没有该艺术家
+    if (albumArtist == null) {
+      final collation = collationOf(name);
+
+      final newArtist = await db
+          .into(db.artists)
+          .insert(
+            ArtistsCompanion.insert(
+              name: name,
+              nameGroup: collation.group,
+              nameSort: collation.sort,
+            ),
+          );
+      albumArtistId = newArtist;
+    } else {
+      albumArtistId = albumArtist.id;
+    }
+
+    return albumArtistId;
+  }
+
   Future<void> update({
     required List<NewTrackInfo> parsed,
     // Map<String sourceKey, String uri>
@@ -26,45 +53,11 @@ class TracksRepo {
 
         // 先查艺术家是否全部入库
         for (var i = 0; i < e.artists.length; i++) {
-          final oldArtist = await (db.select(
-            db.artists,
-          )..where((tbl) => tbl.name.equals(e.artists[i]))).getSingleOrNull();
-          // 若还没有该艺术家
-          if (oldArtist == null) {
-            final newArtist = await db
-                .into(db.artists)
-                .insert(
-                  ArtistsCompanion.insert(
-                    name: e.artists[i],
-                    nameGroup: e.artistCollations[i].group,
-                    nameSort: e.artistCollations[i].sort,
-                  ),
-                );
-            artistIds.add(newArtist);
-          } else {
-            artistIds.add(oldArtist.id);
-          }
+          await _findOrCreateArtist(e.artists[i]);
         }
         // 专辑艺术家
         if (e.albumArtist != null) {
-          final albumArtist = await (db.select(
-            db.artists,
-          )..where((tbl) => tbl.name.equals(e.albumArtist!))).getSingleOrNull();
-          // 若还没有该艺术家
-          if (albumArtist == null) {
-            final newArtist = await db
-                .into(db.artists)
-                .insert(
-                  ArtistsCompanion.insert(
-                    name: e.albumArtist!,
-                    nameGroup: e.albumArtistCollation!.group,
-                    nameSort: e.albumArtistCollation!.sort,
-                  ),
-                );
-            albumArtistId = newArtist;
-          } else {
-            albumArtistId = albumArtist.id;
-          }
+          await _findOrCreateArtist(e.albumArtist!);
         }
 
         // 再查专辑是否入库
@@ -75,15 +68,18 @@ class TracksRepo {
           )..where((tbl) => tbl.albumKey.equals(albumKey))).getSingleOrNull();
           // 若还没有该专辑
           if (oldAlbum == null) {
+            final album = e.album!;
+            final albumCollation = collationOf(album);
+
             final newAlbum = await db
                 .into(db.albums)
                 .insert(
                   AlbumsCompanion.insert(
                     albumArtistId: Value(albumArtistId),
                     albumKey: albumKey,
-                    title: e.album!,
-                    titleGroup: e.albumCollation.group,
-                    titleSort: e.albumCollation.sort,
+                    title: album,
+                    titleGroup: albumCollation.group,
+                    titleSort: albumCollation.sort,
                   ),
                 );
             albumId = newAlbum;
@@ -97,6 +93,10 @@ class TracksRepo {
         final oldTrack = await (db.select(
           db.tracks,
         )..where((tbl) => tbl.sourceKey.equals(e.sourceKey))).getSingleOrNull();
+
+        final title = e.title;
+        final titleCollation = collationOf(title);
+
         // 如果库中还没有
         if (oldTrack == null) {
           final newTrack = await db
@@ -106,9 +106,9 @@ class TracksRepo {
                   uri: e.uri,
                   sourceKey: e.sourceKey,
                   fileName: e.fileName,
-                  title: e.title,
-                  titleGroup: e.titleCollation.group,
-                  titleSort: e.titleCollation.sort,
+                  title: title,
+                  titleGroup: titleCollation.group,
+                  titleSort: titleCollation.sort,
                   albumId: Value(albumId),
                   sizeBytes: e.sizeBytes,
                   durationMs: e.durationMs,
@@ -129,9 +129,9 @@ class TracksRepo {
               uri: Value(e.uri),
               sourceKey: Value(e.sourceKey),
               fileName: Value(e.fileName),
-              title: Value(e.title),
-              titleGroup: Value(e.titleCollation.group),
-              titleSort: Value(e.titleCollation.sort),
+              title: Value(title),
+              titleGroup: Value(titleCollation.group),
+              titleSort: Value(titleCollation.sort),
               albumId: Value(albumId),
               sizeBytes: Value(e.sizeBytes),
               durationMs: Value(e.durationMs),
