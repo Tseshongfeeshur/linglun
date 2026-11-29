@@ -1,6 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/text/collation_of.dart';
-import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 
@@ -94,54 +92,3 @@ List<TrackInfo> sortTracks(List<TrackInfo> list, SortConfig sortConfig) {
 
   return sortConfig.descending ? result.reversed.toList() : result;
 }
-
-sealed class TrackListItemType {}
-
-class TrackListGroupHead extends TrackListItemType {
-  final String group;
-  final int index;
-
-  new({required this.group, required this.index});
-}
-
-class TrackListItem extends TrackListItemType {
-  final TrackInfo track;
-
-  new({required this.track});
-}
-
-/// 把已排好序的列表按分组键切成若干组。要求同组元素在 sortedList 里连续
-/// （排序保证了这一点）。返回的 Map 保持插入顺序，也就是各组在列表里的先后。
-List<TrackListItemType> groupTracks(
-  List<TrackInfo> sortedList,
-  SortConfig sortConfig,
-) {
-  var result = <TrackListItemType>[
-    for (final t in sortedList) TrackListItem(track: t),
-  ];
-  if (!sortConfig.method.shouldBeGrouped) {
-    return result;
-  }
-  var lastGroup = '';
-  for (var i = 0; i < result.length; i++) {
-    final current = result[i];
-    if (current is! TrackListItem) continue;
-
-    final group = sortConfig.method.groupSource(current.track) ?? '#';
-    if (lastGroup == group) continue;
-
-    result.insert(i, TrackListGroupHead(group: group, index: i));
-    i++;
-    lastGroup = group;
-  }
-  return result;
-}
-
-final groupedTracksProvider = Provider.autoDispose
-    .family<AsyncValue<List<TrackListItemType>>, SortConfig>((ref, sortConfig) {
-      return ref
-          .watch(tracksProvider)
-          .whenData(
-            (data) => groupTracks(sortTracks(data, sortConfig), sortConfig),
-          );
-    });

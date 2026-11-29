@@ -53,11 +53,11 @@ class TracksRepo {
 
         // 先查艺术家是否全部入库
         for (var i = 0; i < e.artists.length; i++) {
-          await _findOrCreateArtist(e.artists[i]);
+          artistIds.add(await _findOrCreateArtist(e.artists[i]));
         }
         // 专辑艺术家
         if (e.albumArtist != null) {
-          await _findOrCreateArtist(e.albumArtist!);
+          albumArtistId = await _findOrCreateArtist(e.albumArtist!);
         }
 
         // 再查专辑是否入库
