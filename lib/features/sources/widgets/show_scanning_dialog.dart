@@ -171,7 +171,7 @@ class _ContentAtFinish extends ConsumerWidget {
                   _showDetailDialog(
                     context,
                     '更新明细',
-                    updated.map((i) => i.track.fileName).toList(),
+                    updated.map((e) => e.track.fileName).toList(),
                   );
                 },
               ),
@@ -197,7 +197,7 @@ class _ContentAtFinish extends ConsumerWidget {
                     : _showDetailDialog(
                         context,
                         '跳过明细',
-                        scanState.parseSkips.map((i) => i.fileName).toList(),
+                        scanState.parseSkips.map((e) => e.fileName).toList(),
                       ),
               ),
 
@@ -222,7 +222,7 @@ class _ContentAtFinish extends ConsumerWidget {
                     : _showDetailDialog(
                         context,
                         '移除明细',
-                        scanState.parseMissings.map((i) => i.fileName).toList(),
+                        scanState.parseMissings.map((e) => e.fileName).toList(),
                       ),
               ),
 

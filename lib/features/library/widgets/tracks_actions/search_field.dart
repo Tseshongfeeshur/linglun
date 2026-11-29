@@ -1,11 +1,10 @@
+import 'dart:async';
+
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/features/library/keyword_provider.dart';
 import 'package:material_ui/material_ui.dart';
-
-String clearKeywordOf(String original) {
-  return original.trim().toLowerCase();
-}
 
 /// 搜索框：收起时只是一个搜索图标按钮，展开时露出输入框和清除按钮。
 class SearchField extends ConsumerStatefulWidget {
@@ -34,6 +33,9 @@ class _SearchFieldState extends ConsumerState<SearchField> {
   final _iconKey = GlobalKey();
   double _iconWidth = 48; // 首帧的估计值，量到真实值后替换
 
+  // 防抖
+  Timer? _debounce;
+
   void _measureIcon() {
     final w = _iconKey.currentContext?.size?.width;
     if (mounted && w != null && w != _iconWidth) setState(() => _iconWidth = w);
@@ -46,12 +48,19 @@ class _SearchFieldState extends ConsumerState<SearchField> {
   }
 
   @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final fieldWidth = context.layout == WindowLayout.phone
         ? MediaQuery.sizeOf(context).width -
               widget.searchBarPadding * 2 -
               _iconWidth
         : 240.0;
+
     // TapRegion 的 groupId 与 TextField 相同，所以点击搜索框内部（含图标、清除按钮）
     // 不算"点击外部"；点击外部则失焦（文本为空时随之收起）。
     return TapRegion(
@@ -87,14 +96,17 @@ class _SearchFieldState extends ConsumerState<SearchField> {
                           focusNode: widget.focusNode,
                           onTapOutside: (_) => widget.focusNode.unfocus(),
                           onChanged: (value) {
-                            final target = clearKeywordOf(value);
-                            final keyword = ref.read(keywordProvider);
+                            // 防抖
+                            _debounce?.cancel();
+                            _debounce = Timer(250.ms, () {
+                              final keyword = ref.read(keywordProvider);
 
-                            if (target != keyword) {
-                              ref
-                                  .read(keywordProvider.notifier)
-                                  .onChanged(target);
-                            }
+                              if (value != keyword) {
+                                ref
+                                    .read(keywordProvider.notifier)
+                                    .onChanged(value);
+                              }
+                            });
                           },
                           decoration: InputDecoration(
                             hintText: '搜索',
@@ -120,6 +132,8 @@ class _SearchFieldState extends ConsumerState<SearchField> {
                                 widget.focusNode.unfocus();
                               } else {
                                 widget.controller.clear();
+                                _debounce?.cancel();
+                                // 无视防抖立即提交
                                 ref
                                     .read(keywordProvider.notifier)
                                     .onChanged('');

@@ -12,7 +12,7 @@ Future<String?> showLetterSelectingDialog(
     builder: (context) {
       final heads = groupedTrackList
           .whereType<TrackListGroupHead>()
-          .map((i) => i.group)
+          .map((e) => e.group)
           .toList();
       return AlertDialog(
         title: const Text('选择分组'),

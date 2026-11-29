@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:linglun/core/database/database.dart';
 import 'package:linglun/core/text/collation.dart';
+import 'package:linglun/core/text/search_key_of.dart';
 import 'package:linglun/core/tracks_repo/new_track_info.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/text/collation_of.dart';
@@ -44,7 +45,7 @@ class TracksRepo {
     required List<String> missed,
   }) async {
     await db.transaction(() async {
-      for (final e in parsed) {
+      for (final track in parsed) {
         // 创建一个事务
         var artistIds = <int>[];
         int? albumArtistId;
@@ -52,23 +53,23 @@ class TracksRepo {
         int trackId;
 
         // 先查艺术家是否全部入库
-        for (var i = 0; i < e.artists.length; i++) {
-          artistIds.add(await _findOrCreateArtist(e.artists[i]));
+        for (var i = 0; i < track.artists.length; i++) {
+          artistIds.add(await _findOrCreateArtist(track.artists[i]));
         }
         // 专辑艺术家
-        if (e.albumArtist != null) {
-          albumArtistId = await _findOrCreateArtist(e.albumArtist!);
+        if (track.albumArtist != null) {
+          albumArtistId = await _findOrCreateArtist(track.albumArtist!);
         }
 
         // 再查专辑是否入库
-        if (e.album != null) {
-          final albumKey = '${e.album}\u0000${e.albumArtist ?? ''}';
+        if (track.album != null) {
+          final albumKey = '${track.album}\u0000${track.albumArtist ?? ''}';
           final oldAlbum = await (db.select(
             db.albums,
           )..where((tbl) => tbl.albumKey.equals(albumKey))).getSingleOrNull();
           // 若还没有该专辑
           if (oldAlbum == null) {
-            final album = e.album!;
+            final album = track.album!;
             final albumCollation = collationOf(album);
 
             final newAlbum = await db
@@ -90,11 +91,12 @@ class TracksRepo {
         }
 
         // 才能插入曲目
-        final oldTrack = await (db.select(
-          db.tracks,
-        )..where((tbl) => tbl.sourceKey.equals(e.sourceKey))).getSingleOrNull();
+        final oldTrack =
+            await (db.select(db.tracks)
+                  ..where((tbl) => tbl.sourceKey.equals(track.sourceKey)))
+                .getSingleOrNull();
 
-        final title = e.title;
+        final title = track.title;
         final titleCollation = collationOf(title);
 
         // 如果库中还没有
@@ -103,16 +105,16 @@ class TracksRepo {
               .into(db.tracks)
               .insert(
                 TracksCompanion.insert(
-                  uri: e.uri,
-                  sourceKey: e.sourceKey,
-                  fileName: e.fileName,
+                  uri: track.uri,
+                  sourceKey: track.sourceKey,
+                  fileName: track.fileName,
                   title: title,
                   titleGroup: titleCollation.group,
                   titleSort: titleCollation.sort,
                   albumId: Value(albumId),
-                  sizeBytes: e.sizeBytes,
-                  durationMs: e.durationMs,
-                  editTime: e.editTime,
+                  sizeBytes: track.sizeBytes,
+                  durationMs: track.durationMs,
+                  editTime: track.editTime,
                   trackGainUpdated: false,
                   playCount: 0,
                   addTime: DateTime.now(),
@@ -126,16 +128,16 @@ class TracksRepo {
             db.tracks,
           )..where((tbl) => tbl.id.equals(oldTrack.id))).write(
             TracksCompanion(
-              uri: Value(e.uri),
-              sourceKey: Value(e.sourceKey),
-              fileName: Value(e.fileName),
+              uri: Value(track.uri),
+              sourceKey: Value(track.sourceKey),
+              fileName: Value(track.fileName),
               title: Value(title),
               titleGroup: Value(titleCollation.group),
               titleSort: Value(titleCollation.sort),
               albumId: Value(albumId),
-              sizeBytes: Value(e.sizeBytes),
-              durationMs: Value(e.durationMs),
-              editTime: Value(e.editTime),
+              sizeBytes: Value(track.sizeBytes),
+              durationMs: Value(track.durationMs),
+              editTime: Value(track.editTime),
               trackGainUpdated: const Value(false),
               removed: const Value(false),
             ),
@@ -149,7 +151,7 @@ class TracksRepo {
                     ..where((tbl) => tbl.trackId.equals(trackId)))
                   ..orderBy([(tbl) => OrderingTerm.asc(tbl.position)]))
                 .get();
-        final oldArtistIds = oldArtistRows.map((i) => i.artistId).toList();
+        final oldArtistIds = oldArtistRows.map((e) => e.artistId).toList();
         // 如果有变化
         if (!listEquals(oldArtistIds, artistIds)) {
           // 删掉
@@ -207,10 +209,10 @@ class TracksRepo {
     final trackRows = await db.select(db.tracks).get();
 
     final artistRows = await db.select(db.artists).get();
-    final artistMap = Map.fromEntries(artistRows.map((i) => MapEntry(i.id, i)));
+    final artistMap = Map.fromEntries(artistRows.map((e) => MapEntry(e.id, e)));
 
     final albumRows = await db.select(db.albums).get();
-    final albumMap = Map.fromEntries(albumRows.map((i) => MapEntry(i.id, i)));
+    final albumMap = Map.fromEntries(albumRows.map((e) => MapEntry(e.id, e)));
 
     final trackArtistRows = await (db.select(
       db.trackArtists,
@@ -223,24 +225,29 @@ class TracksRepo {
     final result = trackRows.map((row) {
       var artistIds = trackArtistMap[row.id];
       if (artistIds?.isEmpty ?? false) artistIds = null;
+
+      final artists = artistIds?.map((e) => artistMap[e]!.name).toList() ?? [];
+      final artistCollations =
+          artistIds
+              ?.map(
+                (i) => Collation(
+                  group: artistMap[i]!.nameGroup,
+                  sort: artistMap[i]!.nameSort,
+                ),
+              )
+              .toList() ??
+          [collationOfNullable(null)];
       final album = albumMap[row.albumId];
 
       return TrackInfo(
         sourceKey: row.sourceKey,
+
         title: row.title,
         titleCollation: Collation(group: row.titleGroup, sort: row.titleSort),
-        artists: artistIds?.map((i) => artistMap[i]!.name).toList() ?? [],
 
-        artistCollations:
-            artistIds
-                ?.map(
-                  (i) => Collation(
-                    group: artistMap[i]!.nameGroup,
-                    sort: artistMap[i]!.nameSort,
-                  ),
-                )
-                .toList() ??
-            [collationOfNullable(null)],
+        artists: artists,
+        artistCollations: artistCollations,
+
         album: album?.title,
         albumCollation: album == null
             ? collationOfNullable(null)
@@ -248,12 +255,23 @@ class TracksRepo {
         albumArtist: album == null
             ? null
             : artistMap[album.albumArtistId]?.name,
+
         uri: row.uri,
         fileName: row.fileName,
+        searchKey: searchKeyOf(
+          titleText: row.title,
+          titleSort: row.titleSort,
+          artistTexts: artists,
+          artistSorts: artistCollations.map((e) => e.sort).toList(),
+          albumText: album?.title,
+          albumSort: album?.titleSort,
+        ),
+
         sizeBytes: row.sizeBytes,
         durationMs: row.durationMs,
         editTime: row.editTime,
         trackGainUpdated: row.trackGainUpdated,
+
         playCount: row.playCount,
         addTime: row.addTime,
         removed: row.removed,

@@ -7,7 +7,7 @@ class SourcesRepo {
 
   Stream<Map<String, bool>> watchMap() =>
       db.select(db.sources).watch().asyncMap((rows) {
-        final entries = rows.map((i) => MapEntry(i.uri, i.enabled));
+        final entries = rows.map((e) => MapEntry(e.uri, e.enabled));
         return Map.fromEntries(entries);
       });
 

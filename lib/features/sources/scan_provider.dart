@@ -63,11 +63,11 @@ class _ScanNotifier extends Notifier<ScanState> {
     await ref
         .read(tracksRepoProvider)
         .update(
-          parsed: state.parseUpdates.map((i) => i.track).toList(),
+          parsed: state.parseUpdates.map((e) => e.track).toList(),
           skipped: Map.fromEntries(
-            state.parseSkips.map((i) => MapEntry(i.sourceKey, i.uri)),
+            state.parseSkips.map((e) => MapEntry(e.sourceKey, e.uri)),
           ),
-          missed: state.parseMissings.map((i) => i.sourceKey).toList(),
+          missed: state.parseMissings.map((e) => e.sourceKey).toList(),
         );
   }
 }

@@ -22,6 +22,8 @@ class TrackInfo {
   /// 读取/播放用的地址：Linux 是文件路径，Android 是 content:// URI。
   final String uri;
   final String fileName;
+  // 搜索用的索引
+  final String searchKey;
 
   // 字节数。平台取不到时可能是 -1（扫描器的"是否未变"判断依赖这个约定）。
   final int sizeBytes;
@@ -48,6 +50,7 @@ class TrackInfo {
     this.albumArtist,
     required this.uri,
     required this.fileName,
+    required this.searchKey,
     required this.sizeBytes,
     required this.durationMs,
     required this.editTime,
@@ -56,47 +59,4 @@ class TrackInfo {
     required this.addTime,
     required this.removed,
   });
-
-  // TODO: 可空字段（album）用 `x ?? this.x` 实现，
-  // 无法通过 copyWith 把它们重置为 null（ScanState.copyWith 同理）。
-  // 真需要时可改用哨兵值，或单独写 withoutAlbum() 之类的方法。
-  TrackInfo copyWith({
-    String? sourceKey,
-    String? title,
-    Collation? titleCollation,
-    List<String>? artists,
-    List<Collation>? artistCollations,
-    String? album,
-    Collation? albumCollation,
-    String? albumArtist,
-    String? uri,
-    String? fileName,
-    int? sizeBytes,
-    int? durationMs,
-    DateTime? editTime,
-    bool? trackGainUpdated,
-    int? playCount,
-    DateTime? addTime,
-    bool? removed,
-  }) {
-    return TrackInfo(
-      sourceKey: sourceKey ?? this.sourceKey,
-      title: title ?? this.title,
-      titleCollation: titleCollation ?? this.titleCollation,
-      artists: artists ?? this.artists,
-      artistCollations: artistCollations ?? this.artistCollations,
-      album: album ?? this.album,
-      albumCollation: albumCollation ?? this.albumCollation,
-      albumArtist: albumArtist ?? this.albumArtist,
-      uri: uri ?? this.uri,
-      fileName: fileName ?? this.fileName,
-      sizeBytes: sizeBytes ?? this.sizeBytes,
-      durationMs: durationMs ?? this.durationMs,
-      editTime: editTime ?? this.editTime,
-      trackGainUpdated: trackGainUpdated ?? this.trackGainUpdated,
-      playCount: playCount ?? this.playCount,
-      addTime: addTime ?? this.addTime,
-      removed: removed ?? this.removed,
-    );
-  }
 }
