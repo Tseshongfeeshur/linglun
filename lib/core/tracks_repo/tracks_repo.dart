@@ -84,7 +84,7 @@ class TracksRepo {
                 );
             albumId = newAlbum;
           } else {
-            // TODO: 如果专辑艺术家变了好像根本就走不到这儿，所以按没变处理
+            // 如果专辑艺术家变了根本就走不到这儿，所以按没变处理
             albumId = oldAlbum.id;
           }
         }
@@ -198,6 +198,8 @@ class TracksRepo {
               .write(const TracksCompanion(removed: Value(true)));
         }
       }
+
+      // TODO: 事务结尾统一删除没有曲目引用的专辑
     });
   }
 

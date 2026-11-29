@@ -31,10 +31,7 @@ Future<SimpleTag> readSimpleTag(String uri) async {
       // 否则使用文件内专辑艺术家标签，若无则使用首位艺术家。
       albumArtist: file.album.isEmpty
           ? null
-          : _readAlbumArtist(file) ??
-                (file.album.isEmpty
-                    ? null
-                    : (artists.isEmpty ? null : artists.first)),
+          : (_readAlbumArtist(file) ?? artists.firstOrNull),
       durationMs: file.duration.inMilliseconds,
     );
   } finally {
