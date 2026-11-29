@@ -1,7 +1,7 @@
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/features/library/widgets/tracks_actions/check_button.dart';
-import 'package:linglun/features/library/widgets/tracks_actions/search_field.dart';
-import 'package:linglun/features/library/widgets/tracks_actions/sort_button.dart';
+import 'package:linglun/features/library/multicheck/multicheck_button.dart';
+import 'package:linglun/features/library/process/filter/search_field.dart';
+import 'package:linglun/features/library/process/sort/sort_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_animate/flutter_animate.dart';
@@ -17,9 +17,6 @@ class TracksActions extends StatefulWidget {
 }
 
 class _TracksActionsState extends State<TracksActions> {
-  // TODO: 搜索文本目前只用来控制"展开/收起"，没有回传给页面做过滤
-  // （待办：搜索接入过滤逻辑）。接入时通过回调把 controller.text 传出去，
-  // 数据量大时考虑防抖。
   late TextEditingController searchBarController;
   late FocusNode searchBarFocusNode;
   final double searchBarPadding = 8;
@@ -63,8 +60,8 @@ class _TracksActionsState extends State<TracksActions> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _Collapsible(progress: progress, child: SortButton()),
-            _Collapsible(progress: progress, child: const CheckButton()),
+            _Collapsible(progress: progress, child: const SortButton()),
+            _Collapsible(progress: progress, child: const MulticheckButton()),
             SearchField(
               controller: searchBarController,
               focusNode: searchBarFocusNode,

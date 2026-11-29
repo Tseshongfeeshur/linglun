@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_result.dart';
-import 'package:linglun/features/library/process_tracks/group_tracks.dart';
+import 'package:linglun/features/library/multicheck/multicheck_provider.dart';
+import 'package:linglun/features/library/process/group/group_tracks.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_cache_provider.dart';
-import 'package:linglun/features/library/sort_provider.dart';
-import 'package:linglun/features/library/widgets/letter_index_rail/letter_index_rail.dart';
+import 'package:linglun/features/library/process/sort/sort_provider.dart';
+import 'package:linglun/features/library/process/group/letter_index_rail/letter_index_rail.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_thumbnail_cache.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -33,7 +34,9 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
   @override
   Widget build(BuildContext context) {
     final items = widget.processedTracks;
-    final hasGroups = ref.watch(sortProvider).method.shouldBeGrouped;
+    final hasGroups = ref.watch(
+      sortProvider.select((p) => p.method.shouldBeGrouped),
+    );
 
     final keyIndexList = items
         .whereType<TrackListGroupHead>()
@@ -131,15 +134,19 @@ class _TrackListGroupHead extends StatelessWidget {
 }
 
 /// 一首歌的列表项。已被标记 removed（磁盘上找不到）的半透明显示。
-class _TrackListItem extends StatelessWidget {
+class _TrackListItem extends ConsumerWidget {
   const new({required this.trackInfo});
 
   final TrackInfo trackInfo;
   final coverSize = 46.0;
 
   @override
-  Widget build(BuildContext context) {
-    var removed = trackInfo.removed;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final checkState = ref.watch(multicheckProvider);
+    final checked =
+        checkState.checking &&
+        checkState.checkedSourceKeys.contains(trackInfo.sourceKey);
+    final removed = trackInfo.removed;
 
     return ListTile(
       leading: Container(
@@ -148,8 +155,28 @@ class _TrackListItem extends StatelessWidget {
         decoration: const BoxDecoration(shape: BoxShape.circle),
         clipBehavior: Clip.antiAlias,
         child: Opacity(
+          // TODO: 此处 Opacity 是否可优化
           opacity: removed ? 0.4 : 1,
-          child: CoverImage(track: trackInfo),
+          child: Animate(target: checked ? 1 : 0).custom(
+            builder: (context, value, child) => Stack(
+              children: [
+                CoverImage(track: trackInfo),
+                Opacity(
+                  opacity: value,
+                  child: Container(
+                    color: Theme.of(context).primaryColor,
+                    child: Center(
+                      child: Icon(
+                        Icons.check,
+                        color: Theme.of(context).colorScheme.surface,
+                        size: 30,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
       title: Text(
@@ -213,9 +240,17 @@ class _TrackListItem extends StatelessWidget {
             ),
       // TODO: 目前点击弹出的是调试用的信息面板；接入播放器后点击应改为播放，
       // 信息面板挪到长按/菜单里。
-      onTap: () {
-        showTrackInfoBottomSheet(context, trackInfo);
-      },
+      onTap: checkState.checking
+          ? () => (checked
+                ? ref
+                      .read(multicheckProvider.notifier)
+                      .remove(trackInfo.sourceKey)
+                : ref
+                      .read(multicheckProvider.notifier)
+                      .insert(trackInfo.sourceKey))
+          : () {
+              showTrackInfoBottomSheet(context, trackInfo);
+            },
     );
   }
 }

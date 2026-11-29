@@ -33,9 +33,9 @@ enum TrackSort {
   };
 }
 
-/// 排序依据 + 是否降序。合成一个值在页面与控件之间传递（只用一个回调回写）。
+/// 排序状态：依据 + 是否降序。
 @immutable
-class SortConfig {
+class SortState {
   final TrackSort method;
   final bool descending;
   const new(this.method, this.descending);
@@ -43,13 +43,13 @@ class SortConfig {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is SortConfig &&
+    return other is SortState &&
         method == other.method &&
         descending == other.descending;
   }
 
-  SortConfig copyWith({TrackSort? method, bool? descending}) =>
-      SortConfig(method ?? this.method, descending ?? this.descending);
+  SortState copyWith({TrackSort? method, bool? descending}) =>
+      SortState(method ?? this.method, descending ?? this.descending);
 
   @override
   int get hashCode => Object.hash(method, descending);
@@ -59,7 +59,7 @@ class SortConfig {
 // TODO: Dart 的 List.sort 不保证稳定。按艺术家/专辑/播放次数/时长等排序时
 // 会有大量"相等"的项，它们的相对顺序不确定，重新排序后可能乱跳。
 // 建议给每种排序加二级、三级键（例如 艺术家 → 专辑 → 标题 → sourceKey）。
-List<TrackInfo> sortTracks(List<TrackInfo> list, SortConfig sortConfig) {
+List<TrackInfo> sortTracks(List<TrackInfo> list, SortState sortConfig) {
   final result = [...list];
   switch (sortConfig.method) {
     case TrackSort.title:

@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
-import 'package:linglun/features/library/process_tracks/filter_tracks.dart';
-import 'package:linglun/features/library/process_tracks/group_tracks.dart';
-import 'package:linglun/features/library/process_tracks/sort_tracks.dart';
+import 'package:linglun/features/library/process/filter/filter_tracks.dart';
+import 'package:linglun/features/library/process/group/group_tracks.dart';
+import 'package:linglun/features/library/process/sort/sort_state.dart';
 
 class ProcessConfig {
-  final SortConfig sortConfig;
+  final SortState sortConfig;
   final String keyword;
 
   new({required this.sortConfig, required this.keyword});

@@ -1,5 +1,5 @@
 import 'package:linglun/core/tracks_repo/track_info.dart';
-import 'package:linglun/features/library/process_tracks/sort_tracks.dart';
+import 'package:linglun/features/library/process/sort/sort_state.dart';
 
 sealed class TrackListItemType {}
 
@@ -20,7 +20,7 @@ class TrackListItem extends TrackListItemType {
 /// （排序保证了这一点）。返回的 Map 保持插入顺序，也就是各组在列表里的先后。
 List<TrackListItemType> groupTracks(
   List<TrackInfo> sortedList,
-  SortConfig sortConfig,
+  SortState sortConfig,
 ) {
   var result = <TrackListItemType>[
     for (final t in sortedList) TrackListItem(track: t),

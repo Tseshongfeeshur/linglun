@@ -1,7 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/features/library/process_tracks/sort_tracks.dart';
-import 'package:linglun/features/library/sort_provider.dart';
+import 'package:linglun/features/library/process/sort/sort_state.dart';
+import 'package:linglun/features/library/process/sort/sort_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SortButton extends ConsumerWidget {
@@ -26,7 +26,7 @@ class SortButton extends ConsumerWidget {
                 sortConfig.copyWith(descending: !sortConfig.descending),
               );
         } else {
-          ref.read(sortProvider.notifier).onChanged(SortConfig(value, false));
+          ref.read(sortProvider.notifier).onChanged(SortState(value, false));
         }
       },
       initialValue: sortConfig.method,

@@ -1,13 +1,13 @@
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/features/library/keyword_provider.dart';
-import 'package:linglun/features/library/process_tracks/processed_tracks_provider.dart';
-import 'package:linglun/features/library/sort_provider.dart';
+import 'package:linglun/features/library/process/filter/keyword_provider.dart';
+import 'package:linglun/features/library/process/processed_tracks_provider.dart';
+import 'package:linglun/features/library/process/sort/sort_provider.dart';
 import 'package:linglun/features/sources/sources.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:linglun/features/library/widgets/tracks_actions/tracks_actions.dart';
+import 'package:linglun/features/library/widgets/tracks_actions.dart';
 import 'package:linglun/features/library/widgets/tracks_list_view.dart';
 
 /// 曲库页：自己持有 Scaffold/AppBar，页面状态（排序方式）放在 State 里，
@@ -22,10 +22,10 @@ class Library extends ConsumerStatefulWidget {
 class _TrackLibState extends ConsumerState<Library> {
   @override
   Widget build(BuildContext context) {
-    final sortConfig = ref.watch(sortProvider);
+    final sortState = ref.watch(sortProvider);
     final keyword = ref.watch(keywordProvider);
     final processConfig = ProcessConfig(
-      sortConfig: sortConfig,
+      sortConfig: sortState,
       keyword: keyword,
     );
     final loader = ref.watch(processedTracksProvider(processConfig));
@@ -37,7 +37,7 @@ class _TrackLibState extends ConsumerState<Library> {
             ? const DrawerMenuButton()
             : null,
         title: const Text('曲库', style: TextStyle(overflow: TextOverflow.fade)),
-        actions: [TracksActions()],
+        actions: [const TracksActions()],
       ),
       // 列表限宽 960 并顶部居中。
       body: Align(

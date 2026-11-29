@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/features/library/keyword_provider.dart';
+import 'package:linglun/features/library/process/filter/keyword_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 搜索框：收起时只是一个搜索图标按钮，展开时露出输入框和清除按钮。
