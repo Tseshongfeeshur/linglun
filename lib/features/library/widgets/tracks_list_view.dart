@@ -10,7 +10,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:linglun/features/library/widgets/show_track_info_bottom_sheet.dart';
 import 'package:linglun/features/library/widgets/show_letter_selecting_dialog.dart';
 
-import 'package:linglun/features/library/track_info.dart';
+import 'package:linglun/core/tracks_repo/track_info.dart';
 
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 

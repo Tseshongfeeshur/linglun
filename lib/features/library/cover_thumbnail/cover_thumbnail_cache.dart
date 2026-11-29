@@ -9,7 +9,7 @@ import 'package:linglun/core/utils/task_limiter.dart';
 import 'package:path/path.dart' as p;
 import 'package:crypto/crypto.dart';
 import 'package:flutter_taglib/flutter_taglib.dart';
-import 'package:linglun/features/library/track_info.dart';
+import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:path_provider/path_provider.dart';
 
 class CoverThumbnailCache {

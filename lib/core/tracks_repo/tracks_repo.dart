@@ -2,8 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:linglun/core/database/database.dart';
 import 'package:linglun/core/text/collation.dart';
-import 'package:linglun/features/library/track_info.dart';
-import 'package:linglun/features/sources/scanner/events/parse_event.dart';
+import 'package:linglun/core/tracks_repo/new_track_info.dart';
+import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/text/collation_of.dart';
 
 class TracksRepo {
@@ -11,9 +11,10 @@ class TracksRepo {
   new(this.db);
 
   Future<void> update(
-    List<TrackParsed> parsed,
-    List<TrackSkipped> skipped,
-    List<TrackMissed> missed,
+    List<NewTrackInfo> parsed,
+    // Map<String sourceKey, String uri>
+    Map<String, String> skipped,
+    List<String> missed,
   ) async {
     await db.transaction(() async {
       for (final e in parsed) {
@@ -170,24 +171,27 @@ class TracksRepo {
         }
       }
 
-      for (final e in skipped) {
+      for (final pair in skipped.entries) {
+        final sourceKey = pair.key;
+        final uri = pair.value;
+
         final old = await (db.select(
           db.tracks,
-        )..where((tbl) => tbl.sourceKey.equals(e.sourceKey))).getSingleOrNull();
+        )..where((tbl) => tbl.sourceKey.equals(sourceKey))).getSingleOrNull();
         // 如果曲库中有
         if (old != null) {
           await (db.update(
             db.tracks,
           )..where((tbl) => tbl.id.equals(old.id))).write(
-            TracksCompanion(uri: Value(e.uri), removed: const Value(false)),
+            TracksCompanion(uri: Value(uri), removed: const Value(false)),
           );
         }
       }
 
-      for (final e in missed) {
+      for (final sourceKey in missed) {
         final old = await (db.select(
           db.tracks,
-        )..where((tbl) => tbl.sourceKey.equals(e.sourceKey))).getSingleOrNull();
+        )..where((tbl) => tbl.sourceKey.equals(sourceKey))).getSingleOrNull();
         // 如果曲库中有
         if (old != null) {
           await (db.update(db.tracks)..where((tbl) => tbl.id.equals(old.id)))

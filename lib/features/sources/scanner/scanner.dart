@@ -1,12 +1,13 @@
 import 'dart:async';
 
+import 'package:linglun/core/tracks_repo/new_track_info.dart';
 import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 import 'package:linglun/features/sources/scanner/events/parse_event.dart';
 import 'package:linglun/features/sources/scanner/utils/platforms/platform_file_utils.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:linglun/features/library/track_info.dart';
+import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/text/collation_of.dart';
 
 // 只按扩展名过滤。
@@ -114,22 +115,24 @@ class Scanner {
 
       final title = tag.title ?? p.basenameWithoutExtension(item.name);
       yield TrackParsed(
-        sourceKey: item.sourceKey,
-        title: title,
-        titleCollation: collationOf(title),
-        artists: tag.artists,
-        artistCollations: tag.artists.map((i) => collationOf(i)).toList(),
-        album: tag.album,
-        albumCollation: collationOfNullable(tag.album),
-        albumArtist: tag.albumArtist,
-        albumArtistCollation: tag.albumArtist == null
-            ? null
-            : collationOf(tag.albumArtist!),
-        uri: item.uri,
-        fileName: item.name,
-        sizeBytes: item.sizeBytes,
-        durationMs: tag.durationMs,
-        editTime: item.editTime,
+        track: NewTrackInfo(
+          sourceKey: item.sourceKey,
+          title: title,
+          titleCollation: collationOf(title),
+          artists: tag.artists,
+          artistCollations: tag.artists.map((i) => collationOf(i)).toList(),
+          album: tag.album,
+          albumCollation: collationOfNullable(tag.album),
+          albumArtist: tag.albumArtist,
+          albumArtistCollation: tag.albumArtist == null
+              ? null
+              : collationOf(tag.albumArtist!),
+          uri: item.uri,
+          fileName: item.name,
+          sizeBytes: item.sizeBytes,
+          durationMs: tag.durationMs,
+          editTime: item.editTime,
+        ),
       );
     }
     for (var item in existingMap.values) {

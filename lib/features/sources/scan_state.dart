@@ -89,7 +89,7 @@ class ScanState {
       case TrackParsed():
         return copyWith(
           parseUpdates: [...parseUpdates, event],
-          current: event.fileName,
+          current: event.track.fileName,
         );
       case TrackSkipped():
         return copyWith(

@@ -1,6 +1,6 @@
 import 'package:linglun/core/text/collation_of.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:linglun/features/library/track_info.dart';
+import 'package:linglun/core/tracks_repo/track_info.dart';
 
 /// 曲库的排序依据。shouldBeGrouped 为 true 的前三项会按首字母分组
 /// （并显示分组头和字母索引栏），其余按数值/路径排序，不分组。

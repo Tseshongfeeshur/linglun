@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:linglun/features/library/track_info.dart';
+import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/features/sources/scan_state.dart';
 
 /// 弹出阻塞式扫描对话框，扫描完成并确认后返回新的完整曲库；取消返回 null。
@@ -195,7 +195,7 @@ class _ContentAtFinish extends StatelessWidget {
                   _showDetailDialog(
                     context,
                     '更新明细',
-                    updated.map((i) => i.fileName).toList(),
+                    updated.map((i) => i.track.fileName).toList(),
                   );
                 },
               ),
