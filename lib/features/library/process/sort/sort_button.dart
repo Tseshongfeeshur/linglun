@@ -37,15 +37,17 @@ class SortButton extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  item == sortConfig.method
-                      ? (sortConfig.descending
-                            ? Icons.arrow_downward
-                            : Icons.arrow_upward)
-                      : item.icon,
-                ),
+                Icon(item.icon),
                 const SizedBox(width: 12),
                 Text(item.label),
+                const Spacer(),
+
+                if (item == sortConfig.method)
+                  Icon(
+                    (sortConfig.descending
+                        ? Icons.arrow_drop_down
+                        : Icons.arrow_drop_up),
+                  ),
               ],
             ),
           ),
