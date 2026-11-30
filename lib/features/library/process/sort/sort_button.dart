@@ -30,28 +30,29 @@ class SortButton extends ConsumerWidget {
         }
       },
       initialValue: sortConfig.method,
-      itemBuilder: (context) => [
-        for (final item in TrackSort.values)
-          PopupMenuItem(
-            value: item,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(item.icon),
-                const SizedBox(width: 12),
-                Text(item.label),
-                const Spacer(),
+      itemBuilder: (context) => TrackSort.values
+          .map(
+            (item) => PopupMenuItem(
+              value: item,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(item.icon),
+                  const SizedBox(width: 12),
+                  Text(item.label),
+                  const Spacer(),
 
-                if (item == sortConfig.method)
-                  Icon(
-                    (sortConfig.descending
-                        ? Icons.arrow_drop_down
-                        : Icons.arrow_drop_up),
-                  ),
-              ],
+                  if (item == sortConfig.method)
+                    Icon(
+                      (sortConfig.descending
+                          ? Icons.arrow_drop_down
+                          : Icons.arrow_drop_up),
+                    ),
+                ],
+              ),
             ),
-          ),
-      ],
+          )
+          .toList(),
       tooltip: '排序依据',
       icon: Stack(
         children: [

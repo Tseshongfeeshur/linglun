@@ -2,35 +2,28 @@ import 'package:flutter/foundation.dart';
 
 class MulticheckState {
   final bool checking;
-  final Set<String> checkedSourceKeys;
+  final Set<String> selected;
 
-  new({required this.checking, required this.checkedSourceKeys});
+  new({required this.checking, required this.selected});
 
-  MulticheckState insert(String sourceKey) {
+  MulticheckState copyWith({bool? checking, Set<String>? checkedSourceKeys}) {
     return MulticheckState(
-      checking: true,
-      checkedSourceKeys: {...checkedSourceKeys, sourceKey},
+      checking: checking ?? this.checking,
+      // 建议用 Set.of 创建新集合，避免外部直接修改同一份 Set 实例
+      selected: checkedSourceKeys != null
+          ? Set<String>.of(checkedSourceKeys)
+          : this.selected, // 见下方说明
     );
-  }
-
-  MulticheckState remove(String sourceKey) {
-    return MulticheckState(
-      checking: true,
-      checkedSourceKeys: {...checkedSourceKeys.where((i) => i != sourceKey)},
-    );
-  }
-
-  MulticheckState clear() {
-    return MulticheckState(checking: false, checkedSourceKeys: {});
   }
 
   @override
   bool operator ==(Object other) {
     return other is MulticheckState &&
         checking == other.checking &&
-        setEquals(checkedSourceKeys, other.checkedSourceKeys);
+        setEquals(selected, other.selected);
   }
 
   @override
-  int get hashCode => Object.hash(checking, Object.hashAll(checkedSourceKeys));
+  int get hashCode =>
+      Object.hash(checking, Object.hashAll(([...selected]..sort())));
 }

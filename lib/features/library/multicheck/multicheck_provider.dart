@@ -5,27 +5,27 @@ class _MulticheckNotifier extends Notifier<MulticheckState> {
   @override
   build() {
     // 默认按标题升序。
-    return MulticheckState(checking: false, checkedSourceKeys: {});
+    return MulticheckState(checking: false, selected: {});
   }
 
-  void start() =>
-      state = MulticheckState(checking: true, checkedSourceKeys: {});
+  void start() => state = MulticheckState(checking: true, selected: {});
 
-  void insert(String sourceKey) => state = state.insert(sourceKey);
-  void remove(String sourceKey) => state = state.remove(sourceKey);
+  void add(List<String> sourceKeys) {
+    state = state.copyWith(
+      checkedSourceKeys: {...state.selected, ...sourceKeys},
+    );
+  }
+
+  void remove(List<String> sourceKeys) => state = state.copyWith(
+    checkedSourceKeys: {
+      ...state.selected.where((i) => !sourceKeys.contains(i)),
+    },
+  );
 
   Set<String> done() {
-    final result = state.checkedSourceKeys;
-    state = state.clear();
+    final result = state.selected;
+    state = MulticheckState(checking: false, selected: {});
     return result;
-  }
-
-  void toggle() {
-    if (state.checking) {
-      done();
-    } else {
-      start();
-    }
   }
 }
 

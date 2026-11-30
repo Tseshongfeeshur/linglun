@@ -145,7 +145,7 @@ class _TrackListItem extends ConsumerWidget {
     final checkState = ref.watch(multicheckProvider);
     final checked =
         checkState.checking &&
-        checkState.checkedSourceKeys.contains(trackInfo.sourceKey);
+        checkState.selected.contains(trackInfo.sourceKey);
     final removed = trackInfo.removed;
 
     final artistsStyle = TextStyle(
@@ -252,12 +252,12 @@ class _TrackListItem extends ConsumerWidget {
       // 信息面板挪到长按/菜单里。
       onTap: checkState.checking
           ? () => (checked
-                ? ref
-                      .read(multicheckProvider.notifier)
-                      .remove(trackInfo.sourceKey)
-                : ref
-                      .read(multicheckProvider.notifier)
-                      .insert(trackInfo.sourceKey))
+                ? ref.read(multicheckProvider.notifier).remove([
+                    trackInfo.sourceKey,
+                  ])
+                : ref.read(multicheckProvider.notifier).add([
+                    trackInfo.sourceKey,
+                  ]))
           : () {
               showTrackInfoBottomSheet(context, trackInfo);
             },
