@@ -1,17 +1,17 @@
 import 'package:flutter/foundation.dart';
 
 class SelectState {
-  final bool checking;
+  final bool selecting;
   final Set<String> selected;
 
-  new({required this.checking, required this.selected});
+  new({required this.selecting, required this.selected});
 
-  SelectState copyWith({bool? checking, Set<String>? checkedSourceKeys}) {
+  SelectState copyWith({bool? selecting, Set<String>? selected}) {
     return SelectState(
-      checking: checking ?? this.checking,
+      selecting: selecting ?? this.selecting,
       // 建议用 Set.of 创建新集合，避免外部直接修改同一份 Set 实例
-      selected: checkedSourceKeys != null
-          ? Set<String>.of(checkedSourceKeys)
+      selected: selected != null
+          ? Set<String>.of(selected)
           : this.selected, // 见下方说明
     );
   }
@@ -19,11 +19,11 @@ class SelectState {
   @override
   bool operator ==(Object other) {
     return other is SelectState &&
-        checking == other.checking &&
+        selecting == other.selecting &&
         setEquals(selected, other.selected);
   }
 
   @override
   int get hashCode =>
-      Object.hash(checking, Object.hashAll(([...selected]..sort())));
+      Object.hash(selecting, Object.hashAll(([...selected]..sort())));
 }

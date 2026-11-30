@@ -128,8 +128,6 @@ class _TrackListGroupHead extends StatelessWidget {
           ),
         ),
       ),
-      // 注意：keyIndexList 必须与 processedTracks.keys 同序（都由 TrackListView
-      // 的 build 生成）。selectedLetter 来自弹窗，必在 keys 里，indexOf 不会是 -1。
       onTap: onTap,
     );
   }
@@ -146,7 +144,7 @@ class _TrackListItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final checkState = ref.watch(selectProvider);
     final checked =
-        checkState.checking &&
+        checkState.selecting &&
         checkState.selected.contains(trackInfo.sourceKey);
     final removed = trackInfo.removed;
 
@@ -252,12 +250,14 @@ class _TrackListItem extends ConsumerWidget {
             ),
       // TODO: 目前点击弹出的是调试用的信息面板；接入播放器后点击应改为播放，
       // 信息面板挪到长按/菜单里。
-      onTap: checkState.checking
+      onTap: checkState.selecting
           ? () => (checked
                 ? ref.read(selectProvider.notifier).remove([
                     trackInfo.sourceKey,
                   ])
-                : ref.read(selectProvider.notifier).add([trackInfo.sourceKey]))
+                : ref.read(selectProvider.notifier).select([
+                    trackInfo.sourceKey,
+                  ]))
           : () {
               showTrackInfoBottomSheet(context, trackInfo);
             },

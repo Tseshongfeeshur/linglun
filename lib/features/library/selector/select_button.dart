@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/tracks_repo/tracks_provider.dart';
+import 'package:linglun/features/library/processer/group/group_tracks.dart';
+import 'package:linglun/features/library/processer/processed_tracks_provider.dart';
 import 'package:linglun/features/library/selector/select_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,9 +42,9 @@ class SelectButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final checking = ref.watch(selectProvider).checking;
+    final selecting = ref.watch(selectProvider).selecting;
 
-    return checking
+    return selecting
         ? PopupMenuButton<void>(
             popUpAnimationStyle: AnimationStyle(
               curve: Curves.easeInOutCubic,
@@ -54,62 +55,38 @@ class SelectButton extends ConsumerWidget {
               _buildItem(
                 context: context,
                 icon: Icons.select_all,
-                label: '全选',
-                onTap: () async {
-                  final tracks = (await ref.read(tracksProvider.future))
-                      .map((i) => i.sourceKey)
-                      .toList();
-                  ref.read(selectProvider.notifier).add(tracks);
-                },
+                label: '全选可见项',
+                onTap: () async =>
+                    ref.read(selectProvider.notifier).selectAll(),
               ),
               _buildItem(
                 context: context,
                 icon: Icons.deselect,
-                label: '全不选',
-                onTap: () async {
-                  final tracks = (await ref.read(tracksProvider.future))
-                      .map((i) => i.sourceKey)
-                      .toList();
-                  ref.read(selectProvider.notifier).remove(tracks);
-                },
+                label: '全不选可见项',
+                onTap: () async =>
+                    ref.read(selectProvider.notifier).removeAll(),
               ),
               _buildItem(
                 context: context,
                 icon: Icons.flip,
-                label: '反选',
-                onTap: () async {
-                  final exists = ref.read(selectProvider).selected;
-                  final tracks = (await ref.read(tracksProvider.future))
-                      .map((i) => i.sourceKey)
-                      .toList();
-                  var toAdd = <String>[];
-                  var toRemove = <String>[];
-
-                  for (final t in tracks) {
-                    if (exists.contains(t)) {
-                      // 移除掉曾被选中的
-                      toRemove.add(t);
-                    } else {
-                      // 选中曾未选中的
-                      toAdd.add(t);
-                    }
-                  }
-
-                  ref.read(selectProvider.notifier)
-                    ..remove(toRemove)
-                    ..add(toAdd);
-                },
+                label: '反选可见项',
+                onTap: () async =>
+                    ref.read(selectProvider.notifier).invertSelection(),
               ),
               _buildItem(
                 context: context,
                 icon: Icons.done,
-                label: '选中曾被移除项',
+                label: '选中可见的曾被移除项',
                 onTap: () async {
-                  final tracks = (await ref.read(tracksProvider.future))
-                      .where((i) => i.removed)
-                      .map((i) => i.sourceKey)
-                      .toList();
-                  ref.read(selectProvider.notifier).add(tracks);
+                  final loader = ref.read(processedTracksProvider);
+                  loader.whenData((tracks) {
+                    final toSelect = tracks
+                        .whereType<TrackListItem>()
+                        .where((i) => i.track.removed)
+                        .map((i) => i.track.sourceKey)
+                        .toList();
+                    ref.read(selectProvider.notifier).select(toSelect);
+                  });
                 },
               ),
               const PopupMenuDivider(),

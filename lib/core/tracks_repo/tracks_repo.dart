@@ -200,9 +200,17 @@ class TracksRepo {
               .write(const TracksCompanion(removed: Value(true)));
         }
       }
-
-      // TODO: 事务结尾统一删除没有曲目引用的专辑
     });
+  }
+
+  Future<void> delete(List<String> sourceKeys) async {
+    final trackRows = await (db.select(
+      db.tracks,
+    )..where((tbl) => tbl.sourceKey.isIn(sourceKeys))).get();
+
+    // 找艺术家关系表中trackId对应所有artistId，删除行，再找该artistId是否在该表中仍存在，否则删除artist表中对应行
+    // 找曲目表中albumId是否对应其他歌曲，否则专辑表中删除行
+    // 找播放列表中trackId，删除行
   }
 
   Future<List<TrackInfo>> _loadTracks() async {

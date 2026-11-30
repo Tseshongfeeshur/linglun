@@ -1,7 +1,7 @@
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/features/library/processer/filter/keyword_provider.dart';
 import 'package:linglun/features/library/processer/processed_tracks_provider.dart';
-import 'package:linglun/features/library/processer/sort/sort_provider.dart';
+import 'package:linglun/features/library/selector/select_provider.dart';
 import 'package:linglun/features/sources/sources.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,13 +22,9 @@ class Library extends ConsumerStatefulWidget {
 class _TrackLibState extends ConsumerState<Library> {
   @override
   Widget build(BuildContext context) {
-    final sortState = ref.watch(sortProvider);
     final keyword = ref.watch(keywordProvider);
-    final processConfig = ProcessConfig(
-      sortConfig: sortState,
-      keyword: keyword,
-    );
-    final loader = ref.watch(processedTracksProvider(processConfig));
+    final selectState = ref.watch(selectProvider);
+    final loader = ref.watch(processedTracksProvider);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -36,7 +32,10 @@ class _TrackLibState extends ConsumerState<Library> {
         leading: context.layout == WindowLayout.phone
             ? const DrawerMenuButton()
             : null,
-        title: const Text('曲库', style: TextStyle(overflow: TextOverflow.fade)),
+        title: Text(
+          selectState.selecting ? '已选 ${selectState.selected.length} 首' : '曲库',
+          style: const TextStyle(overflow: TextOverflow.fade),
+        ),
         actions: [const TracksActions()],
       ),
       // 列表限宽 960 并顶部居中。
