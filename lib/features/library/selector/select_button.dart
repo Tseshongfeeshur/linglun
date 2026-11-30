@@ -1,10 +1,10 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
-import 'package:linglun/features/library/multicheck/multicheck_provider.dart';
+import 'package:linglun/features/library/selector/select_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MulticheckButton extends ConsumerWidget {
+class SelectButton extends ConsumerWidget {
   const new({super.key});
 
   PopupMenuEntry<void> _buildItem({
@@ -41,7 +41,7 @@ class MulticheckButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final checking = ref.watch(multicheckProvider).checking;
+    final checking = ref.watch(selectProvider).checking;
 
     return checking
         ? PopupMenuButton<void>(
@@ -59,7 +59,7 @@ class MulticheckButton extends ConsumerWidget {
                   final tracks = (await ref.read(tracksProvider.future))
                       .map((i) => i.sourceKey)
                       .toList();
-                  ref.read(multicheckProvider.notifier).add(tracks);
+                  ref.read(selectProvider.notifier).add(tracks);
                 },
               ),
               _buildItem(
@@ -70,7 +70,7 @@ class MulticheckButton extends ConsumerWidget {
                   final tracks = (await ref.read(tracksProvider.future))
                       .map((i) => i.sourceKey)
                       .toList();
-                  ref.read(multicheckProvider.notifier).remove(tracks);
+                  ref.read(selectProvider.notifier).remove(tracks);
                 },
               ),
               _buildItem(
@@ -78,7 +78,7 @@ class MulticheckButton extends ConsumerWidget {
                 icon: Icons.flip,
                 label: '反选',
                 onTap: () async {
-                  final exists = ref.read(multicheckProvider).selected;
+                  final exists = ref.read(selectProvider).selected;
                   final tracks = (await ref.read(tracksProvider.future))
                       .map((i) => i.sourceKey)
                       .toList();
@@ -95,7 +95,7 @@ class MulticheckButton extends ConsumerWidget {
                     }
                   }
 
-                  ref.read(multicheckProvider.notifier)
+                  ref.read(selectProvider.notifier)
                     ..remove(toRemove)
                     ..add(toAdd);
                 },
@@ -109,7 +109,7 @@ class MulticheckButton extends ConsumerWidget {
                       .where((i) => i.removed)
                       .map((i) => i.sourceKey)
                       .toList();
-                  ref.read(multicheckProvider.notifier).add(tracks);
+                  ref.read(selectProvider.notifier).add(tracks);
                 },
               ),
               const PopupMenuDivider(),
@@ -140,7 +140,7 @@ class MulticheckButton extends ConsumerWidget {
                 context: context,
                 icon: Icons.exit_to_app,
                 label: '退出多选',
-                onTap: () => ref.read(multicheckProvider.notifier).done(),
+                onTap: () => ref.read(selectProvider.notifier).done(),
               ),
             ],
             tooltip: '多选操作',
@@ -150,7 +150,7 @@ class MulticheckButton extends ConsumerWidget {
             ),
           )
         : IconButton(
-            onPressed: () => ref.read(multicheckProvider.notifier).start(),
+            onPressed: () => ref.read(selectProvider.notifier).start(),
             icon: const Icon(Icons.check_box_outlined),
           );
   }

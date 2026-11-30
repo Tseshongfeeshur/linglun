@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_result.dart';
-import 'package:linglun/features/library/multicheck/multicheck_provider.dart';
-import 'package:linglun/features/library/process/group/group_tracks.dart';
+import 'package:linglun/features/library/selector/select_provider.dart';
+import 'package:linglun/features/library/processer/group/group_tracks.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_cache_provider.dart';
-import 'package:linglun/features/library/process/sort/sort_provider.dart';
-import 'package:linglun/features/library/process/group/letter_index_rail/letter_index_rail.dart';
+import 'package:linglun/features/library/processer/sort/sort_provider.dart';
+import 'package:linglun/features/library/processer/group/letter_index_rail/letter_index_rail.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_thumbnail_cache.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -69,7 +69,9 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
                       if (selectedLetter == null) return;
 
                       final listIndex = items.indexWhere(
-                        (i) => i is TrackListGroupHead,
+                        (i) =>
+                            i is TrackListGroupHead &&
+                            i.group == selectedLetter,
                       );
                       if (listIndex != -1) {
                         itemScrollController.scrollTo(
@@ -142,7 +144,7 @@ class _TrackListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final checkState = ref.watch(multicheckProvider);
+    final checkState = ref.watch(selectProvider);
     final checked =
         checkState.checking &&
         checkState.selected.contains(trackInfo.sourceKey);
@@ -252,12 +254,10 @@ class _TrackListItem extends ConsumerWidget {
       // 信息面板挪到长按/菜单里。
       onTap: checkState.checking
           ? () => (checked
-                ? ref.read(multicheckProvider.notifier).remove([
+                ? ref.read(selectProvider.notifier).remove([
                     trackInfo.sourceKey,
                   ])
-                : ref.read(multicheckProvider.notifier).add([
-                    trackInfo.sourceKey,
-                  ]))
+                : ref.read(selectProvider.notifier).add([trackInfo.sourceKey]))
           : () {
               showTrackInfoBottomSheet(context, trackInfo);
             },

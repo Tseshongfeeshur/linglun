@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/features/library/multicheck/multicheck_state.dart';
+import 'package:linglun/features/library/selector/select_state.dart';
 
-class _MulticheckNotifier extends Notifier<MulticheckState> {
+class _SelectNotifier extends Notifier<SelectState> {
   @override
   build() {
     // 默认按标题升序。
-    return MulticheckState(checking: false, selected: {});
+    return SelectState(checking: false, selected: {});
   }
 
-  void start() => state = MulticheckState(checking: true, selected: {});
+  void start() => state = SelectState(checking: true, selected: {});
 
   void add(List<String> sourceKeys) {
     state = state.copyWith(
@@ -24,12 +24,11 @@ class _MulticheckNotifier extends Notifier<MulticheckState> {
 
   Set<String> done() {
     final result = state.selected;
-    state = MulticheckState(checking: false, selected: {});
+    state = SelectState(checking: false, selected: {});
     return result;
   }
 }
 
-final multicheckProvider =
-    NotifierProvider<_MulticheckNotifier, MulticheckState>(
-      _MulticheckNotifier.new,
-    );
+final selectProvider = NotifierProvider<_SelectNotifier, SelectState>(
+  _SelectNotifier.new,
+);
