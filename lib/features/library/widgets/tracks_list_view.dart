@@ -187,7 +187,7 @@ class _TrackListItem extends ConsumerWidget {
                         child: Center(
                           child: Icon(
                             Icons.check,
-                            color: Theme.of(context).colorScheme.surface,
+                            color: Theme.of(context).colorScheme.onPrimary,
                             size: 30,
                           ),
                         ),
@@ -328,7 +328,7 @@ class _CoverImageState extends ConsumerState<CoverImage> {
         color: loading
             ? Theme.of(context).colorScheme.surfaceContainerHigh
                   .withAlpha(widget.track.removed ? 120 : 255)
-            : Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.primaryContainer
                   .withAlpha(widget.track.removed ? 120 : 255),
         shape: BoxShape.circle,
       ),
@@ -340,7 +340,7 @@ class _CoverImageState extends ConsumerState<CoverImage> {
           color: loading
               ? Theme.of(context).colorScheme.onSurface
                     .withAlpha(widget.track.removed ? 60 : 120)
-              : Theme.of(context).colorScheme.surface
+              : Theme.of(context).colorScheme.onPrimaryContainer
                     .withAlpha(widget.track.removed ? 120 : 255),
         ),
       ),
