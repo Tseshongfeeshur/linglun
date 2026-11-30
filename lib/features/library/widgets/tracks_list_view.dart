@@ -148,36 +148,55 @@ class _TrackListItem extends ConsumerWidget {
         checkState.checkedSourceKeys.contains(trackInfo.sourceKey);
     final removed = trackInfo.removed;
 
+    final artistsStyle = TextStyle(
+      fontSize: 13,
+      color: Theme.of(context).colorScheme.onSecondaryContainer
+          .withAlpha(removed ? 120 : 255),
+      decoration: removed ? TextDecoration.lineThrough : null,
+      decorationColor: Theme.of(context).colorScheme.onSecondaryContainer
+          .withAlpha(160),
+    );
+
     return ListTile(
-      leading: Container(
+      leading: SizedBox(
         width: coverSize,
         height: coverSize,
-        decoration: const BoxDecoration(shape: BoxShape.circle),
-        clipBehavior: Clip.antiAlias,
-        child: Opacity(
-          // TODO: 此处 Opacity 是否可优化
-          opacity: removed ? 0.4 : 1,
-          child: Animate(target: checked ? 1 : 0).custom(
-            builder: (context, value, child) => Stack(
-              children: [
-                CoverImage(track: trackInfo),
-                Opacity(
-                  opacity: value,
-                  child: Container(
-                    color: Theme.of(context).primaryColor,
-                    child: Center(
-                      child: Icon(
-                        Icons.check,
-                        color: Theme.of(context).colorScheme.surface,
-                        size: 30,
+        child:
+            Animate(
+              target: checked ? 1 : 0,
+              onInit: (controller) => controller.value = checked ? 1 : 0,
+            ).custom(
+              duration: 200.ms,
+              curve: Curves.easeInOutCubic,
+              builder: (context, progress, child) {
+                return Stack(
+                  children: [
+                    // 封面
+                    Transform.scale(
+                      scaleX: (1 - (progress * 2)).clamp(0, 1),
+                      child: CoverImage(track: trackInfo),
+                    ),
+                    // 多选标记
+                    Transform.scale(
+                      scaleX: ((progress - 0.5) * 2).clamp(0, 1),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Theme.of(context).primaryColor,
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.check,
+                            color: Theme.of(context).colorScheme.surface,
+                            size: 30,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
-          ),
-        ),
       ),
       title: Text(
         trackInfo.title,
@@ -192,19 +211,10 @@ class _TrackListItem extends ConsumerWidget {
         ),
       ),
       subtitle: trackInfo.artists.isEmpty
-          ? const Text('未知艺术家')
+          ? Text('未知艺术家', style: artistsStyle)
           : RichText(
               text: TextSpan(
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Theme.of(context).colorScheme.onSecondaryContainer
-                      .withAlpha(removed ? 120 : 255),
-                  decoration: removed ? TextDecoration.lineThrough : null,
-                  decorationColor: Theme.of(context)
-                      .colorScheme
-                      .onSecondaryContainer
-                      .withAlpha(160),
-                ),
+                style: artistsStyle,
                 children: [
                   for (var i = 0; i < trackInfo.artists.length; i++)
                     TextSpan(
@@ -314,18 +324,24 @@ class _CoverImageState extends ConsumerState<CoverImage> {
     padding: const EdgeInsets.all(1),
     child: Container(
       decoration: BoxDecoration(
+        // 根据加载情况和移除情况决定显示颜色
         color: loading
             ? Theme.of(context).colorScheme.surfaceContainerHigh
-            : Theme.of(context).colorScheme.primary,
+                  .withAlpha(widget.track.removed ? 120 : 255)
+            : Theme.of(context).colorScheme.primary
+                  .withAlpha(widget.track.removed ? 120 : 255),
         shape: BoxShape.circle,
       ),
       clipBehavior: Clip.antiAlias,
       child: Center(
         child: Icon(
           Icons.music_note,
+          // 根据加载情况和移除情况决定显示颜色
           color: loading
-              ? Theme.of(context).colorScheme.onSurface.withAlpha(120)
-              : Theme.of(context).colorScheme.surface,
+              ? Theme.of(context).colorScheme.onSurface
+                    .withAlpha(widget.track.removed ? 60 : 120)
+              : Theme.of(context).colorScheme.surface
+                    .withAlpha(widget.track.removed ? 120 : 255),
         ),
       ),
     ),
@@ -335,24 +351,32 @@ class _CoverImageState extends ConsumerState<CoverImage> {
   Widget build(BuildContext context) {
     switch (coverResult) {
       case CoverFound found:
-        return Image.file(
-          found.file,
-          frameBuilder: (context, child, frame, sync) {
-            if (sync) return child;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                buildIcon(context, loading: true),
-                AnimatedOpacity(
-                  opacity: frame == null ? 0 : 1,
-                  duration: 100.ms,
-                  child: child,
-                ),
-              ],
-            );
-          },
-          errorBuilder: (context, error, stackTrace) => buildIcon(context),
-          fit: BoxFit.cover,
+        return ClipOval(
+          clipBehavior: Clip.antiAlias,
+          child: Image.file(
+            found.file,
+            frameBuilder: (context, child, frame, sync) {
+              if (sync) return child;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  buildIcon(context, loading: true),
+                  AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: 100.ms,
+                    child: child,
+                  ),
+                ],
+              );
+            },
+            errorBuilder: (context, error, stackTrace) => buildIcon(context),
+            fit: BoxFit.cover,
+            // 根据移除情况决定透明度
+            color: Colors.white.withValues(
+              alpha: widget.track.removed ? 0.4 : 1,
+            ),
+            colorBlendMode: BlendMode.modulate,
+          ),
         );
       case CoverNone() || CoverFailed():
         return buildIcon(context);
