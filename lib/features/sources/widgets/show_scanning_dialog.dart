@@ -72,7 +72,7 @@ class _ContentAtScanning extends StatelessWidget {
             children: [
               Text(
                 scanState.discoverFinished ? '解析中' : '寻找中',
-                style: const TextStyle(fontSize: 24),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
               Text(
                 '${scanState.parsedCount}/${scanState.discoverResult.length}',
@@ -138,7 +138,7 @@ class _ContentAtFinish extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('扫描完成', style: TextStyle(fontSize: 24)),
+          Text('扫描完成', style: Theme.of(context).textTheme.titleLarge),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,15 +263,16 @@ class _ContentAtFinish extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: 12,
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton(
+              OutlinedButton(
                 onPressed: () {
                   Navigator.pop(context);
                 },
                 child: const Text('取消'),
               ),
-              TextButton(
+              FilledButton(
                 onPressed: () async {
                   final updater = ref
                       .read(scanProvider.notifier)

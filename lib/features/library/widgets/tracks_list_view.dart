@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linglun/core/layout/window_layout.dart';
+import 'package:linglun/core/text/format_duration.dart';
 import 'package:linglun/features/library/cover_thumbnail/cover_result.dart';
 import 'package:linglun/features/library/selector/select_provider.dart';
 import 'package:linglun/features/library/processer/group/group_tracks.dart';
@@ -142,6 +144,8 @@ class _TrackListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // TODO: 触屏和鼠标不同的拖动区间选择逻辑
+    // TODO: 拦截返回，有项目时提示，然后退出多选模式
     final checkState = ref.watch(selectProvider);
     final checked =
         checkState.selecting &&
@@ -248,19 +252,39 @@ class _TrackListItem extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-      // TODO: 目前点击弹出的是调试用的信息面板；接入播放器后点击应改为播放，
-      // 信息面板挪到长按/菜单里。
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (context.layout != WindowLayout.phone)
+            Padding(
+              padding: const EdgeInsets.only(right: 20),
+              child: Text(formatDuration(trackInfo.durationMs)),
+            ),
+          IconButton(
+            onPressed: () => showTrackInfoBottomSheet(context, trackInfo),
+            icon: const Icon(Icons.more_vert),
+          ),
+        ],
+      ),
+      // 是否为多选模式
       onTap: checkState.selecting
-          ? () => (checked
-                ? ref.read(selectProvider.notifier).remove([
-                    trackInfo.sourceKey,
-                  ])
-                : ref.read(selectProvider.notifier).select([
-                    trackInfo.sourceKey,
-                  ]))
-          : () {
-              showTrackInfoBottomSheet(context, trackInfo);
-            },
+          ? () {
+              // 切换选中状态
+              if (checked) {
+                ref.read(selectProvider.notifier).remove([trackInfo.sourceKey]);
+              } else {
+                ref.read(selectProvider.notifier).select([trackInfo.sourceKey]);
+              }
+            }
+          : () {},
+      // 长按进入多选模式并选中
+      onLongPress: () {
+        // 当前非多选模式才执行
+        if (!checkState.selecting) {
+          ref.read(selectProvider.notifier).start();
+          ref.read(selectProvider.notifier).select([trackInfo.sourceKey]);
+        }
+      },
     );
   }
 }

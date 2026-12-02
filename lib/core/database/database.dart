@@ -30,4 +30,13 @@ class LinglunDatabase extends _$LinglunDatabase {
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'linglun_db');
   }
+
+  // 外键约束
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (details) async {
+      // 必须每次打开连接都执行，SQLite 不会记住这个设置
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }

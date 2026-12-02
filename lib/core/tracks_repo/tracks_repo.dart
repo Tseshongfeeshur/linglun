@@ -204,13 +204,69 @@ class TracksRepo {
   }
 
   Future<void> delete(List<String> sourceKeys) async {
-    final trackRows = await (db.select(
-      db.tracks,
-    )..where((tbl) => tbl.sourceKey.isIn(sourceKeys))).get();
+    if (sourceKeys.isEmpty) return;
+    await db.transaction(() async {
+      final trackRows = await (db.select(
+        db.tracks,
+      )..where((tbl) => tbl.sourceKey.isIn(sourceKeys))).get();
+      // 目标曲目
+      final trackIds = trackRows.map((i) => i.id).toList();
+      // 目标专辑
+      final albumIds = {for (final i in trackRows) ?i.albumId};
 
-    // 找艺术家关系表中trackId对应所有artistId，删除行，再找该artistId是否在该表中仍存在，否则删除artist表中对应行
-    // 找曲目表中albumId是否对应其他歌曲，否则专辑表中删除行
-    // 找播放列表中trackId，删除行
+      final artistRows = await (db.select(
+        db.trackArtists,
+      )..where((tbl) => tbl.trackId.isIn(trackIds))).get();
+      final albumRows = await (db.select(
+        db.albums,
+      )..where((tbl) => tbl.id.isIn(albumIds))).get();
+      // 目标艺术家
+      final artistIds = {
+        ...artistRows.map((i) => i.artistId),
+        for (final i in albumRows) ?i.albumArtistId,
+      };
+
+      // 删除曲目
+      await (db.delete(
+        db.tracks,
+      )..where((tbl) => tbl.sourceKey.isIn(sourceKeys))).go();
+
+      // 清孤儿专辑：候选 albumId 里，不再被任何曲目引用的，批量删。
+      final stillUsedAlbumIds =
+          (await (db.select(
+                db.tracks,
+              )..where((tbl) => tbl.albumId.isIn(albumIds))).get())
+              .map((i) => i.albumId)
+              .toSet();
+      final albumIdsToDel = albumIds.difference({
+        for (final id in stillUsedAlbumIds) ?id,
+      });
+      await (db.delete(
+        db.albums,
+      )..where((tbl) => tbl.id.isIn(albumIdsToDel))).go();
+
+      // 清孤儿艺术家：候选 artistId 里，既不在 TrackArtists 里，也不是任何专辑
+      // 的 albumArtistId 的，批量删。
+      final stillUsedArtistIds =
+          (await (db.select(
+                db.trackArtists,
+              )..where((tbl) => tbl.artistId.isIn(artistIds))).get())
+              .map((i) => i.artistId)
+              .toSet();
+      final stillUsedAlbumArtistIds =
+          (await (db.select(
+                db.albums,
+              )..where((tbl) => tbl.albumArtistId.isIn(artistIds))).get())
+              .map((i) => i.albumArtistId)
+              .toSet();
+      final artistIdsToDel = artistIds.difference({
+        ...stillUsedArtistIds,
+        for (final id in stillUsedAlbumArtistIds) ?id,
+      });
+      await (db.delete(
+        db.artists,
+      )..where((tbl) => tbl.id.isIn(artistIdsToDel))).go();
+    });
   }
 
   Future<List<TrackInfo>> _loadTracks() async {

@@ -1,5 +1,6 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/library/processer/group/group_tracks.dart';
 import 'package:linglun/features/library/processer/processed_tracks_provider.dart';
 import 'package:linglun/features/library/selector/select_provider.dart';
@@ -102,7 +103,62 @@ class SelectButton extends ConsumerWidget {
                 icon: Icons.remove_circle,
                 label: '删除条目',
                 // TODO
-                onTap: () {},
+                onTap: () async {
+                  showDialog(
+                    context: context,
+                    builder: (context) => Dialog(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 360),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 16,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 12,
+                            children: [
+                              Text(
+                                '删除所选条目',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              const SizedBox(
+                                width: 800,
+                                child: Text(
+                                  '该操作会删除所选曲目的数据，包括歌曲信息、播放次数等，但不会删除曲目文件。下次扫描时，若该曲目仍位于选中的歌曲来源内，则将重新出现。一定要删除吗？',
+                                ),
+                              ),
+                              Row(
+                                spacing: 12,
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  OutlinedButton(
+                                    onPressed: () => Navigator.pop(context),
+                                    child: const Text('再想想'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () async {
+                                      final repo = ref.read(tracksRepoProvider);
+                                      final selected = ref
+                                          .read(selectProvider.notifier)
+                                          .done();
+                                      await repo.delete(selected.toList());
+                                      if (context.mounted) {
+                                        Navigator.pop(context);
+                                      }
+                                    },
+                                    child: const Text('确定'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
               _buildItem(
                 context: context,
