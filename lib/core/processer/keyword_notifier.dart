@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class _KeywordNotifier extends Notifier<String> {
+class KeywordNotifier extends Notifier<String> {
   @override
   build() {
     return '';
@@ -10,7 +10,3 @@ class _KeywordNotifier extends Notifier<String> {
     state = keyword;
   }
 }
-
-final keywordProvider = NotifierProvider<_KeywordNotifier, String>(
-  _KeywordNotifier.new,
-);

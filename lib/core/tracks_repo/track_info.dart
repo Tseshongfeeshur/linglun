@@ -18,6 +18,8 @@ class TrackInfo {
   final String? album;
   final Collation albumCollation;
   final String? albumArtist;
+  final Collation albumArtistCollation;
+  final String? albumKey;
 
   /// 读取/播放用的地址：Linux 是文件路径，Android 是 content:// URI。
   final String uri;
@@ -48,6 +50,8 @@ class TrackInfo {
     this.album,
     required this.albumCollation,
     this.albumArtist,
+    required this.albumArtistCollation,
+    this.albumKey,
     required this.uri,
     required this.fileName,
     required this.searchKey,

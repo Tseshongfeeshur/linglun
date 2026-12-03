@@ -319,6 +319,14 @@ class TracksRepo {
         albumArtist: album == null
             ? null
             : artistMap[album.albumArtistId]?.name,
+        albumArtistCollation:
+            (album == null || artistMap[album.albumArtistId] == null)
+            ? collationOfNullable(null)
+            : Collation(
+                group: artistMap[album.albumArtistId]!.nameGroup,
+                sort: artistMap[album.albumArtistId]!.nameSort,
+              ),
+        albumKey: album?.albumKey,
 
         uri: row.uri,
         fileName: row.fileName,

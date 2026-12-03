@@ -1,7 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/features/library/processer/sort/sort_state.dart';
-import 'package:linglun/features/library/processer/sort/sort_provider.dart';
+import 'package:linglun/features/library/processer/sort/library_sort_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SortButton extends ConsumerWidget {
@@ -9,7 +9,7 @@ class SortButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sortConfig = ref.watch(sortProvider);
+    final sortConfig = ref.watch(librarySortProvider);
 
     return PopupMenuButton<TrackSort>(
       popUpAnimationStyle: AnimationStyle(
@@ -21,12 +21,14 @@ class SortButton extends ConsumerWidget {
       onSelected: (value) {
         if (sortConfig.method == value) {
           ref
-              .read(sortProvider.notifier)
+              .read(librarySortProvider.notifier)
               .onChanged(
                 sortConfig.copyWith(descending: !sortConfig.descending),
               );
         } else {
-          ref.read(sortProvider.notifier).onChanged(SortState(value, false));
+          ref
+              .read(librarySortProvider.notifier)
+              .onChanged(SortState(value, false));
         }
       },
       initialValue: sortConfig.method,

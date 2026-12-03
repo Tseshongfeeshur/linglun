@@ -1,5 +1,5 @@
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/features/library/processer/search/keyword_provider.dart';
+import 'package:linglun/features/library/processer/search/library_keyword_provider.dart';
 import 'package:linglun/features/library/processer/processed_tracks_provider.dart';
 import 'package:linglun/features/library/selector/select_provider.dart';
 import 'package:linglun/features/sources/sources.dart';
@@ -22,7 +22,7 @@ class Library extends ConsumerStatefulWidget {
 class _TrackLibState extends ConsumerState<Library> {
   @override
   Widget build(BuildContext context) {
-    final keyword = ref.watch(keywordProvider);
+    final keyword = ref.watch(libraryKeywordProvider);
     final selectState = ref.watch(selectProvider);
     final loader = ref.watch(processedTracksProvider);
 
@@ -45,7 +45,7 @@ class _TrackLibState extends ConsumerState<Library> {
           constraints: const BoxConstraints(maxWidth: 960),
           child: loader.when(
             data: (data) => data.isEmpty
-                ? EmptyView(searching: keyword.isNotEmpty)
+                ? _EmptyView(searching: keyword.isNotEmpty)
                 : TracksListView(processedTracks: data),
             error: (err, _) {
               return Text(err.toString());
@@ -58,9 +58,9 @@ class _TrackLibState extends ConsumerState<Library> {
   }
 }
 
-class EmptyView extends StatelessWidget {
+class _EmptyView extends StatelessWidget {
   final bool? searching;
-  const new({super.key, this.searching});
+  const new({this.searching});
 
   @override
   Widget build(BuildContext context) {

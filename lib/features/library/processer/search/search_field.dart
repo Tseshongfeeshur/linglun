@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/features/library/processer/search/keyword_provider.dart';
+import 'package:linglun/features/library/processer/search/library_keyword_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 搜索框：收起时只是一个搜索图标按钮，展开时露出输入框和清除按钮。
@@ -99,11 +99,11 @@ class _SearchFieldState extends ConsumerState<SearchField> {
                             // 防抖
                             _debounce?.cancel();
                             _debounce = Timer(250.ms, () {
-                              final keyword = ref.read(keywordProvider);
+                              final keyword = ref.read(libraryKeywordProvider);
 
                               if (value != keyword) {
                                 ref
-                                    .read(keywordProvider.notifier)
+                                    .read(libraryKeywordProvider.notifier)
                                     .onChanged(value);
                               }
                             });
@@ -135,7 +135,7 @@ class _SearchFieldState extends ConsumerState<SearchField> {
                                 _debounce?.cancel();
                                 // 无视防抖立即提交
                                 ref
-                                    .read(keywordProvider.notifier)
+                                    .read(libraryKeywordProvider.notifier)
                                     .onChanged('');
                                 widget.focusNode.requestFocus();
                               }

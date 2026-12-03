@@ -5,7 +5,7 @@ import 'package:linglun/core/cover_thumbnail/cover_result.dart';
 import 'package:linglun/features/library/selector/select_provider.dart';
 import 'package:linglun/features/library/processer/group/group_tracks.dart';
 import 'package:linglun/core/cover_thumbnail/cover_cache_provider.dart';
-import 'package:linglun/features/library/processer/sort/sort_provider.dart';
+import 'package:linglun/features/library/processer/sort/library_sort_provider.dart';
 import 'package:linglun/features/library/processer/group/letter_index_rail.dart';
 import 'package:linglun/core/cover_thumbnail/cover_thumbnail_cache.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +37,7 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
   Widget build(BuildContext context) {
     final items = widget.processedTracks;
     final hasGroups = ref.watch(
-      sortProvider.select((p) => p.method.shouldBeGrouped),
+      librarySortProvider.select((p) => p.method.shouldBeGrouped),
     );
 
     final keyIndexList = items
