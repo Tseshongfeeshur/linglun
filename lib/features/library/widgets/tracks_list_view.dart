@@ -162,6 +162,9 @@ class _TrackListItem extends ConsumerWidget {
     );
 
     return ListTile(
+      tileColor: checked
+          ? Theme.of(context).colorScheme.secondaryContainer
+          : null,
       leading: SizedBox(
         width: coverSize,
         height: coverSize,
@@ -174,6 +177,7 @@ class _TrackListItem extends ConsumerWidget {
               curve: Curves.easeInOutCubic,
               builder: (context, progress, child) {
                 return Stack(
+                  fit: StackFit.expand,
                   children: [
                     // 封面
                     Transform.scale(
@@ -207,11 +211,17 @@ class _TrackListItem extends ConsumerWidget {
         maxLines: 1,
         style: TextStyle(
           overflow: TextOverflow.ellipsis,
-          color: Theme.of(context).colorScheme.onSurface
-              .withAlpha(removed ? 120 : 255),
+          color:
+              (checked
+                      ? Theme.of(context).colorScheme.onSecondaryContainer
+                      : Theme.of(context).colorScheme.onSurface)
+                  .withAlpha(removed ? 120 : 255),
           decoration: removed ? TextDecoration.lineThrough : null,
-          decorationColor: Theme.of(context).colorScheme.onSurface
-              .withAlpha(160),
+          decorationColor:
+              (checked
+                      ? Theme.of(context).colorScheme.onSecondaryContainer
+                      : Theme.of(context).colorScheme.onSurface)
+                  .withAlpha(160),
         ),
       ),
       subtitle: trackInfo.artists.isEmpty
@@ -356,7 +366,6 @@ class _CoverImageState extends ConsumerState<CoverImage> {
                   .withAlpha(widget.track.removed ? 120 : 255),
         shape: BoxShape.circle,
       ),
-      clipBehavior: Clip.antiAlias,
       child: Center(
         child: Icon(
           Icons.music_note,
