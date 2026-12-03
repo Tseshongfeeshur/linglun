@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:linglun/features/library/cover_thumbnail/cover_result.dart';
+import 'package:linglun/core/cover_thumbnail/cover_result.dart';
 import 'package:linglun/core/utils/task_limiter.dart';
 import 'package:path/path.dart' as p;
 import 'package:crypto/crypto.dart';

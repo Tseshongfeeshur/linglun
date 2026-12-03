@@ -4,8 +4,8 @@ import 'package:linglun/core/tracks_repo/track_info.dart';
 final _whitespacePattern = RegExp(r'\s+');
 final _includeChinese = RegExp(r'\p{Script=Han}', unicode: true);
 
-List<TrackInfo> filterTracks(List<TrackInfo> list, String keyword) {
-  var filters = keyword
+List<TrackInfo> searchTracks(List<TrackInfo> list, String keyword) {
+  final keywords = keyword
       .split(_whitespacePattern)
       .where((i) => i.isNotEmpty)
       .map((e) => e.toLowerCase())
@@ -20,7 +20,7 @@ List<TrackInfo> filterTracks(List<TrackInfo> list, String keyword) {
   final result = list
       .where(
         // 要求所有词都命中
-        (i) => filters.every(
+        (i) => keywords.every(
           // 每个词的原文形式或去音标形式任一命中
           (word) => word.any((pattern) => i.searchKey.contains(pattern)),
         ),

@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/text/format_duration.dart';
-import 'package:linglun/features/library/cover_thumbnail/cover_result.dart';
+import 'package:linglun/core/cover_thumbnail/cover_result.dart';
 import 'package:linglun/features/library/selector/select_provider.dart';
 import 'package:linglun/features/library/processer/group/group_tracks.dart';
-import 'package:linglun/features/library/cover_thumbnail/cover_cache_provider.dart';
+import 'package:linglun/core/cover_thumbnail/cover_cache_provider.dart';
 import 'package:linglun/features/library/processer/sort/sort_provider.dart';
-import 'package:linglun/features/library/processer/group/letter_index_rail/letter_index_rail.dart';
-import 'package:linglun/features/library/cover_thumbnail/cover_thumbnail_cache.dart';
+import 'package:linglun/features/library/processer/group/letter_index_rail.dart';
+import 'package:linglun/core/cover_thumbnail/cover_thumbnail_cache.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
