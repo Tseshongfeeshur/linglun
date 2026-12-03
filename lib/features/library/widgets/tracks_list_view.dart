@@ -163,7 +163,7 @@ class _TrackListItem extends ConsumerWidget {
 
     return ListTile(
       tileColor: checked
-          ? Theme.of(context).colorScheme.secondaryContainer
+          ? Theme.of(context).colorScheme.surfaceContainerHighest
           : null,
       leading: SizedBox(
         width: coverSize,

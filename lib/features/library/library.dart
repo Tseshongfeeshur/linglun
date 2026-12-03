@@ -70,10 +70,28 @@ class EmptyView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         spacing: 20,
         children: [
-          Icon(
-            searching == true ? Icons.search_off : Icons.inbox,
-            size: 64,
-            color: Theme.of(context).colorScheme.secondaryContainer,
+          Container(
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Theme.of(context).colorScheme.surfaceContainer,
+            ),
+            child: searching == true
+                ? Padding(
+                    // 平衡视觉
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Icon(
+                      Icons.search_off,
+                      size: 64,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                  )
+                : Icon(
+                    Icons.inbox,
+                    size: 64,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
           ),
           if (searching != true)
             FilledButton(
