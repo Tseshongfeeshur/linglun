@@ -2,13 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/albums/album_info.dart';
+import 'package:linglun/features/albums/processer/sort/albums_sort_provider.dart';
+import 'package:linglun/features/albums/processer/sort/albums_sort_state.dart';
 
 // import 'package:linglun/features/albums/processer/search/albums_keyword_provider.dart';
 // import 'package:linglun/features/albums/processer/sort/albums_sort_provider.dart';
 
 final processedAlbumsProvider =
     Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
-      // final sortState = ref.watch(albumsSortProvider);
+      final sortState = ref.watch(albumsSortProvider);
       // final keyword = ref.watch(albumsKeywordProvider);
       return ref.watch(tracksProvider).whenData((data) {
         final entries = data
@@ -52,6 +54,6 @@ final processedAlbumsProvider =
             ),
           );
         }
-        return result;
+        return sortAlbums(result, sortState);
       });
     });

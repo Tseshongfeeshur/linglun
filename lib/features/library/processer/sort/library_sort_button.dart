@@ -1,17 +1,17 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/features/library/processer/sort/sort_state.dart';
+import 'package:linglun/features/library/processer/sort/library_sort_state.dart';
 import 'package:linglun/features/library/processer/sort/library_sort_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SortButton extends ConsumerWidget {
+class LibrarySortButton extends ConsumerWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sortConfig = ref.watch(librarySortProvider);
+    final sortState = ref.watch(librarySortProvider);
 
-    return PopupMenuButton<TrackSort>(
+    return PopupMenuButton<LibrarySort>(
       popUpAnimationStyle: AnimationStyle(
         curve: Curves.easeInOutCubic,
         reverseCurve: Curves.easeInOutCubic,
@@ -19,20 +19,18 @@ class SortButton extends ConsumerWidget {
       ),
       // 点已选中的项 = 翻转升降序；点别的项 = 切换依据，并重置为升序。
       onSelected: (value) {
-        if (sortConfig.method == value) {
+        if (sortState.method == value) {
           ref
               .read(librarySortProvider.notifier)
-              .onChanged(
-                sortConfig.copyWith(descending: !sortConfig.descending),
-              );
+              .onChanged(sortState.copyWith(descending: !sortState.descending));
         } else {
           ref
               .read(librarySortProvider.notifier)
-              .onChanged(SortState(value, false));
+              .onChanged(LibrarySortState(value, false));
         }
       },
-      initialValue: sortConfig.method,
-      itemBuilder: (context) => TrackSort.values
+      initialValue: sortState.method,
+      itemBuilder: (context) => LibrarySort.values
           .map(
             (item) => PopupMenuItem(
               value: item,
@@ -44,9 +42,9 @@ class SortButton extends ConsumerWidget {
                   Text(item.label),
                   const Spacer(),
 
-                  if (item == sortConfig.method)
+                  if (item == sortState.method)
                     Icon(
-                      (sortConfig.descending
+                      (sortState.descending
                           ? Icons.arrow_drop_down
                           : Icons.arrow_drop_up),
                     ),
@@ -62,7 +60,7 @@ class SortButton extends ConsumerWidget {
           Positioned(
             right: 0,
             bottom: 0,
-            child: Icon(sortConfig.method.icon, size: 12),
+            child: Icon(sortState.method.icon, size: 12),
           ),
         ],
       ),

@@ -4,7 +4,7 @@ import 'package:linglun/core/tracks_repo/track_info.dart';
 
 /// 曲库的排序依据。shouldBeGrouped 为 true 的前三项会按首字母分组
 /// （并显示分组头和字母索引栏），其余按数值/路径排序，不分组。
-enum TrackSort {
+enum LibrarySort {
   title('标题', Icons.title, true),
   artists('艺术家', Icons.person, true),
   album('专辑', Icons.album, true),
@@ -26,30 +26,30 @@ enum TrackSort {
   /// 返回该曲目在当前排序依据下的分组键（TextKey.group），歌手只取第一位。
   /// 不分组的排序依据返回 null。
   String? groupSource(TrackInfo m) => switch (this) {
-    TrackSort.title => m.titleCollation.group,
-    TrackSort.artists => m.artistCollations.first.group,
-    TrackSort.album => m.albumCollation.group,
+    LibrarySort.title => m.titleCollation.group,
+    LibrarySort.artists => m.artistCollations.first.group,
+    LibrarySort.album => m.albumCollation.group,
     _ => null,
   };
 }
 
 /// 排序状态：依据 + 是否降序。
 @immutable
-class SortState {
-  final TrackSort method;
+class LibrarySortState {
+  final LibrarySort method;
   final bool descending;
   const new(this.method, this.descending);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is SortState &&
+    return other is LibrarySortState &&
         method == other.method &&
         descending == other.descending;
   }
 
-  SortState copyWith({TrackSort? method, bool? descending}) =>
-      SortState(method ?? this.method, descending ?? this.descending);
+  LibrarySortState copyWith({LibrarySort? method, bool? descending}) =>
+      LibrarySortState(method ?? this.method, descending ?? this.descending);
 
   @override
   int get hashCode => Object.hash(method, descending);
@@ -59,39 +59,39 @@ class SortState {
 // TODO: Dart 的 List.sort 不保证稳定。按艺术家/专辑/播放次数/时长等排序时
 // 会有大量"相等"的项，它们的相对顺序不确定，重新排序后可能乱跳。
 // 建议给每种排序加二级、三级键（例如 艺术家 → 专辑 → 标题 → sourceKey）。
-List<TrackInfo> sortTracks(List<TrackInfo> list, SortState sortConfig) {
+List<TrackInfo> sortTracks(List<TrackInfo> list, LibrarySortState sortState) {
   final result = [...list];
-  switch (sortConfig.method) {
-    case TrackSort.title:
+  switch (sortState.method) {
+    case LibrarySort.title:
       result.sort(
         (a, b) => compareCollations(a.titleCollation, b.titleCollation),
       );
-    case TrackSort.artists:
+    case LibrarySort.artists:
       result.sort(
         (a, b) => compareCollations(
           a.artistCollations.first,
           b.artistCollations.first,
         ),
       );
-    case TrackSort.album:
+    case LibrarySort.album:
       result.sort(
         (a, b) => compareCollations(a.albumCollation, b.albumCollation),
       );
 
-    case TrackSort.sourceKey:
+    case LibrarySort.sourceKey:
       result.sort((a, b) => a.sourceKey.compareTo(b.sourceKey));
 
-    case TrackSort.sizeBytes:
+    case LibrarySort.sizeBytes:
       result.sort((a, b) => a.sizeBytes.compareTo(b.sizeBytes));
-    case TrackSort.durationMs:
+    case LibrarySort.durationMs:
       result.sort((a, b) => a.durationMs.compareTo(b.durationMs));
-    case TrackSort.playCount:
+    case LibrarySort.playCount:
       result.sort((a, b) => a.playCount.compareTo(b.playCount));
-    case TrackSort.addTime:
+    case LibrarySort.addTime:
       result.sort((a, b) => a.addTime.compareTo(b.addTime));
-    case TrackSort.editTime:
+    case LibrarySort.editTime:
       result.sort((a, b) => a.editTime.compareTo(b.editTime));
   }
 
-  return sortConfig.descending ? result.reversed.toList() : result;
+  return sortState.descending ? result.reversed.toList() : result;
 }

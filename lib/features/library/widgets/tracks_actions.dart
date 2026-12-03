@@ -1,7 +1,7 @@
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/features/library/selector/select_button.dart';
 import 'package:linglun/features/library/processer/search/search_field.dart';
-import 'package:linglun/features/library/processer/sort/sort_button.dart';
+import 'package:linglun/features/library/processer/sort/library_sort_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_animate/flutter_animate.dart';
@@ -60,7 +60,7 @@ class _TracksActionsState extends State<TracksActions> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _Collapsible(progress: progress, child: const SortButton()),
+            _Collapsible(progress: progress, child: const LibrarySortButton()),
             _Collapsible(progress: progress, child: const SelectButton()),
             SearchField(
               controller: searchBarController,

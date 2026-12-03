@@ -1,7 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/processer/sort_notifier.dart';
-import 'package:linglun/features/library/processer/sort/sort_state.dart';
+import 'package:linglun/features/albums/processer/sort/albums_sort_state.dart';
 
-final albumsSortProvider = NotifierProvider<SortNotifier, SortState>(
-  SortNotifier.new,
-);
+class AlbumsSortNotifier extends Notifier<AlbumsSortState> {
+  @override
+  build() {
+    // 默认按标题升序。
+    return const AlbumsSortState(AlbumsSort.title, false);
+  }
+
+  void onChanged(AlbumsSortState target) {
+    state = target;
+  }
+}
+
+final albumsSortProvider =
+    NotifierProvider<AlbumsSortNotifier, AlbumsSortState>(
+      AlbumsSortNotifier.new,
+    );
