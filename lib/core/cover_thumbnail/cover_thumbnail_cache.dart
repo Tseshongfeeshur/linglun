@@ -18,13 +18,9 @@ class CoverThumbnailCache {
   static final _limiter = TaskLimiter(maxRunning: 2);
 
   String coverThumbnailKeyOf(TrackInfo track) {
-    // TODO: 应使用 albumKey 区分专辑封面以减少冗余缓存
     // TODO: 旧文件被更新后，旧 coverKey 命名的缓存文件需要删除
-    final source =
-        track.sourceKey +
-        track.editTime.toString() +
-        track.sizeBytes.toString();
-    return md5.convert(utf8.encode(source)).toString();
+    final source = track.albumKey;
+    return md5.convert(utf8.encode(source ?? '')).toString();
   }
 
   Directory? _coverCacheDir;
