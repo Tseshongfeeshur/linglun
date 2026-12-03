@@ -8,21 +8,21 @@ import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/text/collation_of.dart';
 
 class TracksRepo {
-  final LinglunDatabase db;
-  new(this.db);
+  final LinglunDatabase _db;
+  new(this._db);
 
   Future<int> _findOrCreateArtist(String name) async {
     int albumArtistId;
 
-    final albumArtist = await (db.select(
-      db.artists,
+    final albumArtist = await (_db.select(
+      _db.artists,
     )..where((tbl) => tbl.name.equals(name))).getSingleOrNull();
     // 若还没有该艺术家
     if (albumArtist == null) {
       final collation = collationOf(name);
 
-      final newArtist = await db
-          .into(db.artists)
+      final newArtist = await _db
+          .into(_db.artists)
           .insert(
             ArtistsCompanion.insert(
               name: name,
@@ -44,7 +44,7 @@ class TracksRepo {
     required Map<String, String> skipped,
     required List<String> missed,
   }) async {
-    await db.transaction(() async {
+    await _db.transaction(() async {
       for (final track in parsed) {
         // 创建一个事务
         var artistIds = <int>[];
@@ -64,16 +64,16 @@ class TracksRepo {
         // 再查专辑是否入库
         if (track.album != null) {
           final albumKey = '${track.album}\u0000${track.albumArtist ?? ''}';
-          final oldAlbum = await (db.select(
-            db.albums,
+          final oldAlbum = await (_db.select(
+            _db.albums,
           )..where((tbl) => tbl.albumKey.equals(albumKey))).getSingleOrNull();
           // 若还没有该专辑
           if (oldAlbum == null) {
             final album = track.album!;
             final albumCollation = collationOf(album);
 
-            final newAlbum = await db
-                .into(db.albums)
+            final newAlbum = await _db
+                .into(_db.albums)
                 .insert(
                   AlbumsCompanion.insert(
                     albumArtistId: Value(albumArtistId),
@@ -92,7 +92,7 @@ class TracksRepo {
 
         // 才能插入曲目
         final oldTrack =
-            await (db.select(db.tracks)
+            await (_db.select(_db.tracks)
                   ..where((tbl) => tbl.sourceKey.equals(track.sourceKey)))
                 .getSingleOrNull();
 
@@ -101,8 +101,8 @@ class TracksRepo {
 
         // 如果库中还没有
         if (oldTrack == null) {
-          final newTrack = await db
-              .into(db.tracks)
+          final newTrack = await _db
+              .into(_db.tracks)
               .insert(
                 TracksCompanion.insert(
                   uri: track.uri,
@@ -124,8 +124,8 @@ class TracksRepo {
           trackId = newTrack;
         } else {
           // 若库中已有则更新
-          await (db.update(
-            db.tracks,
+          await (_db.update(
+            _db.tracks,
           )..where((tbl) => tbl.id.equals(oldTrack.id))).write(
             TracksCompanion(
               uri: Value(track.uri),
@@ -147,7 +147,7 @@ class TracksRepo {
 
         // 最后关联艺术家
         final oldArtistRows =
-            await ((db.select(db.trackArtists)
+            await ((_db.select(_db.trackArtists)
                     ..where((tbl) => tbl.trackId.equals(trackId)))
                   ..orderBy([(tbl) => OrderingTerm.asc(tbl.position)]))
                 .get();
@@ -156,12 +156,12 @@ class TracksRepo {
         if (!listEquals(oldArtistIds, artistIds)) {
           // 删掉
           for (final row in oldArtistRows) {
-            await db.delete(db.trackArtists).delete(row);
+            await _db.delete(_db.trackArtists).delete(row);
           }
           // 重建
           for (var i = 0; i < artistIds.length; i++) {
-            await db
-                .into(db.trackArtists)
+            await _db
+                .into(_db.trackArtists)
                 .insert(
                   TrackArtistsCompanion.insert(
                     trackId: trackId,
@@ -177,13 +177,13 @@ class TracksRepo {
         final sourceKey = pair.key;
         final uri = pair.value;
 
-        final old = await (db.select(
-          db.tracks,
+        final old = await (_db.select(
+          _db.tracks,
         )..where((tbl) => tbl.sourceKey.equals(sourceKey))).getSingleOrNull();
         // 如果曲库中有
         if (old != null) {
-          await (db.update(
-            db.tracks,
+          await (_db.update(
+            _db.tracks,
           )..where((tbl) => tbl.id.equals(old.id))).write(
             TracksCompanion(uri: Value(uri), removed: const Value(false)),
           );
@@ -191,12 +191,12 @@ class TracksRepo {
       }
 
       for (final sourceKey in missed) {
-        final old = await (db.select(
-          db.tracks,
+        final old = await (_db.select(
+          _db.tracks,
         )..where((tbl) => tbl.sourceKey.equals(sourceKey))).getSingleOrNull();
         // 如果曲库中有
         if (old != null) {
-          await (db.update(db.tracks)..where((tbl) => tbl.id.equals(old.id)))
+          await (_db.update(_db.tracks)..where((tbl) => tbl.id.equals(old.id)))
               .write(const TracksCompanion(removed: Value(true)));
         }
       }
@@ -205,20 +205,20 @@ class TracksRepo {
 
   Future<void> delete(List<String> sourceKeys) async {
     if (sourceKeys.isEmpty) return;
-    await db.transaction(() async {
-      final trackRows = await (db.select(
-        db.tracks,
+    await _db.transaction(() async {
+      final trackRows = await (_db.select(
+        _db.tracks,
       )..where((tbl) => tbl.sourceKey.isIn(sourceKeys))).get();
       // 目标曲目
       final trackIds = trackRows.map((i) => i.id).toList();
       // 目标专辑
       final albumIds = {for (final i in trackRows) ?i.albumId};
 
-      final artistRows = await (db.select(
-        db.trackArtists,
+      final artistRows = await (_db.select(
+        _db.trackArtists,
       )..where((tbl) => tbl.trackId.isIn(trackIds))).get();
-      final albumRows = await (db.select(
-        db.albums,
+      final albumRows = await (_db.select(
+        _db.albums,
       )..where((tbl) => tbl.id.isIn(albumIds))).get();
       // 目标艺术家
       final artistIds = {
@@ -227,35 +227,35 @@ class TracksRepo {
       };
 
       // 删除曲目
-      await (db.delete(
-        db.tracks,
+      await (_db.delete(
+        _db.tracks,
       )..where((tbl) => tbl.sourceKey.isIn(sourceKeys))).go();
 
       // 清孤儿专辑：候选 albumId 里，不再被任何曲目引用的，批量删。
       final stillUsedAlbumIds =
-          (await (db.select(
-                db.tracks,
+          (await (_db.select(
+                _db.tracks,
               )..where((tbl) => tbl.albumId.isIn(albumIds))).get())
               .map((i) => i.albumId)
               .toSet();
       final albumIdsToDel = albumIds.difference({
         for (final id in stillUsedAlbumIds) ?id,
       });
-      await (db.delete(
-        db.albums,
+      await (_db.delete(
+        _db.albums,
       )..where((tbl) => tbl.id.isIn(albumIdsToDel))).go();
 
       // 清孤儿艺术家：候选 artistId 里，既不在 TrackArtists 里，也不是任何专辑
       // 的 albumArtistId 的，批量删。
       final stillUsedArtistIds =
-          (await (db.select(
-                db.trackArtists,
+          (await (_db.select(
+                _db.trackArtists,
               )..where((tbl) => tbl.artistId.isIn(artistIds))).get())
               .map((i) => i.artistId)
               .toSet();
       final stillUsedAlbumArtistIds =
-          (await (db.select(
-                db.albums,
+          (await (_db.select(
+                _db.albums,
               )..where((tbl) => tbl.albumArtistId.isIn(artistIds))).get())
               .map((i) => i.albumArtistId)
               .toSet();
@@ -263,23 +263,23 @@ class TracksRepo {
         ...stillUsedArtistIds,
         for (final id in stillUsedAlbumArtistIds) ?id,
       });
-      await (db.delete(
-        db.artists,
+      await (_db.delete(
+        _db.artists,
       )..where((tbl) => tbl.id.isIn(artistIdsToDel))).go();
     });
   }
 
   Future<List<TrackInfo>> _loadTracks() async {
-    final trackRows = await db.select(db.tracks).get();
+    final trackRows = await _db.select(_db.tracks).get();
 
-    final artistRows = await db.select(db.artists).get();
+    final artistRows = await _db.select(_db.artists).get();
     final artistMap = Map.fromEntries(artistRows.map((e) => MapEntry(e.id, e)));
 
-    final albumRows = await db.select(db.albums).get();
+    final albumRows = await _db.select(_db.albums).get();
     final albumMap = Map.fromEntries(albumRows.map((e) => MapEntry(e.id, e)));
 
-    final trackArtistRows = await (db.select(
-      db.trackArtists,
+    final trackArtistRows = await (_db.select(
+      _db.trackArtists,
     )..orderBy([(tbl) => OrderingTerm.asc(tbl.position)])).get();
     var trackArtistMap = <int, List<int>>{};
     for (final i in trackArtistRows) {
@@ -345,10 +345,10 @@ class TracksRepo {
     return result;
   }
 
-  Stream<List<TrackInfo>> watchTracks() => db
+  Stream<List<TrackInfo>> watchTracks() => _db
       .customSelect(
         'SELECT 1',
-        readsFrom: {db.tracks, db.artists, db.albums, db.trackArtists},
+        readsFrom: {_db.tracks, _db.artists, _db.albums, _db.trackArtists},
       )
       .watch()
       .asyncMap((_) => _loadTracks());
