@@ -39,18 +39,73 @@ class _TrackLibState extends ConsumerState<Library> {
         actions: [const TracksActions()],
       ),
       // 列表限宽 960 并顶部居中。
-      body: Align(
-        alignment: AlignmentGeometry.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: loader.when(
-            data: (data) => data.isEmpty
-                ? _EmptyView(searching: keyword.isNotEmpty)
-                : TracksListView(processedTracks: data),
-            error: (err, _) {
-              return Text(err.toString());
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
+      body: PopScope(
+        canPop: !selectState.selecting,
+        onPopInvokedWithResult: (didPop, result) {
+          if (selectState.selected.isNotEmpty) {
+            showDialog(
+              context: context,
+              builder: (context) => Dialog(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 360),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 12,
+                      children: [
+                        Text(
+                          '退出多选',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(
+                          width: 800,
+                          child: Text('当前有被选中的项目，确定退出多选模式吗？'),
+                        ),
+                        Row(
+                          spacing: 12,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            OutlinedButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('再想想'),
+                            ),
+                            FilledButton(
+                              onPressed: () {
+                                ref.read(selectProvider.notifier).done();
+                                Navigator.pop(context);
+                              },
+                              child: const Text('确定'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          } else {
+            ref.read(selectProvider.notifier).done();
+          }
+        },
+        child: Align(
+          alignment: AlignmentGeometry.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: loader.when(
+              data: (data) => data.isEmpty
+                  ? _EmptyView(searching: keyword.isNotEmpty)
+                  : TracksListView(processedTracks: data),
+              error: (err, _) {
+                return Text(err.toString());
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+            ),
           ),
         ),
       ),

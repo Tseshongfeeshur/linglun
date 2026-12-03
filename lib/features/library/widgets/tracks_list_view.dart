@@ -145,7 +145,6 @@ class _TrackListItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // TODO: 触屏和鼠标不同的拖动区间选择逻辑
-    // TODO: 拦截返回，有项目时提示，然后退出多选模式
     final checkState = ref.watch(selectProvider);
     final checked =
         checkState.selecting &&
