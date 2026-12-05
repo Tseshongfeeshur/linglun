@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/features/library/selector/select_button.dart';
-import 'package:linglun/features/library/processer/search/search_field.dart';
-import 'package:linglun/features/library/processer/sort/library_sort_button.dart';
+import 'package:linglun/features/tracks/processor/sort/tracks_sort_provider.dart';
+import 'package:linglun/features/tracks/processor/sort/sort_tracks.dart';
+import 'package:linglun/features/tracks/selector/select_button.dart';
+import 'package:linglun/features/tracks/processor/search/search_field.dart';
+import 'package:linglun/core/processor/sort_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_animate/flutter_animate.dart';
@@ -9,14 +12,14 @@ import 'package:flutter_animate/flutter_animate.dart';
 /// AppBar 右侧的列表操作区：排序菜单、多选按钮、可展开的搜索框。
 /// 搜索框获得焦点或有文字时展开；窄屏展开时其他按钮折叠让位。
 /// 三者由同一个动画进度 progress（0~1）统一驱动。
-class TracksActions extends StatefulWidget {
+class TracksActions extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  State<TracksActions> createState() => _TracksActionsState();
+  ConsumerState<TracksActions> createState() => _TracksActionsState();
 }
 
-class _TracksActionsState extends State<TracksActions> {
+class _TracksActionsState extends ConsumerState<TracksActions> {
   late TextEditingController searchBarController;
   late FocusNode searchBarFocusNode;
   final double searchBarPadding = 8;
@@ -49,6 +52,8 @@ class _TracksActionsState extends State<TracksActions> {
 
   @override
   Widget build(BuildContext context) {
+    final sortState = ref.watch(tracksSortProvider);
+
     return Animate(target: isSearchBarExtended ? 1 : 0).custom(
       duration: 200.ms,
       curve: Curves.easeInOutCubic,
@@ -60,7 +65,14 @@ class _TracksActionsState extends State<TracksActions> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _Collapsible(progress: progress, child: const LibrarySortButton()),
+            _Collapsible(
+              progress: progress,
+              child: SortButton<TracksSort>(
+                values: TracksSort.values,
+                sortState: sortState,
+                setSort: ref.read(tracksSortProvider.notifier).onChanged,
+              ),
+            ),
             _Collapsible(progress: progress, child: const SelectButton()),
             SearchField(
               controller: searchBarController,

@@ -1,17 +1,23 @@
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/features/library/processer/sort/library_sort_state.dart';
-import 'package:linglun/features/library/processer/sort/library_sort_provider.dart';
+import 'package:linglun/core/processor/sort_option.dart';
+import 'package:linglun/core/processor/sort_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LibrarySortButton extends ConsumerWidget {
-  const new({super.key});
+class SortButton<T extends SortOption> extends StatelessWidget {
+  final List<T> values;
+  final SortState<T> sortState;
+  final ValueChanged<SortState<T>> setSort;
+
+  const new({
+    super.key,
+    required this.values,
+    required this.sortState,
+    required this.setSort,
+  });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final sortState = ref.watch(librarySortProvider);
-
-    return PopupMenuButton<LibrarySort>(
+  Widget build(BuildContext context) {
+    return PopupMenuButton<T>(
       popUpAnimationStyle: AnimationStyle(
         curve: Curves.easeInOutCubic,
         reverseCurve: Curves.easeInOutCubic,
@@ -20,17 +26,13 @@ class LibrarySortButton extends ConsumerWidget {
       // 点已选中的项 = 翻转升降序；点别的项 = 切换依据，并重置为升序。
       onSelected: (value) {
         if (sortState.method == value) {
-          ref
-              .read(librarySortProvider.notifier)
-              .onChanged(sortState.copyWith(descending: !sortState.descending));
+          setSort(sortState.copyWith(descending: !sortState.descending));
         } else {
-          ref
-              .read(librarySortProvider.notifier)
-              .onChanged(LibrarySortState(value, false));
+          setSort(SortState<T>(value, false));
         }
       },
       initialValue: sortState.method,
-      itemBuilder: (context) => LibrarySort.values
+      itemBuilder: (context) => values
           .map(
             (item) => PopupMenuItem(
               value: item,

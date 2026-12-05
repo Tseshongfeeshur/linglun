@@ -1,3 +1,4 @@
+import 'package:linglun/core/cover_thumbnail/cover_image.dart';
 import 'package:linglun/features/albums/album_info.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,8 +10,20 @@ class AlbumsListView extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       itemCount: processedAlbums.length,
-      itemBuilder: ((context, index) =>
-          ListTile(title: Text(processedAlbums[index].title))),
+      itemBuilder: ((context, index) {
+        final album = processedAlbums[index];
+        return ListTile(
+          leading: CoverImage(track: album.tracks.first, size: 46),
+          title: Text(album.title),
+          subtitle: Text(
+            album.artist ?? '未知艺术家',
+            style: TextStyle(
+              fontSize: 13,
+              color: Theme.of(context).colorScheme.onSecondaryContainer,
+            ),
+          ),
+        );
+      }),
     );
   }
 }

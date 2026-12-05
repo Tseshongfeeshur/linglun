@@ -1,28 +1,28 @@
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/features/library/processer/search/library_keyword_provider.dart';
-import 'package:linglun/features/library/processer/processed_tracks_provider.dart';
-import 'package:linglun/features/library/selector/select_provider.dart';
+import 'package:linglun/features/tracks/processor/search/tracks_keyword_provider.dart';
+import 'package:linglun/features/tracks/processor/processed_tracks_provider.dart';
+import 'package:linglun/features/tracks/selector/select_provider.dart';
 import 'package:linglun/features/sources/sources.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:linglun/features/library/widgets/tracks_actions.dart';
-import 'package:linglun/features/library/widgets/tracks_list_view.dart';
+import 'package:linglun/features/tracks/widgets/tracks_actions.dart';
+import 'package:linglun/features/tracks/widgets/tracks_list_view.dart';
 
 /// 曲库页：自己持有 Scaffold/AppBar，页面状态（排序方式）放在 State 里，
 /// 用 setState；曲目数据来自全局的 tracksProvider。
-class Library extends ConsumerStatefulWidget {
+class Tracks extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  ConsumerState<Library> createState() => _TrackLibState();
+  ConsumerState<Tracks> createState() => _TracksState();
 }
 
-class _TrackLibState extends ConsumerState<Library> {
+class _TracksState extends ConsumerState<Tracks> {
   @override
   Widget build(BuildContext context) {
-    final keyword = ref.watch(libraryKeywordProvider);
+    final keyword = ref.watch(tracksKeywordProvider);
     final selectState = ref.watch(selectProvider);
     final loader = ref.watch(processedTracksProvider);
 

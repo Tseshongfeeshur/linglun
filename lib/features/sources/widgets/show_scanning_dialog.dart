@@ -276,7 +276,7 @@ class _ContentAtFinish extends ConsumerWidget {
                 onPressed: () async {
                   final updater = ref
                       .read(scanProvider.notifier)
-                      .commitToLibrary();
+                      .commitToRepo();
                   _showUpdateDialog(context);
 
                   var successed = false;

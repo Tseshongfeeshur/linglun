@@ -59,7 +59,7 @@ class _ScanNotifier extends Notifier<ScanState> {
     }
   }
 
-  Future<void> commitToLibrary() async {
+  Future<void> commitToRepo() async {
     await ref
         .read(tracksRepoProvider)
         .update(

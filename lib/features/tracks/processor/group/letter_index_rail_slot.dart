@@ -1,5 +1,5 @@
 import 'package:linglun/core/text/collation_of.dart';
-import 'package:linglun/features/library/processer/group/group_tracks.dart';
+import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
 
 /// 索引栏上的一个条目：display 是栏上显示的字符，
 /// index 是点击后要跳转到的一维列表下标。

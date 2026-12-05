@@ -6,7 +6,7 @@ class AlbumInfo {
   Collation titleCollation;
   String? artist;
   Collation artistCollation;
-  String key;
+  String albumKey;
   List<TrackInfo> tracks;
 
   new({
@@ -14,7 +14,7 @@ class AlbumInfo {
     required this.titleCollation,
     this.artist,
     required this.artistCollation,
-    required this.key,
+    required this.albumKey,
     required this.tracks,
   });
 }

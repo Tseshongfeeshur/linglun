@@ -1,18 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linglun/core/cover_thumbnail/cover_image.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/text/format_duration.dart';
-import 'package:linglun/core/cover_thumbnail/cover_result.dart';
-import 'package:linglun/features/library/selector/select_provider.dart';
-import 'package:linglun/features/library/processer/group/group_tracks.dart';
-import 'package:linglun/core/cover_thumbnail/cover_cache_provider.dart';
-import 'package:linglun/features/library/processer/sort/library_sort_provider.dart';
-import 'package:linglun/features/library/processer/group/letter_index_rail.dart';
-import 'package:linglun/core/cover_thumbnail/cover_thumbnail_cache.dart';
+import 'package:linglun/features/tracks/selector/select_provider.dart';
+import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
+import 'package:linglun/features/tracks/processor/sort/tracks_sort_provider.dart';
+import 'package:linglun/features/tracks/processor/group/letter_index_rail.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-import 'package:linglun/features/library/widgets/show_track_info_bottom_sheet.dart';
-import 'package:linglun/features/library/widgets/show_letter_selecting_dialog.dart';
+import 'package:linglun/features/tracks/widgets/show_track_info_bottom_sheet.dart';
+import 'package:linglun/features/tracks/widgets/show_letter_selecting_dialog.dart';
 
 import 'package:linglun/core/tracks_repo/track_info.dart';
 
@@ -37,7 +35,7 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
   Widget build(BuildContext context) {
     final items = widget.processedTracks;
     final hasGroups = ref.watch(
-      librarySortProvider.select((p) => p.method.shouldBeGrouped),
+      tracksSortProvider.select((p) => p.method.shouldBeGrouped),
     );
 
     final keyIndexList = items
@@ -181,7 +179,7 @@ class _TrackListItem extends ConsumerWidget {
                     // 封面
                     Transform.scale(
                       scaleX: (1 - (progress * 2)).clamp(0, 1),
-                      child: CoverImage(track: trackInfo),
+                      child: CoverImage(track: trackInfo, size: coverSize),
                     ),
                     // 多选标记
                     Transform.scale(
@@ -295,126 +293,5 @@ class _TrackListItem extends ConsumerWidget {
         }
       },
     );
-  }
-}
-
-class CoverImage extends ConsumerStatefulWidget {
-  const new({super.key, required this.track});
-
-  final TrackInfo track;
-
-  @override
-  ConsumerState<CoverImage> createState() => _CoverImageState();
-}
-
-class _CoverImageState extends ConsumerState<CoverImage> {
-  late CoverThumbnailCache cache;
-  CoverResult? coverResult;
-
-  Future<void> _load() async {
-    final track = widget.track;
-    // 先尝试命中内存
-    coverResult = cache.peekCoverThumbnail(track);
-    if (coverResult == null) {
-      // 内存中没有则找缓存和源文件
-      try {
-        final result = await cache.getCoverThumbnail(track);
-        // 检查组件是否还在，要显示的歌曲是否没变
-        if (mounted &&
-            cache.coverThumbnailKeyOf(widget.track) ==
-                cache.coverThumbnailKeyOf(track)) {
-          setState(() => coverResult = result);
-        }
-      } catch (e) {
-        if (mounted &&
-            cache.coverThumbnailKeyOf(widget.track) ==
-                cache.coverThumbnailKeyOf(track)) {
-          setState(() => coverResult = CoverFailed());
-        }
-      }
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    cache = ref.read(coverCacheProvider);
-    _load();
-  }
-
-  @override
-  void didUpdateWidget(CoverImage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // 同一个 State 被复用来显示另一首歌时，才重新请求
-    if (cache.coverThumbnailKeyOf(oldWidget.track) !=
-        cache.coverThumbnailKeyOf(widget.track)) {
-      _load();
-    }
-  }
-
-  Widget buildIcon(BuildContext context, {bool loading = false}) => Padding(
-    // 防止上层抗锯齿混色
-    padding: const EdgeInsets.all(1),
-    child: Container(
-      decoration: BoxDecoration(
-        // 根据加载情况和移除情况决定显示颜色
-        color: loading
-            ? Theme.of(context).colorScheme.surfaceContainerHigh
-                  .withAlpha(widget.track.removed ? 120 : 255)
-            : Theme.of(context).colorScheme.primaryContainer
-                  .withAlpha(widget.track.removed ? 120 : 255),
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Icon(
-          Icons.music_note,
-          // 根据加载情况和移除情况决定显示颜色
-          color: loading
-              ? Theme.of(context).colorScheme.onSurface
-                    .withAlpha(widget.track.removed ? 60 : 120)
-              : Theme.of(context).colorScheme.onPrimaryContainer
-                    .withAlpha(widget.track.removed ? 120 : 255),
-        ),
-      ),
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    switch (coverResult) {
-      case CoverFound found:
-        return ClipOval(
-          clipBehavior: Clip.antiAlias,
-          child: Image.file(
-            found.file,
-            frameBuilder: (context, child, frame, sync) {
-              if (sync) return child;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  buildIcon(context, loading: true),
-                  AnimatedOpacity(
-                    opacity: frame == null ? 0 : 1,
-                    duration: 100.ms,
-                    child: child,
-                  ),
-                ],
-              );
-            },
-            errorBuilder: (context, error, stackTrace) => buildIcon(context),
-            fit: BoxFit.cover,
-            // 根据移除情况决定透明度
-            color: Colors.white.withValues(
-              alpha: widget.track.removed ? 0.4 : 1,
-            ),
-            colorBlendMode: BlendMode.modulate,
-          ),
-        );
-      case CoverNone() || CoverFailed():
-        return buildIcon(context);
-
-      case null:
-        return buildIcon(context, loading: true);
-    }
   }
 }

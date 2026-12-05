@@ -11,7 +11,7 @@ import 'package:linglun/app/frame/page_info.dart';
 
 import 'package:linglun/features/albums/albums.dart';
 import 'package:linglun/features/artists/artists.dart';
-import 'package:linglun/features/library/library.dart';
+import 'package:linglun/features/tracks/tracks.dart';
 import 'package:linglun/features/sources/sources.dart';
 import 'package:linglun/features/playlists/playlists.dart';
 import 'package:linglun/features/settings/settings.dart';
@@ -34,7 +34,7 @@ class _FrameState extends ConsumerState<Frame> {
       title: '曲库',
       icon: Icons.library_music_outlined,
       selectedIcon: Icons.library_music,
-      page: const Library(),
+      page: const Tracks(),
     ),
     PageInfo(
       title: '专辑',

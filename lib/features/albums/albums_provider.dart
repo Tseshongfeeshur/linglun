@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/albums/album_info.dart';
-import 'package:linglun/features/albums/processer/sort/albums_sort_provider.dart';
-import 'package:linglun/features/albums/processer/sort/albums_sort_state.dart';
+import 'package:linglun/features/albums/processor/sort/albums_sort_provider.dart';
+import 'package:linglun/features/albums/processor/sort/sort_albums.dart';
 
 // import 'package:linglun/features/albums/processer/search/albums_keyword_provider.dart';
 // import 'package:linglun/features/albums/processer/sort/albums_sort_provider.dart';
@@ -13,43 +13,31 @@ final processedAlbumsProvider =
       final sortState = ref.watch(albumsSortProvider);
       // final keyword = ref.watch(albumsKeywordProvider);
       return ref.watch(tracksProvider).whenData((data) {
-        final entries = data
-            .where((i) => i.album != null)
-            .map(
-              (i) => MapEntry<AlbumInfo, TrackInfo>(
-                AlbumInfo(
-                  title: i.album!,
-                  titleCollation: i.albumCollation,
-                  artist: i.albumArtist,
-                  artistCollation: i.albumArtistCollation,
-                  key: i.albumKey!,
-                  tracks: [],
-                ),
-                i,
-              ),
-            );
+        final byKey = <String, List<TrackInfo>>{};
+        for (final d in data) {
+          final key = d.albumKey;
+          if (key == null) continue;
 
-        final albumsMap = <AlbumInfo, List<TrackInfo>>{};
-        for (final e in entries) {
-          final album = e.key;
-          final track = e.value;
-          if (!albumsMap.containsKey(album)) {
-            albumsMap.addAll({album: []});
+          if (!byKey.containsKey(key)) {
+            byKey.addAll({key: []});
           }
-          albumsMap[album]!.add(track);
+          byKey[key]!.add(d);
         }
 
         var result = <AlbumInfo>[];
-        for (final e in albumsMap.entries) {
-          final album = e.key;
+        for (final e in byKey.entries) {
+          final key = e.key;
           final tracks = e.value;
 
           result.add(
             AlbumInfo(
-              title: album.title,
-              titleCollation: album.titleCollation,
-              artistCollation: album.artistCollation,
-              key: album.key,
+              title: tracks.first.album!,
+              // albumKey 非空，说明这首曲目有对应的专辑行
+              // 专辑行的 title 列非空，所以 album 一定非空
+              titleCollation: tracks.first.albumCollation,
+              artist: tracks.first.albumArtist,
+              artistCollation: tracks.first.albumArtistCollation,
+              albumKey: key,
               tracks: tracks,
             ),
           );

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/features/library/processer/group/group_tracks.dart';
-import 'package:linglun/features/library/processer/processed_tracks_provider.dart';
-import 'package:linglun/features/library/selector/select_state.dart';
+import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
+import 'package:linglun/features/tracks/processor/processed_tracks_provider.dart';
+import 'package:linglun/features/tracks/selector/select_state.dart';
 
 class _SelectNotifier extends Notifier<SelectState> {
   @override
