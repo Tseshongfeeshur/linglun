@@ -30,15 +30,31 @@ List<AlbumInfo> sortAlbums(
   SortState<AlbumsSort> sortState,
 ) {
   final result = [...list];
+
+  int titleSort(AlbumInfo a, AlbumInfo b) =>
+      compareCollations(a.titleCollation, b.titleCollation);
+  int artistSort(AlbumInfo a, AlbumInfo b) =>
+      compareCollations(a.artistCollation, b.artistCollation);
+  int albumKeySort(AlbumInfo a, AlbumInfo b) =>
+      a.albumKey.compareTo(b.albumKey);
+
   switch (sortState.method) {
     case AlbumsSort.title:
-      result.sort(
-        (a, b) => compareCollations(a.titleCollation, b.titleCollation),
-      );
+      result.sort((a, b) {
+        final title = titleSort(a, b);
+        if (title != 0) return title;
+        final artist = artistSort(a, b);
+        if (artist != 0) return artist;
+        return albumKeySort(a, b);
+      });
     case AlbumsSort.artist:
-      result.sort(
-        (a, b) => compareCollations(a.artistCollation, b.artistCollation),
-      );
+      result.sort((a, b) {
+        final artist = artistSort(a, b);
+        if (artist != 0) return artist;
+        final title = titleSort(a, b);
+        if (title != 0) return title;
+        return albumKeySort(a, b);
+      });
   }
 
   return sortState.descending ? result.reversed.toList() : result;

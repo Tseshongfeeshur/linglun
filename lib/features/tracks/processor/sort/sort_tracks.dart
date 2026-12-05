@@ -38,44 +38,88 @@ enum TracksSort implements SortOption {
 }
 
 /// 返回排好序的新列表（不修改入参）。
-// TODO: Dart 的 List.sort 不保证稳定。按艺术家/专辑/播放次数/时长等排序时
-// 会有大量"相等"的项，它们的相对顺序不确定，重新排序后可能乱跳。
-// 建议给每种排序加二级、三级键（例如 艺术家 → 专辑 → 标题 → sourceKey）。
 List<TrackInfo> sortTracks(
   List<TrackInfo> list,
   SortState<TracksSort> sortState,
 ) {
   final result = [...list];
+
+  // Dart 的 List.sort 不保证稳定。按艺术家/专辑/播放次数/时长等排序时会有大量相等
+  // 项，它们的相对顺序不确定，重新排序后可能乱跳。加二级、三级键避免此问题。
+  int titleSort(TrackInfo a, TrackInfo b) =>
+      compareCollations(a.titleCollation, b.titleCollation);
+  int artistSort(TrackInfo a, TrackInfo b) =>
+      compareCollations(a.artistCollations.first, b.artistCollations.first);
+  int albumSort(TrackInfo a, TrackInfo b) =>
+      compareCollations(a.albumCollation, b.albumCollation);
+  int sourceKeySort(TrackInfo a, TrackInfo b) =>
+      a.sourceKey.compareTo(b.sourceKey);
+
   switch (sortState.method) {
     case TracksSort.title:
-      result.sort(
-        (a, b) => compareCollations(a.titleCollation, b.titleCollation),
-      );
+      result.sort((a, b) {
+        final title = titleSort(a, b);
+        if (title != 0) return title;
+        final artists = artistSort(a, b);
+        if (artists != 0) return artists;
+        final album = albumSort(a, b);
+        if (album != 0) return album;
+        return sourceKeySort(a, b);
+      });
     case TracksSort.artists:
-      result.sort(
-        (a, b) => compareCollations(
-          a.artistCollations.first,
-          b.artistCollations.first,
-        ),
-      );
+      result.sort((a, b) {
+        final artists = artistSort(a, b);
+        if (artists != 0) return artists;
+        final album = albumSort(a, b);
+        if (album != 0) return album;
+        final title = titleSort(a, b);
+        if (title != 0) return title;
+        return sourceKeySort(a, b);
+      });
     case TracksSort.album:
-      result.sort(
-        (a, b) => compareCollations(a.albumCollation, b.albumCollation),
-      );
+      result.sort((a, b) {
+        final album = albumSort(a, b);
+        if (album != 0) return album;
+        final artists = artistSort(a, b);
+        if (artists != 0) return artists;
+        final title = titleSort(a, b);
+        if (title != 0) return title;
+        return sourceKeySort(a, b);
+      });
 
     case TracksSort.sourceKey:
-      result.sort((a, b) => a.sourceKey.compareTo(b.sourceKey));
+      result.sort((a, b) => sourceKeySort(a, b));
 
     case TracksSort.sizeBytes:
-      result.sort((a, b) => a.sizeBytes.compareTo(b.sizeBytes));
+      result.sort((a, b) {
+        final sort = a.sizeBytes.compareTo(b.sizeBytes);
+        if (sort != 0) return sort;
+        return sourceKeySort(a, b);
+      });
     case TracksSort.durationMs:
-      result.sort((a, b) => a.durationMs.compareTo(b.durationMs));
+      result.sort((a, b) {
+        final sort = a.durationMs.compareTo(b.durationMs);
+        if (sort != 0) return sort;
+        return sourceKeySort(a, b);
+      });
     case TracksSort.playCount:
-      result.sort((a, b) => a.playCount.compareTo(b.playCount));
+      result.sort((a, b) {
+        final sort = a.playCount.compareTo(b.playCount);
+        if (sort != 0) return sort;
+        return sourceKeySort(a, b);
+      });
     case TracksSort.addTime:
-      result.sort((a, b) => a.addTime.compareTo(b.addTime));
+      result.sort((a, b) {
+        final sort = a.addTime.compareTo(b.addTime);
+        if (sort != 0) return sort;
+        return sourceKeySort(a, b);
+      });
     case TracksSort.editTime:
-      result.sort((a, b) => a.editTime.compareTo(b.editTime));
+      result.sort((a, b) {
+        final sort = a.editTime.compareTo(b.editTime);
+        if (sort != 0) return sort;
+        return sourceKeySort(a, b);
+      });
   }
 
   return sortState.descending ? result.reversed.toList() : result;
