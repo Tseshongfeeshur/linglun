@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linglun/core/processor/search/search_key_of.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/albums/album_info.dart';
 import 'package:linglun/features/albums/processor/search/albums_keyword_provider.dart';
 import 'package:linglun/features/albums/processor/search/search_albums.dart';
-import 'package:linglun/features/albums/processor/search/search_key_of_album.dart';
 import 'package:linglun/features/albums/processor/sort/albums_sort_provider.dart';
 import 'package:linglun/features/albums/processor/sort/sort_albums.dart';
 
@@ -34,6 +34,14 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
 
       final first = tracks.first;
 
+      final searchKeyClips = [
+        SearchKeyClip(text: first.album!, sort: first.albumCollation.sort),
+        SearchKeyClip(
+          text: first.albumArtist ?? '',
+          sort: first.albumArtistCollation.sort,
+        ),
+      ];
+
       result.add(
         AlbumInfo(
           title: first.album!,
@@ -43,12 +51,7 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
           artist: first.albumArtist,
           artistCollation: first.albumArtistCollation,
           albumKey: key,
-          searchKey: searchKeyOfAlbum(
-            titleText: first.album!,
-            titleSort: first.albumCollation.sort,
-            artistTexts: first.albumArtist ?? '',
-            artistSorts: first.albumArtistCollation.sort,
-          ),
+          searchKey: searchKeyOf(searchKeyClips),
           durationMs: durationMs,
           tracks: tracks,
         ),

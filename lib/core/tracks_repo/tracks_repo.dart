@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:linglun/core/database/database.dart';
+import 'package:linglun/core/processor/search/search_key_of.dart';
 import 'package:linglun/core/text/collation.dart';
-import 'package:linglun/features/tracks/processor/search/search_key_of_track.dart';
 import 'package:linglun/core/tracks_repo/new_track_info.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/text/collation_of.dart';
@@ -303,6 +303,22 @@ class TracksRepo {
           [collationOfNullable(null)];
       final album = albumMap[row.albumId];
 
+      final searchKeyClips = [
+        SearchKeyClip(text: row.title, sort: row.titleSort),
+      ];
+      if (album != null) {
+        searchKeyClips.add(
+          SearchKeyClip(text: album.title, sort: album.titleSort),
+        );
+      }
+      if (artistMap.isNotEmpty) {
+        searchKeyClips.addAll(
+          artistMap.values.map(
+            (a) => SearchKeyClip(text: a.name, sort: a.nameSort),
+          ),
+        );
+      }
+
       return TrackInfo(
         sourceKey: row.sourceKey,
 
@@ -330,14 +346,7 @@ class TracksRepo {
 
         uri: row.uri,
         fileName: row.fileName,
-        searchKey: searchKeyOfTrack(
-          titleText: row.title,
-          titleSort: row.titleSort,
-          artistTexts: artists,
-          artistSorts: artistCollations.map((e) => e.sort).toList(),
-          albumText: album?.title,
-          albumSort: album?.titleSort,
-        ),
+        searchKey: searchKeyOf(searchKeyClips),
 
         sizeBytes: row.sizeBytes,
         durationMs: row.durationMs,

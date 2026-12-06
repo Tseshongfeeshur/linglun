@@ -1,5 +1,12 @@
 final whitespacePattern = RegExp(r'\s+');
 
+class SearchKeyClip {
+  final String text;
+  final String sort;
+
+  new({required this.text, required this.sort});
+}
+
 /// 取各词首字符
 String _initials(String sort) {
   if (sort.isEmpty) return '';
@@ -13,7 +20,7 @@ String _initials(String sort) {
 }
 
 /// 单条，原文小写去空白 + sort 去空白 + sort 首字母
-String buildSearchVariants(String text, String sort) {
+String _buildSearchVariants(String text, String sort) {
   final t = text.isEmpty
       ? ''
       : text.replaceAll(whitespacePattern, '').toLowerCase();
@@ -28,13 +35,14 @@ String buildSearchVariants(String text, String sort) {
 }
 
 /// 多条合并（如 artistTexts + artistSorts）
-String buildListSearchVariants(List<String> texts, List<String> sorts) {
-  final len = texts.length < sorts.length ? texts.length : sorts.length;
+String searchKeyOf(List<SearchKeyClip> clips) {
+  final len = clips.length;
   if (len == 0) return '';
 
   final out = StringBuffer();
   for (var i = 0; i < len; i++) {
-    out.write(buildSearchVariants(texts[i], sorts[i]));
+    final clip = clips[i];
+    out.write(_buildSearchVariants(clip.text, clip.sort));
   }
   return out.toString();
 }
