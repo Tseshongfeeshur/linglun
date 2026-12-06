@@ -20,6 +20,8 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
       if (!byKey.containsKey(key)) {
         byKey.addAll({key: []});
       }
+      // `??=` ：若为空则赋值
+      (byKey[key] ??= []).add(track);
     }
 
     final result = <AlbumInfo>[];
@@ -36,10 +38,11 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
 
       final searchKeyClips = [
         SearchKeyClip(text: first.album!, sort: first.albumCollation.sort),
-        SearchKeyClip(
-          text: first.albumArtist ?? '',
-          sort: first.albumArtistCollation.sort,
-        ),
+        if (first.albumArtist != null)
+          SearchKeyClip(
+            text: first.albumArtist!,
+            sort: first.albumArtistCollation.sort,
+          ),
       ];
 
       result.add(

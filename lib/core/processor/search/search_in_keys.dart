@@ -16,16 +16,6 @@ List<int> searchInKeys(List<String> searchKeys, String keyword) {
       )
       .toList();
 
-  // final result = searchKeys
-  //     .where(
-  //       // 要求所有词都命中
-  //       (i) => keywords.every(
-  //         // 每个词的原文形式或去音标形式任一命中
-  //         (word) => word.any((pattern) => pattern.contains(pattern)),
-  //       ),
-  //     )
-  //     .toList();
-
   final result = <int>[];
   for (var i = 0; i < searchKeys.length; i++) {
     if (keywords.every(
