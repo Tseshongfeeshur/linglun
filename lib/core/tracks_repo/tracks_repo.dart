@@ -306,16 +306,20 @@ class TracksRepo {
       final searchKeyClips = [
         SearchKeyClip(text: row.title, sort: row.titleSort),
       ];
+      searchKeyClips.addAll(
+        artistIds
+                ?.map(
+                  (e) => SearchKeyClip(
+                    text: artistMap[e]!.name,
+                    sort: artistMap[e]!.nameSort,
+                  ),
+                )
+                .toList() ??
+            [],
+      );
       if (album != null) {
         searchKeyClips.add(
           SearchKeyClip(text: album.title, sort: album.titleSort),
-        );
-      }
-      if (artistMap.isNotEmpty) {
-        searchKeyClips.addAll(
-          artistMap.values.map(
-            (a) => SearchKeyClip(text: a.name, sort: a.nameSort),
-          ),
         );
       }
 

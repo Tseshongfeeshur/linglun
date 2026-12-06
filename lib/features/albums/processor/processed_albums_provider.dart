@@ -14,12 +14,12 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
     for (final track in data) {
       final key = track.albumKey;
       if (key == null) continue;
+      // 过滤掉被移除的文件，其仅在曲库页显示就够了
+      if (track.removed) continue;
 
       if (!byKey.containsKey(key)) {
         byKey.addAll({key: []});
       }
-      // 过滤掉被移除的文件，其仅在曲库页显示就够了
-      if (!track.removed) byKey[key]!.add(track);
     }
 
     final result = <AlbumInfo>[];
