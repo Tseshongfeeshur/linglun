@@ -7,6 +7,8 @@ class AlbumInfo {
   String? artist;
   Collation artistCollation;
   String albumKey;
+  String searchKey;
+  int durationMs;
   List<TrackInfo> tracks;
 
   new({
@@ -15,6 +17,8 @@ class AlbumInfo {
     this.artist,
     required this.artistCollation,
     required this.albumKey,
+    required this.searchKey,
+    required this.durationMs,
     required this.tracks,
   });
 }

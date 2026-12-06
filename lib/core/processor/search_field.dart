@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/features/tracks/processor/search/tracks_keyword_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 搜索框：收起时只是一个搜索图标按钮，展开时露出输入框和清除按钮。
 class SearchField extends ConsumerStatefulWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
+  final String keyword;
+  final ValueChanged<String> onChanged;
   final double searchBarPadding;
   final bool extended;
   final double progress;
@@ -18,6 +19,8 @@ class SearchField extends ConsumerStatefulWidget {
     super.key,
     required this.controller,
     required this.focusNode,
+    required this.keyword,
+    required this.onChanged,
     required this.searchBarPadding,
     required this.extended,
     required this.progress,
@@ -99,12 +102,8 @@ class _SearchFieldState extends ConsumerState<SearchField> {
                             // 防抖
                             _debounce?.cancel();
                             _debounce = Timer(250.ms, () {
-                              final keyword = ref.read(tracksKeywordProvider);
-
-                              if (value != keyword) {
-                                ref
-                                    .read(tracksKeywordProvider.notifier)
-                                    .onChanged(value);
+                              if (value != widget.keyword) {
+                                widget.onChanged(value);
                               }
                             });
                           },
@@ -134,9 +133,7 @@ class _SearchFieldState extends ConsumerState<SearchField> {
                                 widget.controller.clear();
                                 _debounce?.cancel();
                                 // 无视防抖立即提交
-                                ref
-                                    .read(tracksKeywordProvider.notifier)
-                                    .onChanged('');
+                                widget.onChanged('');
                                 widget.focusNode.requestFocus();
                               }
                             },

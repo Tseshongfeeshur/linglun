@@ -9,7 +9,7 @@ class TracksSortNotifier extends Notifier<SortState<TracksSort>> {
     return const SortState<TracksSort>(TracksSort.title, false);
   }
 
-  void onChanged(SortState<TracksSort> target) {
+  void setSort(SortState<TracksSort> target) {
     state = target;
   }
 }

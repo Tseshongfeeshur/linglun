@@ -34,7 +34,7 @@ class _TracksState extends ConsumerState<Tracks> {
             : null,
         title: Text(
           selectState.selecting ? '已选 ${selectState.selected.length} 首' : '曲库',
-          style: const TextStyle(overflow: TextOverflow.fade),
+          overflow: TextOverflow.fade,
         ),
         actions: [const TracksActions()],
       ),

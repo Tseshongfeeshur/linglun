@@ -13,7 +13,7 @@ String _initials(String sort) {
 }
 
 /// 单条，原文小写去空白 + sort 去空白 + sort 首字母
-String buildSearchVariants(String text, String sort) {
+String _buildSearchVariants(String text, String sort) {
   final t = text.isEmpty
       ? ''
       : text.replaceAll(_whitespacePattern, '').toLowerCase();
@@ -28,18 +28,18 @@ String buildSearchVariants(String text, String sort) {
 }
 
 /// 多条合并（如 artistTexts + artistSorts）
-String buildListSearchVariants(List<String> texts, List<String> sorts) {
+String _buildListSearchVariants(List<String> texts, List<String> sorts) {
   final len = texts.length < sorts.length ? texts.length : sorts.length;
   if (len == 0) return '';
 
   final out = StringBuffer();
   for (var i = 0; i < len; i++) {
-    out.write(buildSearchVariants(texts[i], sorts[i]));
+    out.write(_buildSearchVariants(texts[i], sorts[i]));
   }
   return out.toString();
 }
 
-String searchKeyOf({
+String searchKeyOfTrack({
   required String titleText,
   required String titleSort,
   required List<String> artistTexts,
@@ -47,11 +47,11 @@ String searchKeyOf({
   required String? albumText,
   required String? albumSort,
 }) {
-  final title = buildSearchVariants(titleText, titleSort);
-  final artists = buildListSearchVariants(artistTexts, artistSorts);
+  final title = _buildSearchVariants(titleText, titleSort);
+  final artists = _buildListSearchVariants(artistTexts, artistSorts);
   final album = (albumText == null || albumSort == null)
       ? ''
-      : buildSearchVariants(albumText, albumSort);
+      : _buildSearchVariants(albumText, albumSort);
 
   return '$title$artists$album';
 }

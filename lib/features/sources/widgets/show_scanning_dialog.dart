@@ -154,12 +154,12 @@ class _ContentAtFinish extends ConsumerWidget {
                 title: Text(
                   // 已更新 = 新增或已变化（不含被标记 removed 的）。
                   '已更新 ${scanState.parseUpdates.length} 项',
-                  style: const TextStyle(overflow: TextOverflow.ellipsis),
+                  overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
                 subtitle: const Text(
                   '修改过或新增的曲目',
-                  style: TextStyle(overflow: TextOverflow.ellipsis),
+                  overflow: TextOverflow.ellipsis,
                   maxLines: 2,
                 ),
                 onTap: () {
@@ -184,12 +184,12 @@ class _ContentAtFinish extends ConsumerWidget {
                     : const Icon(Icons.keyboard_arrow_right),
                 title: Text(
                   '已跳过 ${scanState.parseSkips.length} 项',
-                  style: const TextStyle(overflow: TextOverflow.ellipsis),
+                  overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
                 subtitle: const Text(
                   '和已有曲目路径、大小和修改时间均相同的曲目',
-                  style: TextStyle(overflow: TextOverflow.ellipsis),
+                  overflow: TextOverflow.ellipsis,
                   maxLines: 2,
                 ),
                 onTap: () => scanState.parseSkips.isEmpty
@@ -209,12 +209,12 @@ class _ContentAtFinish extends ConsumerWidget {
                     : const Icon(Icons.keyboard_arrow_right),
                 title: Text(
                   '曾被移除 ${scanState.parseMissings.length} 项',
-                  style: const TextStyle(overflow: TextOverflow.ellipsis),
+                  overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
                 subtitle: const Text(
                   '曲库中存在条目，但源文件无法加载',
-                  style: TextStyle(overflow: TextOverflow.ellipsis),
+                  overflow: TextOverflow.ellipsis,
                   maxLines: 2,
                 ),
                 onTap: () => scanState.parseMissings.isEmpty
@@ -236,12 +236,12 @@ class _ContentAtFinish extends ConsumerWidget {
                     : const Icon(Icons.keyboard_arrow_right),
                 title: Text(
                   '已失败 ${scanState.discoverErrors.length + scanState.parseErrors.length} 项',
-                  style: const TextStyle(overflow: TextOverflow.ellipsis),
+                  overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
                 subtitle: const Text(
                   '扫描失败的目录和文件',
-                  style: TextStyle(overflow: TextOverflow.ellipsis),
+                  overflow: TextOverflow.ellipsis,
                   maxLines: 2,
                 ),
                 onTap: () =>

@@ -104,7 +104,7 @@ class AppDrawer extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 4),
                         child: Text(
                           pages[currentIndex].title,
-                          style: const TextStyle(overflow: TextOverflow.clip),
+                          overflow: TextOverflow.clip,
                           maxLines: 1,
                         ),
                       ),

@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:linglun/core/database/database.dart';
 import 'package:linglun/core/text/collation.dart';
-import 'package:linglun/core/text/search_key_of.dart';
+import 'package:linglun/features/tracks/processor/search/search_key_of_track.dart';
 import 'package:linglun/core/tracks_repo/new_track_info.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/text/collation_of.dart';
@@ -330,7 +330,7 @@ class TracksRepo {
 
         uri: row.uri,
         fileName: row.fileName,
-        searchKey: searchKeyOf(
+        searchKey: searchKeyOfTrack(
           titleText: row.title,
           titleSort: row.titleSort,
           artistTexts: artists,

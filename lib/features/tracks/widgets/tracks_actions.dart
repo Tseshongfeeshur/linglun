@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
+import 'package:linglun/features/tracks/processor/search/tracks_keyword_provider.dart';
 import 'package:linglun/features/tracks/processor/sort/tracks_sort_provider.dart';
 import 'package:linglun/features/tracks/processor/sort/sort_tracks.dart';
 import 'package:linglun/features/tracks/selector/select_button.dart';
-import 'package:linglun/features/tracks/processor/search/search_field.dart';
+import 'package:linglun/core/processor/search_field.dart';
 import 'package:linglun/core/processor/sort_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,13 +71,15 @@ class _TracksActionsState extends ConsumerState<TracksActions> {
               child: SortButton<TracksSort>(
                 values: TracksSort.values,
                 sortState: sortState,
-                setSort: ref.read(tracksSortProvider.notifier).onChanged,
+                setSort: ref.read(tracksSortProvider.notifier).setSort,
               ),
             ),
             _Collapsible(progress: progress, child: const SelectButton()),
             SearchField(
               controller: searchBarController,
               focusNode: searchBarFocusNode,
+              keyword: ref.watch(tracksKeywordProvider),
+              onChanged: ref.read(tracksKeywordProvider.notifier).onChanged,
               searchBarPadding: searchBarPadding,
               extended: isSearchBarExtended,
               progress: progress,
