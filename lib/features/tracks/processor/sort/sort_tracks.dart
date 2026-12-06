@@ -1,5 +1,5 @@
-import 'package:linglun/core/processor/sort_option.dart';
-import 'package:linglun/core/processor/sort_state.dart';
+import 'package:linglun/core/processor/sort/sort_option.dart';
+import 'package:linglun/core/processor/sort/sort_state.dart';
 import 'package:linglun/core/text/collation_of.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';

@@ -1,4 +1,4 @@
-import 'package:linglun/core/processor/sort_state.dart';
+import 'package:linglun/core/processor/sort/sort_state.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/features/tracks/processor/sort/sort_tracks.dart';
 

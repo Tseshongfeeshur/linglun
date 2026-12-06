@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/processor/sort_state.dart';
+import 'package:linglun/core/processor/sort/sort_state.dart';
 import 'package:linglun/features/tracks/processor/sort/sort_tracks.dart';
 
 class TracksSortNotifier extends Notifier<SortState<TracksSort>> {

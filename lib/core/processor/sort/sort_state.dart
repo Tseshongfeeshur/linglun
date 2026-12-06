@@ -1,4 +1,4 @@
-import 'package:linglun/core/processor/sort_option.dart';
+import 'package:linglun/core/processor/sort/sort_option.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 排序状态：依据 + 是否降序。
