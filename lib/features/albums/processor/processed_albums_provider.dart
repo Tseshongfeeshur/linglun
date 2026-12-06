@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linglun/core/processor/search/search_in_keys.dart';
 import 'package:linglun/core/processor/search/search_key_of.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/albums/album_info.dart';
 import 'package:linglun/features/albums/processor/search/albums_keyword_provider.dart';
-import 'package:linglun/features/albums/processor/search/search_albums.dart';
 import 'package:linglun/features/albums/processor/sort/albums_sort_provider.dart';
 import 'package:linglun/features/albums/processor/sort/sort_albums.dart';
 
@@ -68,7 +68,11 @@ final processedAlbumsProvider =
       final keyword = ref.watch(albumsKeywordProvider);
       final sortState = ref.watch(albumsSortProvider);
 
-      return albums.whenData(
-        (data) => sortAlbums(searchAlbums(data, keyword), sortState),
-      );
+      return albums.whenData((data) {
+        final indexes = searchInKeys(
+          data.map((d) => d.searchKey).toList(),
+          keyword,
+        );
+        return sortAlbums([for (final i in indexes) data[i]], sortState);
+      });
     });
