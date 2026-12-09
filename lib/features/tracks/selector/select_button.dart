@@ -102,7 +102,6 @@ class SelectButton extends ConsumerWidget {
                 context: context,
                 icon: Icons.remove_circle,
                 label: '删除条目',
-                // TODO
                 onTap: () async {
                   showDialog(
                     context: context,

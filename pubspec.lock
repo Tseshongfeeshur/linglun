@@ -910,9 +910,9 @@ packages:
     dependency: "direct main"
     description:
       path: system_theme
-      ref: f6a745e5b2846f2b40d58d91dedab6f6aa10539d
-      resolved-ref: f6a745e5b2846f2b40d58d91dedab6f6aa10539d
-      url: "https://github.com/Abdurrahman98XX/system_theme"
+      ref: HEAD
+      resolved-ref: "31589a36cc3798f56af5e1f5fc063f4b62409076"
+      url: "https://github.com/Tseshongfeeshur/system_theme"
     source: git
     version: "3.3.0"
   system_theme_web:
