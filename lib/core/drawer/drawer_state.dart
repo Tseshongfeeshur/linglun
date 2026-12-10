@@ -22,6 +22,8 @@ class DrawerState {
     extended.entries.map((e) => Object.hash(e.key, e.value)),
   );
 
+  // TODO: [naming] extended / extendedAt / switchExtendingAt 绕口 →
+  //   isExpandedAt / toggleAt / setAt。
   bool extendedAt(WindowLayout layout) => extended[layout] ?? false;
 
   DrawerState switchExtendingAt(WindowLayout layout, {bool? target}) =>

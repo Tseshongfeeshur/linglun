@@ -19,6 +19,8 @@ class Tracks extends ConsumerStatefulWidget {
   ConsumerState<Tracks> createState() => _TracksState();
 }
 
+// TODO: [clean] 没有任何 State 字段 → ConsumerWidget；上面的类注释“页面状态（
+//   排序方式）放在 State 里，用 setState”已过时（现在全在 provider）。
 class _TracksState extends ConsumerState<Tracks> {
   @override
   Widget build(BuildContext context) {
@@ -45,6 +47,9 @@ class _TracksState extends ConsumerState<Tracks> {
           if (selectState.selected.isNotEmpty) {
             showDialog(
               context: context,
+              // TODO: [dup] 这个确认框与 select_button.dart 里“删除所选条目”
+              //   的对话框结构相同 → showConfirmDialog(context, title,
+              //   message, confirmLabel)，build 也能缩短一半。
               builder: (context) => Dialog(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 360),
@@ -113,6 +118,8 @@ class _TracksState extends ConsumerState<Tracks> {
   }
 }
 
+// TODO: [dup] 同 artists.dart 的 _EmptyView（这里多一个“扫描歌曲”按钮，传
+//   action 即可）。
 class _EmptyView extends StatelessWidget {
   final bool? searching;
   const new({this.searching});

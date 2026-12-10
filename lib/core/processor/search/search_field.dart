@@ -6,12 +6,15 @@ import 'package:linglun/core/layout/window_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 搜索框：收起时只是一个搜索图标按钮，展开时露出输入框和清除按钮。
+// TODO: [clean] 没用 ref → StatefulWidget。
 class SearchField extends ConsumerStatefulWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final String keyword;
   final ValueChanged<String> onChanged;
   final double searchBarPadding;
+  // TODO: [dead] 没有任何地方使用（只用 progress），删掉这个参数和三个调用方
+  //   的传参。
   final bool extended;
   final double progress;
 
@@ -47,6 +50,9 @@ class _SearchFieldState extends ConsumerState<SearchField> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // TODO: [perf] didChangeDependencies 在任何依赖变化时都会再排一个
+    //   post-frame 回调，而 build 用了 context.layout（拖动窗口时每帧都变）。
+    //   图标宽度基本固定，测一次即可。
     WidgetsBinding.instance.addPostFrameCallback((_) => _measureIcon());
   }
 

@@ -145,6 +145,8 @@ class _ContentAtFinish extends ConsumerWidget {
             children: [
               const SizedBox(height: 4),
 
+              // TODO: [dup] 四个 ListTile 结构相同（图标/标题/副标题/明细行）
+              //   → 一个 _SummaryTile。
               // 第一项：已更新
               ListTile(
                 leading: const Icon(Icons.update),
@@ -274,6 +276,9 @@ class _ContentAtFinish extends ConsumerWidget {
               ),
               FilledButton(
                 onPressed: () async {
+                  // TODO: [design] 靠 Navigator.pop 的先后顺序关两层对话框，
+                  //   依赖“栈顶是谁”；改成持有 showDialog 返回的 route/Future
+                  //   或用 rootNavigator 明确关闭。
                   final updater = ref
                       .read(scanProvider.notifier)
                       .commitToRepo();

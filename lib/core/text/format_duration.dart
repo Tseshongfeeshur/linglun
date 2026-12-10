@@ -1,4 +1,6 @@
 String formatDuration(int ms) {
+  // TODO: [naming] tmps/h/m/s 难读，最后一行拼接太长 → totalSeconds，加一个
+  //   pad2() 辅助；var → final。
   var tmps = (ms ~/ 1000);
   var h = tmps ~/ 60 ~/ 60;
   var m = tmps ~/ 60 % 60;

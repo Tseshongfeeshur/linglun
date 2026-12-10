@@ -1,5 +1,8 @@
 import 'package:linglun/core/text/collation.dart';
 
+// TODO: [design] 注释说不可变，但 List 字段可变；且没有 ==/hashCode，却被当作
+//   Riverpod family 的 key（见 cover_provider.dart）。不要把它当 key，用
+//   uri/sourceKey。
 /// 曲库里的一首歌（不可变）。扫描器产出，Riverpod 里整体替换。
 class TrackInfo {
   /// 曲目的"身份"，用来在多次扫描之间认出同一个文件：
@@ -11,6 +14,11 @@ class TrackInfo {
   final Collation titleCollation;
 
   // artists 不可空，无艺术家时为空列表。
+  // TODO: [design] 注释写 artistCollation（单数），字段是 artistCollations。
+  //   无艺术家时 _loadTracks 塞了一个占位元素 → artists.length !=
+  //   artistCollations.length，两个列表按下标对不上。排序用的“首位艺术家”应单
+  //   独成字段 primaryArtistCollation，让 artistCollations 与 artists 等长，
+  //   `.first` 的隐含约定也就不需要了。
   // artistCollation 必须非空列表，因为排序依靠 first。
   final List<String> artists;
   final List<Collation> artistCollations;

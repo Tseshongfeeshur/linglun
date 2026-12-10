@@ -50,6 +50,9 @@ class ArtistSplitter {
       '&',
       ';',
       '；',
+      // FIXME: [bug] 分隔符是纯子串匹配且区分大小写：含“ft.”的词（如 “Daft.”
+      //   ）会被从中间切开；“Feat.”“FEAT.” 不识别。feat./ft. 用 \b +
+      //   caseSensitive: false 单独成词匹配。
       'feat.',
       'ft.',
       ',',
@@ -126,5 +129,7 @@ final ArtistSplitter artistSplitter = ArtistSplitter(
 );
 
 // 去重
+// TODO: [doc] 上面那行“// 去重”太含糊：去重是因为 TrackArtists 主键 (trackId,
+//   artistId) 不允许同一艺术家重复，否则整个 update 事务会失败。
 List<String> splitArtists(String raw) =>
     artistSplitter.split(raw).toSet().toList();

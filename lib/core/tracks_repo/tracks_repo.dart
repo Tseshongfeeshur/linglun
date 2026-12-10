@@ -11,6 +11,8 @@ class TracksRepo {
   final LinglunDatabase _db;
   new(this._db);
 
+  // TODO: [naming] 局部变量叫 albumArtist / albumArtistId / newArtist，但这个
+  //   函数服务所有艺术家（曲目艺术家+专辑艺术家）→ artist / artistId。
   Future<int> _findOrCreateArtist(String name) async {
     int albumArtistId;
 
@@ -38,6 +40,10 @@ class TracksRepo {
     return albumArtistId;
   }
 
+  // TODO: [perf] 每首歌每个艺术家一次 select（+insert）、每个专辑、每首曲目、
+  //   每次关联各一次 select：一次全量扫描是 10+ 次查询/首，而同一个艺术家会被
+  //   重复查几千次。在这个方法里放局部缓存 Map<String,int> artistIdByName、
+  //   Map<String,int> albumIdByKey，能省掉大头。
   Future<void> update({
     required List<NewTrackInfo> parsed,
     // Map<String sourceKey, String uri>
@@ -46,6 +52,8 @@ class TracksRepo {
   }) async {
     await _db.transaction(() async {
       for (final track in parsed) {
+        // TODO: [doc] 这里并没有创建事务（事务在最外层 _db.transaction），注
+        //   释过时。
         // 创建一个事务
         var artistIds = <int>[];
         int? albumArtistId;
@@ -123,6 +131,12 @@ class TracksRepo {
               );
           trackId = newTrack;
         } else {
+          // FIXME: [data] 已有曲目重新解析后，专辑/艺术家可能变了（改过标签）
+          //   ，旧的 Albums/Artists 行就成了孤儿，只有 delete() 才清理孤儿。
+          //   后果：库里残留没有曲目的专辑/艺术家。现在 UI 从 tracks 派生所以
+          //   看不出来，但直接读这两张表就会冒出“幽灵”条目。把孤儿清理抽成
+          //   _pruneOrphans(candidateAlbumIds, candidateArtistIds)，update 和
+          //   delete 共用。
           // 若库中已有则更新
           await (_db.update(
             _db.tracks,
@@ -156,6 +170,9 @@ class TracksRepo {
         if (!listEquals(oldArtistIds, artistIds)) {
           // 删掉
           for (final row in oldArtistRows) {
+            // TODO: [perf] 逐行删除 →
+            //   `(_db.delete(_db.trackArtists)..where((t) =>
+            //   t.trackId.equals(trackId))).go()`；下面的插入也可用 batch。
             await _db.delete(_db.trackArtists).delete(row);
           }
           // 重建
@@ -173,6 +190,9 @@ class TracksRepo {
         }
       }
 
+      // TODO: [perf] 先 select 再 update 是多余的（where 不命中就是 0 行）；
+      //   missed 同理，还可以 sourceKey.isIn(...) 一条语句（注意变量上限，分
+      //   块）。
       for (final pair in skipped.entries) {
         final sourceKey = pair.key;
         final uri = pair.value;
@@ -232,6 +252,11 @@ class TracksRepo {
       )..where((tbl) => tbl.sourceKey.isIn(sourceKeys))).go();
 
       // 清孤儿专辑：候选 albumId 里，不再被任何曲目引用的，批量删。
+      // TODO: [perf] 为了求“还被引用的 albumId”把 tracks 整行全读出来。用
+      //   selectOnly+distinct，或一条 DELETE ... WHERE id IN (...) AND NOT
+      //   EXISTS (SELECT 1 FROM tracks WHERE album_id = albums.id)；艺术家同
+      //   理。另外 sourceKeys.isIn 在大量选中时有 SQLite 变量个数上限，要分块
+      //   。
       final stillUsedAlbumIds =
           (await (_db.select(
                 _db.tracks,
@@ -269,10 +294,20 @@ class TracksRepo {
     });
   }
 
+  // FIXME: [race] 四次独立查询没放进同一个事务：两次查询之间若有写入（扫描提
+  //   交/删除），会读到不一致的快照，极端情况下 artistMap[e]! 抛空异常，
+  //   tracksProvider 整个进入 error。用 _db.transaction(() async {...}) 包起
+  //   来。
   Future<List<TrackInfo>> _loadTracks() async {
     final trackRows = await _db.select(_db.tracks).get();
 
     final artistRows = await _db.select(_db.artists).get();
+    // TODO: [perf] 全量读 4 张表 + 每首曲目建对象 + searchKeyOf，全在 UI
+    //   isolate 上，任何一张表变动（将来包括 playCount+1）都整个重来。先量一
+    //   下耗时（Stopwatch），再决定拆“静态库数据/易变用户数据”或放 isolate。
+    //   另：artistMap[x]! 每个艺术家查了 3–4 次（name/collation/searchKey），
+    //   album.albumArtistId 也查了 4 次，先取出局部变量；Map 可用 {for (final
+    //   e in rows) e.id: e}。
     final artistMap = Map.fromEntries(artistRows.map((e) => MapEntry(e.id, e)));
 
     final albumRows = await _db.select(_db.albums).get();
@@ -365,6 +400,11 @@ class TracksRepo {
     return result;
   }
 
+  // TODO: [design] `SELECT 1` + readsFrom 是借 customSelect 订阅表变化的 hack
+  //   ，每次还白跑一条 SQL；可查 drift 文档里的
+  //   tableUpdates(TableUpdateQuery.onAllTables(...)) 明确表达。asyncMap 会把
+  //   重载排队：变化连发时每次都全量重载，改成 debounce / 只保留最新一次（
+  //   rxdart switchMap）。
   Stream<List<TrackInfo>> watchTracks() => _db
       .customSelect(
         'SELECT 1',

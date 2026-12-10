@@ -8,6 +8,10 @@ import 'package:linglun/features/albums/processor/search/albums_keyword_provider
 import 'package:linglun/features/albums/processor/sort/albums_sort_provider.dart';
 import 'package:linglun/features/albums/processor/sort/sort_albums.dart';
 
+// TODO: [q1] 这里用 first 是安全的，不需要改成艺术家那种写法：albumKey = 标题
+//   \0专辑艺术家，同 key 的曲目这些字段必然相同（都来自同一行 Albums）。艺术
+//   家是 曲目↔艺术家 多对多（TrackArtists），没有“代表字段”可取，所以只能按下
+//   标逐个聚合。
 final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
   return ref.watch(tracksProvider).whenData((data) {
     final byKey = <String, List<TrackInfo>>{};
@@ -15,8 +19,12 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
       final key = track.albumKey;
       if (key == null) continue;
       // 过滤掉被移除的文件，其仅在曲库页显示就够了
+      // TODO: [dup] removed 过滤抽到共用 provider，见
+      //   processed_artists_provider.dart。
       if (track.removed) continue;
 
+      // TODO: [clean] 先 containsKey+addAll（还为单个 key 建了临时 Map），再
+      //   `??=`，三步做一件事：只留 `(byKey[key] ??= []).add(track)`。
       if (!byKey.containsKey(key)) {
         byKey.addAll({key: []});
       }

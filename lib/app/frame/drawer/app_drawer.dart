@@ -19,6 +19,7 @@ class AppDrawer extends StatelessWidget {
   final double animationProgress;
   // Function 声明需要同时声明类型，避免运行时类型不匹配而崩溃。
   // 无参调用表示"切换"，传 true/false 表示指定目标。
+  // TODO: [clean] 裸 Function 返回 dynamic → `void Function([bool?])`。
   final Function([bool? value]) onTapSwitch;
 
   const new({

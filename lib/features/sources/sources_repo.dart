@@ -2,15 +2,18 @@ import 'package:drift/drift.dart';
 import 'package:linglun/core/database/database.dart';
 
 class SourcesRepo {
+  // TODO: [naming] TracksRepo 里叫 _db，这里是公开的 db，统一为私有。
   final LinglunDatabase db;
   new(this.db);
 
   Stream<Map<String, bool>> watchMap() =>
+      // TODO: [clean] 回调是同步的，用 .map 即可。
       db.select(db.sources).watch().asyncMap((rows) {
         final entries = rows.map((e) => MapEntry(e.uri, e.enabled));
         return Map.fromEntries(entries);
       });
 
+  // TODO: [naming] init → enabled。
   Future<void> insert(String uri, bool init) async {
     await db
         .into(db.sources)
@@ -27,6 +30,8 @@ class SourcesRepo {
     );
   }
 
+  // TODO: [clean] 事务里先 select 再 delete 是多余的 →
+  //   `(db.delete(db.sources)..where((t) => t.uri.equals(uri))).go()`。
   Future<void> delete(String uri) async {
     await db.transaction(() async {
       final row = await (db.select(

@@ -25,6 +25,9 @@ class LinglunDatabase extends _$LinglunDatabase {
   new([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
+  // TODO: [design] 加 trackNumber 等列之前先把迁移策略定下来：现在
+  //   MigrationStrategy 只有 beforeOpen，没有 onUpgrade。趁没有用户数据，先用
+  //   drift 的 schema 导出+迁移测试流程。
   int get schemaVersion => 1;
 
   static QueryExecutor _openConnection() {

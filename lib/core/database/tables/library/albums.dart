@@ -17,6 +17,7 @@ class Albums extends Table {
   /// 排序依据
   TextColumn get titleSort => text()();
 
+  // TODO: [perf] 孤儿艺术家清理按 albumArtistId 查，同样缺索引。
   IntColumn get albumArtistId =>
       integer().nullable().references(Artists, #id)();
 }

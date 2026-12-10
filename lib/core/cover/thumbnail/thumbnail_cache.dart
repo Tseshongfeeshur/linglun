@@ -12,13 +12,23 @@ import 'package:flutter_taglib/flutter_taglib.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:path_provider/path_provider.dart';
 
+// TODO: [naming] 类已改名 ThumbnailCache，但方法/provider 还叫
+//   coverThumbnailKeyOf / getCoverThumbnail / peekCoverThumbnail /
+//   coverCacheProvider → keyOf / get / peek / thumbnailCacheProvider。
 class ThumbnailCache {
   // 内存缓存
   final _memory = <String, ThumbnailResult>{};
   static final _limiter = TaskLimiter(maxRunning: 2);
 
+  // TODO: [perf] 每次调用都对 albumKey 算 md5。内存 Map 直接用 albumKey 字符
+  //   串当 key 即可，md5 只在生成磁盘文件名时算一次（或在 _loadTracks 里算好
+  //   存进 TrackInfo）。
   String coverThumbnailKeyOf(TrackInfo track) {
     // TODO: 旧文件被更新后，旧 coverKey 命名的缓存文件需要删除
+    // FIXME: [bug] 没有专辑的曲目 albumKey == null → 全部共用 md5('') 这一个
+    //   缓存文件/内存条目：第一首被解析的曲目的封面（或“无封面”标记）会显示给
+    //   所有无专辑曲目。无专辑时应退回按曲目自身（sourceKey）生成 key。曲库页
+    //   、艺术家页都会受影响。
     final source = track.albumKey;
     return md5.convert(utf8.encode(source ?? '')).toString();
   }
@@ -101,6 +111,9 @@ class ThumbnailCache {
     String key,
     TrackInfo track,
   ) async {
+    // TODO: [perf] 同步 open + 同步 coverData 在 UI isolate 上读文件（SAF/大
+    //   图时会掉帧，你之前扫描弹窗卡顿就是同步 open）。cover_provider.dart 用
+    //   的是 openAsync，这里统一。
     final file = TagLibFile.open(track.uri);
     // 若读取文件失败
     if (file == null) {
@@ -160,6 +173,8 @@ class ThumbnailCache {
   Future<ThumbnailResult> _loadAndRemember(String key, TrackInfo track) async {
     try {
       final result = await _loadOrCreate(key, track);
+      // TODO: [perf] Failed 不入内存缓存 → 列表来回滚动时同一个坏文件会反复触
+      //   发 TagLib open。可加失败次数上限/短 TTL。
       // 非失败才写入内存
       if (result is! ThumbnailFailed) _memory[key] = result;
       return result;

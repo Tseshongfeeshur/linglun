@@ -27,10 +27,12 @@ enum TracksSort implements SortOption {
   final IconData icon;
   final bool shouldBeGrouped;
 
+  // TODO: [doc] TextKey 是旧名，现在是 Collation。
   /// 返回该曲目在当前排序依据下的分组键（TextKey.group），歌手只取第一位。
   /// 不分组的排序依据返回 null。
   String? groupSource(TrackInfo m) => switch (this) {
     TracksSort.title => m.titleCollation.group,
+    // TODO: [design] `.first` 依赖“列表非空”的隐含约定，见 track_info.dart。
     TracksSort.artists => m.artistCollations.first.group,
     TracksSort.album => m.albumCollation.group,
     _ => null,
@@ -46,6 +48,8 @@ List<TrackInfo> sortTracks(
 
   // Dart 的 List.sort 不保证稳定。按艺术家/专辑/播放次数/时长等排序时会有大量相等
   // 项，它们的相对顺序不确定，重新排序后可能乱跳。加二级、三级键避免此问题。
+  // TODO: [dup] 三个 sort_*.dart 都是“逐级比较，不为 0 就返回”的梯子 → 一个链
+  //   式比较器 helper：compareChain([cmp1, cmp2, ...])。
   int titleSort(TrackInfo a, TrackInfo b) =>
       compareCollations(a.titleCollation, b.titleCollation);
   int artistSort(TrackInfo a, TrackInfo b) =>

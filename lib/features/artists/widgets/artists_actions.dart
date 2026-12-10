@@ -12,6 +12,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 /// AppBar 右侧的列表操作区：排序菜单、多选按钮、可展开的搜索框。
 /// 搜索框获得焦点或有文字时展开；窄屏展开时其他按钮折叠让位。
 /// 三者由同一个动画进度 progress（0~1）统一驱动。
+// TODO: [dup] 与 albums_actions.dart 只差 provider 名，tracks_actions.dart 只
+//   多一个 SelectButton，每份约 100 行。第三份已经出现，该抽了：ListActions<T
+//   extends SortOption>(sortProvider, keywordProvider, extraActions)。
 class ArtistsActions extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -27,6 +30,8 @@ class _ArtistsActionsState extends ConsumerState<ArtistsActions> {
 
   // 展开条件：有焦点，或已输入文字（有文字时即使失焦也保持展开，
   // 提示"当前列表正在被过滤"）。
+  // TODO: [perf] 控制器每次文本/选区变化都会触发它，每次都 setState 重建整个
+  //   Animate；只在 isSearchBarExtended 的值真的变了才 setState。
   void updateExtendedState() => setState(
     () => isSearchBarExtended =
         searchBarFocusNode.hasFocus || searchBarController.text.isNotEmpty,

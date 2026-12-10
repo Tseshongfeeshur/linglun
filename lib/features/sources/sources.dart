@@ -20,10 +20,17 @@ class Sources extends ConsumerStatefulWidget {
 }
 
 class _TrackSourcesState extends ConsumerState<Sources> {
+  // TODO: [naming] 两个平台抽象：PlatformFileUtils（core/platforms）和
+  //   PlatformScannerUtils（features/.../platforms）。core/platforms 下的
+  //   *_scanner_utils.dart 里放的却是 *FileUtils 类（文件名与类名对不上），还
+  //   和 features 下的同名文件撞名，本文件同时 import 了两个
+  //   platform_scanner_utils.dart。core 下的改名 *_file_utils.dart。
   late PlatformFileUtils fileUtils;
   late PlatformScannerUtils scannerUtils;
   ({String name, String? path}) platformPath = (name: '', path: null);
 
+  // FIXME: [bug] await 之后直接 setState，没有 mounted 检查（页面在等待期间被
+  //   销毁会抛异常）；sourceRepo.insert 没 await。
   Future<void> initPlatformPath() async {
     // 获取
     final result = await fileUtils.getPlatformMusicPath();
@@ -91,6 +98,10 @@ class _TrackSourcesState extends ConsumerState<Sources> {
                         subtitle: platformPath.path == null
                             ? null
                             : Text(platformPath.path!),
+                        // FIXME: [bug] 系统目录这一行可能先于“插入 sources 表
+                        //   ”渲染，此时 data[path] 为 null →
+                        //   CheckboxListTile(value: null) 且非 tristate，
+                        //   debug 下会触发断言。`?? false`。
                         value: data[platformPath.path],
                         onChanged: (value) => sourceRepo.update(
                           platformPath.path!,

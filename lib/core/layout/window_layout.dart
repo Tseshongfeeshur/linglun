@@ -8,6 +8,7 @@ enum WindowLayout { phone, tablet, desktop }
 extension WindowLayoutContext on BuildContext {
   /// 当前窗口所属档位。内部用 MediaQuery.sizeOf，所以窗口宽度每变一次
   /// （拖动窗口边缘时是每一帧），调用它的 build 都会重建；
+  // TODO: [doc] TrackLib 是旧名；排序分组现在已不在 build 里。
   /// 如果那个 build 很重（如 TrackLib 里的排序+分组），要把重计算挪出 build。
   WindowLayout get layout {
     switch (MediaQuery.sizeOf(this).width) {

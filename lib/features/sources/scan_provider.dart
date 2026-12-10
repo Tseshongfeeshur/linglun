@@ -40,6 +40,9 @@ class _ScanNotifier extends Notifier<ScanState> {
       }
 
       if (!ref.mounted) return;
+      // TODO: [clean] 上面刚检查过 !ref.mounted 就 return，中间没有 await，下
+      //   面的 `if (ref.mounted)` 恒为真 → `final tracksToParse =
+      //   state.discoverResult;`。
       var tracksToParse = <FileDiscovered>[];
       if (ref.mounted) {
         tracksToParse = state.discoverResult;

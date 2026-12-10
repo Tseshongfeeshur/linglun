@@ -16,6 +16,10 @@ class ArtistInfo {
     required this.tracks,
   });
 
+  // TODO: [design] addTrack 看似返回新对象，实际 `tracks..add` 原地修改了共用
+  //   的同一个 List（旧对象也被改了），而且每个（曲目,艺术家）对都新建一个
+  //   ArtistInfo。艺术家页不需要这种“伪不可变”：在 provider 里先用 Map<int,
+  //   List<TrackInfo>> 累积，最后一次性构造 ArtistInfo，然后删掉 addTrack。
   ArtistInfo addTrack(TrackInfo track) {
     return ArtistInfo(
       id: id,

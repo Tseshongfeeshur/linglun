@@ -6,6 +6,7 @@ class KeywordNotifier extends Notifier<String> {
     return '';
   }
 
+  // TODO: [naming] 这是 setter，不是回调 → setKeyword。
   void onChanged(String keyword) {
     state = keyword;
   }

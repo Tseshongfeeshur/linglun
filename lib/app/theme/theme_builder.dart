@@ -22,6 +22,8 @@ ThemeData buildLightTheme(Color seed) {
   );
 }
 
+// TODO: [dup] 明暗两个函数只差 light/dark 与 Brightness → `_buildTheme(seed,
+//   brightness)`。
 ThemeData buildDarkTheme(Color seed) {
   return FlexThemeData.dark(
     colors: FlexSchemeColor(primary: seed, secondary: seed),

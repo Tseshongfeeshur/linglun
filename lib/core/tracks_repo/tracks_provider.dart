@@ -10,6 +10,8 @@ final tracksRepoProvider = Provider<TracksRepo>((ref) {
 });
 
 /// 全局曲库（含被标记 removed 的曲目）监听
+// TODO: [q2] 在它之上加 libraryTracksProvider（过滤 removed），albums/artists
+//   从它派生；曲库页继续用全量。
 final tracksProvider = StreamProvider<List<TrackInfo>>(
   (ref) => ref.watch(tracksRepoProvider).watchTracks(),
 );

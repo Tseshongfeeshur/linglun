@@ -19,6 +19,9 @@ class Cover extends ConsumerWidget {
       child: cover.when(
         data: (data) => data == null
             ? const EmptyCover()
+            // TODO: [perf] 原图字节没设 cacheWidth，几千像素的封面会被完整解
+            //   码进内存（几十 MB），页面只显示屏幕宽度。按布局宽度×DPR 设
+            //   cacheWidth。
             : Image.memory(
                 data,
                 frameBuilder: (context, child, frame, sync) {
@@ -40,6 +43,9 @@ class Cover extends ConsumerWidget {
                     const EmptyCover(),
                 fit: BoxFit.cover,
               ),
+        // FIXME: [bug] 在 build 里弹 SnackBar（副作用）：build 会被多次调用 →
+        //   重复弹；还可能在构建期间触发 ScaffoldMessenger 的 setState 断言。
+        //   build 里只显示占位，提示放到 ref.listen 里。
         error: (e, _) {
           showSnackBar(context, Icons.error, e.toString());
           return const EmptyCover();

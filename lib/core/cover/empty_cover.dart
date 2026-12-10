@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 class EmptyCover extends StatelessWidget {
+  // TODO: [clean] bool? + `== true` 的三态没有意义 → `final bool removed;` 默
+  //   认 false（loading 同）。
   final bool? removed;
   final bool? loading;
   const new({super.key, this.removed, this.loading});

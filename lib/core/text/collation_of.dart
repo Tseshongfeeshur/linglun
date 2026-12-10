@@ -268,6 +268,8 @@ Collation collationOfNullable(String? text) {
 /// 拉丁、假名行首、韩文初声的码点顺序恰好就是各自的惯例顺序，直接按码点；
 /// 西里尔按 _cyrillicOrder 里的位置（表外的排在表内之后，按码点）。
 int groupRank(String group) {
+  // TODO: [doc] keyOf 已不存在（现为 collationOf）；下面 compareCollations 的
+  //   注释里也有“keyOf”。
   // 分组键保证非空（keyOf 总会返回 '#' 兜底），否则这里会抛 StateError。
   final c = group.runes.first;
   final script = scriptOf(c);

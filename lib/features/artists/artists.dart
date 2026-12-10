@@ -12,6 +12,8 @@ class Artists extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // TODO: [naming] loader 其实是 AsyncValue，不是加载器；叫 artists /
+    //   asyncArtists 更准。三个页面都这样叫。
     final loader = ref.watch(processedArtistsProvider);
     final keyword = ref.watch(artistsKeywordProvider);
 
@@ -32,6 +34,9 @@ class Artists extends ConsumerWidget {
             data: (data) => data.isEmpty
                 ? _EmptyView(searching: keyword.isNotEmpty)
                 : ArtistsListView(processedArtists: data),
+            // TODO: [clean] 只有艺术家页打印 debugPrintStack，albums/tracks
+            //   的 error 分支只有 Text(err)，且都没居中。统一成一个
+            //   AsyncErrorView。
             error: (err, stack) {
               debugPrintStack(stackTrace: stack);
               return Text(err.toString());
@@ -44,6 +49,9 @@ class Artists extends ConsumerWidget {
   }
 }
 
+// TODO: [dup] _EmptyView 在 tracks/albums/artists 三处几乎相同（仅文案和按钮
+//   不同）→ core/widgets/empty_view.dart，参数 icon/text/action；`bool?
+//   searching` + `== true` 改成 `bool searching = false`。
 class _EmptyView extends StatelessWidget {
   final bool? searching;
   const new({this.searching});

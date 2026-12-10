@@ -38,6 +38,8 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
       tracksSortProvider.select((p) => p.method.shouldBeGrouped),
     );
 
+    // FIXME: [dead] keyIndexList 一路传到 buildRailSlots，但它根本没用这个参
+    //   数；每次 build 白遍历一遍所有条目。删掉。
     final keyIndexList = items
         .whereType<TrackListGroupHead>()
         .map((item) => item.index)
@@ -68,6 +70,8 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
                       );
                       if (selectedLetter == null) return;
 
+                      // TODO: [perf] 组头对象自带 .index，弹窗直接返回组头/下
+                      //   标，不用再按字母 O(n) indexWhere。
                       final listIndex = items.indexWhere(
                         (i) =>
                             i is TrackListGroupHead &&
@@ -134,6 +138,9 @@ class _TrackListGroupHead extends StatelessWidget {
 }
 
 /// 一首歌的列表项。已被标记 removed（磁盘上找不到）的半透明显示。
+// TODO: [perf] 每项在 build 里都 context.layout（拖动窗口时所有可见项每帧重建
+//   ），建议由父级读一次传下来；每项还有一个 Animate（AnimationController），
+//   非多选时没必要。
 class _TrackListItem extends ConsumerWidget {
   const new({required this.track});
 
@@ -143,11 +150,17 @@ class _TrackListItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // TODO: 触屏和鼠标不同的拖动区间选择逻辑
+    // TODO: [perf] 监听整个选择状态：选中一首，所有可见项都重建。用
+    //   `selectProvider.select((s) => s.selecting &&
+    //   s.selected.contains(track.sourceKey))` 只关心自己；onTap 里再
+    //   ref.read 取 selecting。
     final checkState = ref.watch(selectProvider);
     final checked =
         checkState.selecting && checkState.selected.contains(track.sourceKey);
     final removed = track.removed;
 
+    // TODO: [clean] 这个 build 里 Theme.of(context) 调了十几次 → 先 `final
+    //   scheme = Theme.of(context).colorScheme;`。
     final artistsStyle = TextStyle(
       fontSize: 13,
       color: Theme.of(context).colorScheme.onSecondaryContainer
@@ -189,6 +202,8 @@ class _TrackListItem extends ConsumerWidget {
                       child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
+                          // TODO: [design] M3 下应取 colorScheme.primary（
+                          //   primaryColor 是旧属性）。
                           color: Theme.of(context).primaryColor,
                         ),
                         child: Center(
@@ -285,6 +300,8 @@ class _TrackListItem extends ConsumerWidget {
                 ref.read(selectProvider.notifier).select([track.sourceKey]);
               }
             }
+          // TODO: [clean] 非多选时 onTap 是空实现：有水波纹但什么都不发生。暂
+          //   未实现播放就传 null。
           : () {},
       // 长按进入多选模式并选中
       onLongPress: () {

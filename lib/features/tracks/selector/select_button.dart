@@ -14,6 +14,7 @@ class SelectButton extends ConsumerWidget {
     required IconData icon,
     required String label,
     required Function() onTap,
+    // TODO: [clean] bool? + `== true` → `bool warning = false`。
     bool? warning,
   }) {
     return PopupMenuItem<void>(
@@ -56,6 +57,8 @@ class SelectButton extends ConsumerWidget {
               _buildItem(
                 context: context,
                 icon: Icons.select_all,
+                // TODO: [clean] 下面四个 onTap: () async => ... 没有 await，
+                //   async 多余。
                 label: '全选可见项',
                 onTap: () async =>
                     ref.read(selectProvider.notifier).selectAll(),
@@ -138,6 +141,12 @@ class SelectButton extends ConsumerWidget {
                                   ),
                                   FilledButton(
                                     onPressed: () async {
+                                      // FIXME: [bug] 先 done() 清空选择、再
+                                      //   await 删除：删除抛异常时选择已丢；
+                                      //   对话框一直停着，没有进度也没有错误
+                                      //   提示（无 try/catch）。顺序应为：读
+                                      //   selected → await 删除 → 成功后再退
+                                      //   出多选。
                                       final repo = ref.read(tracksRepoProvider);
                                       final selected = ref
                                           .read(selectProvider.notifier)

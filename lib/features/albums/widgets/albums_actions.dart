@@ -12,6 +12,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 /// AppBar 右侧的列表操作区：排序菜单、多选按钮、可展开的搜索框。
 /// 搜索框获得焦点或有文字时展开；窄屏展开时其他按钮折叠让位。
 /// 三者由同一个动画进度 progress（0~1）统一驱动。
+// TODO: [dup] 同 artists_actions.dart。
 class AlbumsActions extends ConsumerStatefulWidget {
   const new({super.key});
 

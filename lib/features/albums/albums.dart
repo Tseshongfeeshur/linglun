@@ -43,6 +43,7 @@ class Albums extends ConsumerWidget {
   }
 }
 
+// TODO: [dup] 同 artists.dart 的 _EmptyView。
 class _EmptyView extends StatelessWidget {
   final bool? searching;
   const new({this.searching});

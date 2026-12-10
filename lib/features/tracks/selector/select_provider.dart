@@ -15,6 +15,9 @@ class _SelectNotifier extends Notifier<SelectState> {
     state = state.copyWith(selected: {...state.selected, ...sourceKeys});
   }
 
+  // TODO: [dup] selectAll/removeAll/invertSelection 以及 select_button 里“选
+  //   中已移除项”都各写一遍 `whereType<TrackListItem>().map(sourceKey)` → 一
+  //   个 _visibleKeys getter。
   void selectAll() {
     final loader = ref.read(processedTracksProvider);
     loader.whenData(
@@ -45,6 +48,7 @@ class _SelectNotifier extends Notifier<SelectState> {
     );
   }
 
+  // TODO: [clean] 删掉整段注释掉的旧实现（git 里有）。
   // 已经有更聪明优雅的实现了
   // void invertSelection() {
   //   final loader = ref.read(processedTracksProvider);
@@ -92,6 +96,8 @@ class _SelectNotifier extends Notifier<SelectState> {
     });
   }
 
+  // TODO: [naming] done() 既“退出多选”又“返回已选集合”，名字看不出返回值 →
+  //   exit()；需要已选集合的调用方先读 state.selected。
   Set<String> done() {
     final result = state.selected;
     state = SelectState(selecting: false, selected: {});

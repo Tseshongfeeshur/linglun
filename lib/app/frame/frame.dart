@@ -99,6 +99,12 @@ class _FrameState extends ConsumerState<Frame> {
               ),
               child: IndexedStack(
                 index: pageIndex,
+                // TODO: [perf] (1) Animate.custom 的 builder 每帧重跑，这里每
+                //   帧新建一个 List；页面是 const 不会重建，但 Padding.left
+                //   每帧变化 → 桌面端抽屉动画的 200ms 内整个页面（含长列表）
+                //   每帧重新布局。(2) IndexedStack 让六个页面从启动就一直存活
+                //   ，Albums/Artists 的 provider 也一直在算，哪怕从没打开过。
+                //   现在规模无碍；曲库上万后看要不要首次切到才创建。
                 children: pages.map((pageInfo) => pageInfo.page).toList(),
               ),
             ),

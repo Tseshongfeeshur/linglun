@@ -21,6 +21,9 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
   late ThumbnailCache cache;
   ThumbnailResult? coverResult;
 
+  // TODO: [perf] 一次 _load 最多算 4 次 md5（peek、两次比较…），
+  //   didUpdateWidget 再 2 次，列表滚动时每项都在算，见 thumbnail_cache.dart
+  //   。
   Future<void> _load() async {
     final track = widget.track;
     // 先尝试命中内存
@@ -69,6 +72,9 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
         return SizedBox(
           width: widget.size,
           height: widget.size,
+          // TODO: [perf] 没设 cacheWidth：300px 的缩略图在 46px 的格子里按原
+          //   尺寸解码。加 `cacheWidth: (size *
+          //   MediaQuery.devicePixelRatioOf(context)).round()`。
           child: Image.file(
             found.file,
             frameBuilder: (context, child, frame, sync) {
@@ -94,6 +100,9 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
             colorBlendMode: BlendMode.modulate,
           ),
         );
+      // FIXME: [bug] 重构后 EmptyCover 没再传 removed：已移除曲目没有封面时不
+      //   再半透明（旧版 buildIcon 有）。EmptyCover 已支持 removed，这里三处
+      //   都没传（所以也不能是 const）。
       case ThumbnailNone() || ThumbnailFailed():
         return SizedBox(
           width: widget.size,

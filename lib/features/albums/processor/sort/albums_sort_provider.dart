@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/processor/sort/sort_state.dart';
 import 'package:linglun/features/albums/processor/sort/sort_albums.dart';
 
+// TODO: [dup] 同 artists_sort_provider.dart，三份一样。
 class AlbumsSortNotifier extends Notifier<SortState<AlbumsSort>> {
   @override
   build() {

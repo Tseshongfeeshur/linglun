@@ -37,6 +37,8 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
   // 拖动时气泡的直径。
   static const double hinterSize = 52;
 
+  // TODO: [clean] 状态字段 isDragging/dragPosition/slotContents/letter 应为私
+  //   有（下划线）。
   bool isDragging = false;
   double dragPosition = 0;
   List<LetterIndexRailSlot> slotContents = [];
@@ -52,6 +54,10 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
   @override
   void didUpdateWidget(covariant LetterIndexRail oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // TODO: [doc] 不是 O(分组数)：buildRailSlots 对整个 processedTracks 做了
+    //   两遍遍历（统计曲目数还有内层 for），是 O(曲目数)，而且父级每次重建（
+    //   窗口缩放每帧）都跑。用 `identical(old.processedTracks,
+    //   widget.processedTracks)` 判断后才重算。
     // 每次父级重建都重算一遍（只是 O(分组数)，很便宜）。
     // 也可以只在 processedrackList/keyIndexList 真正变化时才重算。
     slotContents = buildRailSlots(widget.processedTracks, widget.keyIndexList);
@@ -186,6 +192,8 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
                           .colorScheme
                           .surfaceContainerHighest,
                     ),
+                    // TODO: [naming] 用气泡直径当栏的圆角半径，含义混用 → 单
+                    //   独一个 railRadius 常量。
                     borderRadius: BorderRadius.circular(hinterSize),
                   ),
                   child: Padding(
