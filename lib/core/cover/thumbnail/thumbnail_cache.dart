@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:linglun/core/cover_thumbnail/cover_result.dart';
+import 'package:linglun/core/cover/thumbnail/thumbnail_result.dart';
 import 'package:linglun/core/utils/task_limiter.dart';
 import 'package:path/path.dart' as p;
 import 'package:crypto/crypto.dart';
@@ -12,9 +12,9 @@ import 'package:flutter_taglib/flutter_taglib.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:path_provider/path_provider.dart';
 
-class CoverThumbnailCache {
+class ThumbnailCache {
   // 内存缓存
-  final _memory = <String, CoverResult>{};
+  final _memory = <String, ThumbnailResult>{};
   static final _limiter = TaskLimiter(maxRunning: 2);
 
   String coverThumbnailKeyOf(TrackInfo track) {
@@ -97,7 +97,7 @@ class CoverThumbnailCache {
   }
 
   /// 从文件获取缩略图
-  Future<CoverResult> _createThumbnailFromTag(
+  Future<ThumbnailResult> _createThumbnailFromTag(
     String key,
     TrackInfo track,
   ) async {
@@ -105,7 +105,7 @@ class CoverThumbnailCache {
     // 若读取文件失败
     if (file == null) {
       // 文件读取失败不写入缓存，因为下次重新读取可能成功
-      return CoverFailed();
+      return ThumbnailFailed();
     }
 
     try {
@@ -115,15 +115,15 @@ class CoverThumbnailCache {
         if (thumbnail == null) {
           // 没有封面的情况下写入缓存
           await _saveCoverToCache(key, null);
-          return CoverNone();
+          return ThumbnailNone();
         }
 
         final saved = await _saveCoverToCache(key, thumbnail);
-        return CoverFound(saved);
+        return ThumbnailFound(saved);
       } else {
         // 没有封面的情况下写入缓存
         await _saveCoverToCache(key, null);
-        return CoverNone();
+        return ThumbnailNone();
       }
     } finally {
       file.close();
@@ -131,7 +131,7 @@ class CoverThumbnailCache {
   }
 
   /// 根据 key 加载封面，用来在被调用处去重
-  Future<CoverResult> _loadOrCreate(String key, TrackInfo track) async {
+  Future<ThumbnailResult> _loadOrCreate(String key, TrackInfo track) async {
     // 尝试命中缓存
     final file = await _cacheFileOf(key);
     final stat = await file.stat();
@@ -142,11 +142,11 @@ class CoverThumbnailCache {
       // 若无封面，则返回空
       if (coverSize == 0) {
         // 没有封面
-        return CoverNone();
+        return ThumbnailNone();
       }
 
       // 否则返回图片文件
-      return CoverFound(file);
+      return ThumbnailFound(file);
     }
 
     // 未命中，读取文件并缓存，用 Limiter 节流
@@ -154,14 +154,14 @@ class CoverThumbnailCache {
   }
 
   /// 去重
-  final _tasks = <String, Future<CoverResult>>{};
+  final _tasks = <String, Future<ThumbnailResult>>{};
 
   /// 获取封面并写入内存
-  Future<CoverResult> _loadAndRemember(String key, TrackInfo track) async {
+  Future<ThumbnailResult> _loadAndRemember(String key, TrackInfo track) async {
     try {
       final result = await _loadOrCreate(key, track);
       // 非失败才写入内存
-      if (result is! CoverFailed) _memory[key] = result;
+      if (result is! ThumbnailFailed) _memory[key] = result;
       return result;
     } finally {
       _tasks.remove(key);
@@ -169,7 +169,7 @@ class CoverThumbnailCache {
   }
 
   /// 通过缓存或者读取标签获取封面
-  Future<CoverResult> getCoverThumbnail(TrackInfo track) {
+  Future<ThumbnailResult> getCoverThumbnail(TrackInfo track) {
     final key = coverThumbnailKeyOf(track);
 
     if (_tasks.containsKey(key)) return _tasks[key]!;
@@ -177,7 +177,7 @@ class CoverThumbnailCache {
   }
 
   /// 通过读内存同步地获取已知封面
-  CoverResult? peekCoverThumbnail(TrackInfo track) {
+  ThumbnailResult? peekCoverThumbnail(TrackInfo track) {
     final key = coverThumbnailKeyOf(track);
     // 查内存缓存
     return _memory[key];

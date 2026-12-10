@@ -1,4 +1,4 @@
-import 'package:linglun/core/cover_thumbnail/cover_image.dart';
+import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/features/artists/artist_info.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +14,7 @@ class ArtistsListView extends StatelessWidget {
         final artist = processedArtists[index];
         return ListTile(
           minTileHeight: 64,
-          leading: CoverImage(track: artist.tracks.first, size: 46),
+          leading: CoverThumbnail(track: artist.tracks.first, size: 46),
           title: Text(
             artist.name,
             overflow: TextOverflow.ellipsis,

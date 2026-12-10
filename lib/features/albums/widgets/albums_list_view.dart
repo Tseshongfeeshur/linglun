@@ -1,4 +1,4 @@
-import 'package:linglun/core/cover_thumbnail/cover_image.dart';
+import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/text/format_duration.dart';
 import 'package:linglun/features/albums/album_info.dart';
@@ -15,7 +15,7 @@ class AlbumsListView extends StatelessWidget {
       itemBuilder: ((context, index) {
         final album = processedAlbums[index];
         return ListTile(
-          leading: CoverImage(track: album.tracks.first, size: 46),
+          leading: CoverThumbnail(track: album.tracks.first, size: 46),
           title: Text(
             album.title,
             overflow: TextOverflow.ellipsis,

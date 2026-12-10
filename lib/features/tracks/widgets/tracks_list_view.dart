@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/cover_thumbnail/cover_image.dart';
+import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/text/format_duration.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
@@ -179,7 +179,7 @@ class _TrackListItem extends ConsumerWidget {
                     // 封面
                     Transform.scale(
                       scaleX: (1 - (progress * 2)).clamp(0, 1),
-                      child: CoverImage(track: trackInfo, size: coverSize),
+                      child: CoverThumbnail(track: trackInfo, size: coverSize),
                     ),
                     // 多选标记
                     Transform.scale(

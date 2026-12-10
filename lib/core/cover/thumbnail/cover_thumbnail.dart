@@ -1,24 +1,24 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/cover_thumbnail/cover_cache_provider.dart';
-import 'package:linglun/core/cover_thumbnail/cover_result.dart';
-import 'package:linglun/core/cover_thumbnail/cover_thumbnail_cache.dart';
+import 'package:linglun/core/cover/thumbnail/thumbnail_cache_provider.dart';
+import 'package:linglun/core/cover/thumbnail/thumbnail_result.dart';
+import 'package:linglun/core/cover/thumbnail/thumbnail_cache.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CoverImage extends ConsumerStatefulWidget {
+class CoverThumbnail extends ConsumerStatefulWidget {
   const new({super.key, required this.track, required this.size});
 
   final TrackInfo track;
   final double size;
 
   @override
-  ConsumerState<CoverImage> createState() => _CoverImageState();
+  ConsumerState<CoverThumbnail> createState() => _CoverThumbnailState();
 }
 
-class _CoverImageState extends ConsumerState<CoverImage> {
-  late CoverThumbnailCache cache;
-  CoverResult? coverResult;
+class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
+  late ThumbnailCache cache;
+  ThumbnailResult? coverResult;
 
   Future<void> _load() async {
     final track = widget.track;
@@ -38,7 +38,7 @@ class _CoverImageState extends ConsumerState<CoverImage> {
         if (mounted &&
             cache.coverThumbnailKeyOf(widget.track) ==
                 cache.coverThumbnailKeyOf(track)) {
-          setState(() => coverResult = CoverFailed());
+          setState(() => coverResult = ThumbnailFailed());
         }
       }
     }
@@ -52,7 +52,7 @@ class _CoverImageState extends ConsumerState<CoverImage> {
   }
 
   @override
-  void didUpdateWidget(CoverImage oldWidget) {
+  void didUpdateWidget(CoverThumbnail oldWidget) {
     super.didUpdateWidget(oldWidget);
     // 同一个 State 被复用来显示另一首歌时，才重新请求
     if (cache.coverThumbnailKeyOf(oldWidget.track) !=
@@ -91,7 +91,7 @@ class _CoverImageState extends ConsumerState<CoverImage> {
   @override
   Widget build(BuildContext context) {
     switch (coverResult) {
-      case CoverFound found:
+      case ThumbnailFound found:
         return SizedBox(
           width: widget.size,
           height: widget.size,
@@ -123,7 +123,7 @@ class _CoverImageState extends ConsumerState<CoverImage> {
             ),
           ),
         );
-      case CoverNone() || CoverFailed():
+      case ThumbnailNone() || ThumbnailFailed():
         return SizedBox(
           width: widget.size,
           height: widget.size,
