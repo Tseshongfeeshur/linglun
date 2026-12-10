@@ -3,6 +3,8 @@ import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/processor/search/search_field.dart';
 import 'package:linglun/core/processor/sort/sort_button.dart';
 import 'package:linglun/features/artists/processor/search/artists_keyword_provider.dart';
+import 'package:linglun/features/artists/processor/sort/artists_sort_provider.dart';
+import 'package:linglun/features/artists/processor/sort/sort_artists.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_animate/flutter_animate.dart';
@@ -50,7 +52,7 @@ class _ArtistsActionsState extends ConsumerState<ArtistsActions> {
 
   @override
   Widget build(BuildContext context) {
-    // final sortState = ref.watch(artistsSortProvider);
+    final sortState = ref.watch(artistsSortProvider);
 
     return Animate(target: isSearchBarExtended ? 1 : 0).custom(
       duration: 200.ms,
@@ -63,14 +65,14 @@ class _ArtistsActionsState extends ConsumerState<ArtistsActions> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // _Collapsible(
-            //   progress: progress,
-            //   child: SortButton<ArtistsSort>(
-            //     values: ArtistsSort.values,
-            //     sortState: sortState,
-            //     setSort: ref.read(artistsSortProvider.notifier).setSort,
-            //   ),
-            // ),
+            _Collapsible(
+              progress: progress,
+              child: SortButton<ArtistsSort>(
+                values: ArtistsSort.values,
+                sortState: sortState,
+                setSort: ref.read(artistsSortProvider.notifier).setSort,
+              ),
+            ),
             SearchField(
               controller: searchBarController,
               focusNode: searchBarFocusNode,
