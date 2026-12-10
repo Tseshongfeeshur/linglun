@@ -56,7 +56,7 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
             itemBuilder: (context, index) {
               switch (items[index]) {
                 case TrackListItem trackListItem:
-                  return _TrackListItem(trackInfo: trackListItem.track);
+                  return _TrackListItem(track: trackListItem.track);
                 case TrackListGroupHead trackListGroupHead:
                   return _TrackListGroupHead(
                     letter: trackListGroupHead.group,
@@ -135,9 +135,9 @@ class _TrackListGroupHead extends StatelessWidget {
 
 /// 一首歌的列表项。已被标记 removed（磁盘上找不到）的半透明显示。
 class _TrackListItem extends ConsumerWidget {
-  const new({required this.trackInfo});
+  const new({required this.track});
 
-  final TrackInfo trackInfo;
+  final TrackInfo track;
   final coverSize = 46.0;
 
   @override
@@ -145,9 +145,8 @@ class _TrackListItem extends ConsumerWidget {
     // TODO: 触屏和鼠标不同的拖动区间选择逻辑
     final checkState = ref.watch(selectProvider);
     final checked =
-        checkState.selecting &&
-        checkState.selected.contains(trackInfo.sourceKey);
-    final removed = trackInfo.removed;
+        checkState.selecting && checkState.selected.contains(track.sourceKey);
+    final removed = track.removed;
 
     final artistsStyle = TextStyle(
       fontSize: 13,
@@ -179,7 +178,10 @@ class _TrackListItem extends ConsumerWidget {
                     // 封面
                     Transform.scale(
                       scaleX: (1 - (progress * 2)).clamp(0, 1),
-                      child: CoverThumbnail(track: trackInfo, size: coverSize),
+                      child: ClipOval(
+                        clipBehavior: Clip.antiAlias,
+                        child: CoverThumbnail(track: track, size: coverSize),
+                      ),
                     ),
                     // 多选标记
                     Transform.scale(
@@ -204,7 +206,7 @@ class _TrackListItem extends ConsumerWidget {
             ),
       ),
       title: Text(
-        trackInfo.title,
+        track.title,
         maxLines: 1,
         style: TextStyle(
           overflow: TextOverflow.ellipsis,
@@ -221,13 +223,13 @@ class _TrackListItem extends ConsumerWidget {
                   .withAlpha(160),
         ),
       ),
-      subtitle: trackInfo.artists.isEmpty
+      subtitle: track.artists.isEmpty
           ? Text('未知艺术家', style: artistsStyle)
           : RichText(
               text: TextSpan(
                 style: artistsStyle,
                 children: [
-                  for (var i = 0; i < trackInfo.artists.length; i++)
+                  for (var i = 0; i < track.artists.length; i++)
                     TextSpan(
                       children: [
                         if (i != 0)
@@ -238,10 +240,10 @@ class _TrackListItem extends ConsumerWidget {
                                   .withAlpha(removed ? 60 : 120),
                             ),
                           ),
-                        TextSpan(text: trackInfo.artists[i]),
+                        TextSpan(text: track.artists[i]),
                       ],
                     ),
-                  if (trackInfo.album != null)
+                  if (track.album != null)
                     TextSpan(
                       children: [
                         TextSpan(
@@ -251,7 +253,7 @@ class _TrackListItem extends ConsumerWidget {
                                 .withAlpha(removed ? 60 : 120),
                           ),
                         ),
-                        TextSpan(text: trackInfo.album),
+                        TextSpan(text: track.album),
                       ],
                     ),
                 ],
@@ -265,10 +267,10 @@ class _TrackListItem extends ConsumerWidget {
           if (context.layout != WindowLayout.phone)
             Padding(
               padding: const EdgeInsets.only(right: 20),
-              child: Text(formatDuration(trackInfo.durationMs)),
+              child: Text(formatDuration(track.durationMs)),
             ),
           IconButton(
-            onPressed: () => showTrackInfoBottomSheet(context, trackInfo),
+            onPressed: () => showTrackInfoBottomSheet(context, track),
             icon: const Icon(Icons.more_vert),
           ),
         ],
@@ -278,9 +280,9 @@ class _TrackListItem extends ConsumerWidget {
           ? () {
               // 切换选中状态
               if (checked) {
-                ref.read(selectProvider.notifier).remove([trackInfo.sourceKey]);
+                ref.read(selectProvider.notifier).remove([track.sourceKey]);
               } else {
-                ref.read(selectProvider.notifier).select([trackInfo.sourceKey]);
+                ref.read(selectProvider.notifier).select([track.sourceKey]);
               }
             }
           : () {},
@@ -289,7 +291,7 @@ class _TrackListItem extends ConsumerWidget {
         // 当前非多选模式才执行
         if (!checkState.selecting) {
           ref.read(selectProvider.notifier).start();
-          ref.read(selectProvider.notifier).select([trackInfo.sourceKey]);
+          ref.read(selectProvider.notifier).select([track.sourceKey]);
         }
       },
     );

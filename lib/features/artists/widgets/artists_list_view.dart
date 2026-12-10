@@ -14,7 +14,9 @@ class ArtistsListView extends StatelessWidget {
         final artist = processedArtists[index];
         return ListTile(
           minTileHeight: 64,
-          leading: CoverThumbnail(track: artist.tracks.first, size: 46),
+          leading: ClipOval(
+            child: CoverThumbnail(track: artist.tracks.first, size: 46),
+          ),
           title: Text(
             artist.name,
             overflow: TextOverflow.ellipsis,

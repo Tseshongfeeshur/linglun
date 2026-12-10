@@ -1,5 +1,6 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linglun/core/cover/empty_cover.dart';
 import 'package:linglun/core/cover/thumbnail/thumbnail_cache_provider.dart';
 import 'package:linglun/core/cover/thumbnail/thumbnail_result.dart';
 import 'package:linglun/core/cover/thumbnail/thumbnail_cache.dart';
@@ -61,33 +62,6 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
     }
   }
 
-  Widget buildIcon(BuildContext context, {bool loading = false}) => Padding(
-    // 防止上层抗锯齿混色
-    padding: const EdgeInsets.all(1),
-    child: Container(
-      decoration: BoxDecoration(
-        // 根据加载情况和移除情况决定显示颜色
-        color: loading
-            ? Theme.of(context).colorScheme.surfaceContainerHigh
-                  .withAlpha(widget.track.removed ? 120 : 255)
-            : Theme.of(context).colorScheme.primaryContainer
-                  .withAlpha(widget.track.removed ? 120 : 255),
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Icon(
-          Icons.music_note,
-          // 根据加载情况和移除情况决定显示颜色
-          color: loading
-              ? Theme.of(context).colorScheme.onSurface
-                    .withAlpha(widget.track.removed ? 60 : 120)
-              : Theme.of(context).colorScheme.onPrimaryContainer
-                    .withAlpha(widget.track.removed ? 120 : 255),
-        ),
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     switch (coverResult) {
@@ -95,46 +69,43 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
         return SizedBox(
           width: widget.size,
           height: widget.size,
-          child: ClipOval(
-            clipBehavior: Clip.antiAlias,
-            child: Image.file(
-              found.file,
-              frameBuilder: (context, child, frame, sync) {
-                if (sync) return child;
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    buildIcon(context, loading: true),
-                    AnimatedOpacity(
-                      opacity: frame == null ? 0 : 1,
-                      duration: 100.ms,
-                      child: child,
-                    ),
-                  ],
-                );
-              },
-              errorBuilder: (context, error, stackTrace) => buildIcon(context),
-              fit: BoxFit.cover,
-              // 根据移除情况决定透明度
-              color: Colors.white.withValues(
-                alpha: widget.track.removed ? 0.4 : 1,
-              ),
-              colorBlendMode: BlendMode.modulate,
+          child: Image.file(
+            found.file,
+            frameBuilder: (context, child, frame, sync) {
+              if (sync) return child;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  const EmptyCover(loading: true),
+                  AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: 100.ms,
+                    child: child,
+                  ),
+                ],
+              );
+            },
+            errorBuilder: (context, error, stackTrace) => const EmptyCover(),
+            fit: BoxFit.cover,
+            // 根据移除情况决定透明度
+            color: Colors.white.withValues(
+              alpha: widget.track.removed ? 0.4 : 1,
             ),
+            colorBlendMode: BlendMode.modulate,
           ),
         );
       case ThumbnailNone() || ThumbnailFailed():
         return SizedBox(
           width: widget.size,
           height: widget.size,
-          child: buildIcon(context),
+          child: const EmptyCover(),
         );
 
       case null:
         return SizedBox(
           width: widget.size,
           height: widget.size,
-          child: buildIcon(context, loading: true),
+          child: const EmptyCover(loading: true),
         );
     }
   }

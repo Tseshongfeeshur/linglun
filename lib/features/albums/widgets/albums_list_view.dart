@@ -1,7 +1,8 @@
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/text/format_duration.dart';
-import 'package:linglun/features/albums/album_info.dart';
+import 'package:linglun/core/tracks_repo/album_info.dart';
+import 'package:linglun/features/album_page/album_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AlbumsListView extends StatelessWidget {
@@ -15,7 +16,9 @@ class AlbumsListView extends StatelessWidget {
       itemBuilder: ((context, index) {
         final album = processedAlbums[index];
         return ListTile(
-          leading: CoverThumbnail(track: album.tracks.first, size: 46),
+          leading: ClipOval(
+            child: CoverThumbnail(track: album.tracks.first, size: 46),
+          ),
           title: Text(
             album.title,
             overflow: TextOverflow.ellipsis,
@@ -45,6 +48,10 @@ class AlbumsListView extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => AlbumPage(album: album)),
           ),
         );
       }),

@@ -3,7 +3,7 @@ import 'package:linglun/core/processor/search/search_in_keys.dart';
 import 'package:linglun/core/processor/search/search_key_of.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
-import 'package:linglun/features/albums/album_info.dart';
+import 'package:linglun/core/tracks_repo/album_info.dart';
 import 'package:linglun/features/albums/processor/search/albums_keyword_provider.dart';
 import 'package:linglun/features/albums/processor/sort/albums_sort_provider.dart';
 import 'package:linglun/features/albums/processor/sort/sort_albums.dart';

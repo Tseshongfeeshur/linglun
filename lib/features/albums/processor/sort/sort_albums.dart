@@ -1,7 +1,7 @@
 import 'package:linglun/core/processor/sort/sort_option.dart';
 import 'package:linglun/core/processor/sort/sort_state.dart';
 import 'package:linglun/core/text/collation_of.dart';
-import 'package:linglun/features/albums/album_info.dart';
+import 'package:linglun/core/tracks_repo/album_info.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 专辑列表的排序依据。
