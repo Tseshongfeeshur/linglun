@@ -64,6 +64,7 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
   });
 });
 
+// 分开，有利于在处理条件改变时不重新组装专辑列表
 final processedAlbumsProvider =
     Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
       final albums = ref.watch(albumsProvider);

@@ -14,11 +14,14 @@ class TrackInfo {
   // artistCollation 必须非空列表，因为排序依靠 first。
   final List<String> artists;
   final List<Collation> artistCollations;
+  // 便于组装艺术家列表
+  final List<int> artistIds;
 
   final String? album;
   final Collation albumCollation;
   final String? albumArtist;
   final Collation albumArtistCollation;
+  // 便于组装专辑列表
   final String? albumKey;
 
   /// 读取/播放用的地址：Linux 是文件路径，Android 是 content:// URI。
@@ -47,6 +50,7 @@ class TrackInfo {
     required this.titleCollation,
     required this.artists,
     required this.artistCollations,
+    required this.artistIds,
     this.album,
     required this.albumCollation,
     this.albumArtist,

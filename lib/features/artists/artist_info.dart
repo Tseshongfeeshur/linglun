@@ -1,0 +1,16 @@
+import 'package:linglun/core/text/collation.dart';
+import 'package:linglun/core/tracks_repo/track_info.dart';
+
+class ArtistInfo {
+  final int id;
+  final String name;
+  final Collation nameCollation;
+  final List<TrackInfo> tracks;
+
+  new({
+    required this.id,
+    required this.name,
+    required this.nameCollation,
+    required this.tracks,
+  });
+}
