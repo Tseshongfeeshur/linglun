@@ -7,28 +7,11 @@ const keyColors = FlexKeyColors(
   useTertiary: false, // 关闭三种子，由主种子推导
 );
 
-// 根据强调色构造主题
-ThemeData buildLightTheme(Color seed) {
-  return FlexThemeData.light(
-    colors: FlexSchemeColor(primary: seed, secondary: seed),
-    keyColors: keyColors,
-    tones: FlexTones.material(Brightness.light),
-    useMaterial3: true,
-    subThemesData: const FlexSubThemesData(
-      interactionEffects: true,
-      useMaterial3Typography: true,
-    ),
-    splashFactory: InkSparkle.splashFactory,
-  );
-}
-
-// TODO: [dup] 明暗两个函数只差 light/dark 与 Brightness → `_buildTheme(seed,
-//   brightness)`。
-ThemeData buildDarkTheme(Color seed) {
+ThemeData buildTheme(Color seed, Brightness brightness) {
   return FlexThemeData.dark(
     colors: FlexSchemeColor(primary: seed, secondary: seed),
     keyColors: keyColors,
-    tones: FlexTones.material(Brightness.dark),
+    tones: FlexTones.material(brightness),
     useMaterial3: true,
     subThemesData: const FlexSubThemesData(
       interactionEffects: true,

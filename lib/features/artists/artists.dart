@@ -12,9 +12,7 @@ class Artists extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // TODO: [naming] loader 其实是 AsyncValue，不是加载器；叫 artists /
-    //   asyncArtists 更准。三个页面都这样叫。
-    final loader = ref.watch(processedArtistsProvider);
+    final artists = ref.watch(processedArtistsProvider);
     final keyword = ref.watch(artistsKeywordProvider);
 
     return Scaffold(
@@ -30,7 +28,7 @@ class Artists extends ConsumerWidget {
         alignment: AlignmentGeometry.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
-          child: loader.when(
+          child: artists.when(
             data: (data) => data.isEmpty
                 ? _EmptyView(searching: keyword.isNotEmpty)
                 : ArtistsListView(processedArtists: data),

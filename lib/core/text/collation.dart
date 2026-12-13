@@ -1,16 +1,22 @@
+import 'package:linglun/core/text/collation_of.dart';
+
 /// 一个名字（标题 / 歌手 / 专辑）的分组键与组内排序键。
-// TODO: [doc] 路径过时，现在是 core/text/collation_of.dart。
-/// 扫描时一次算好，规则见 data/utils/collation_of.dart。
-// TODO: [perf] compareCollations 每次比较都调两次 groupRank（取 runes.first +
-//   scriptOf），n log n 次比较里重复算。把 rank 做成 Collation 的字段，在
-//   _loadTracks 里创建时算一次。
+/// 扫描时一次算好，规则见 core/text/collation_of.dart。
 class Collation {
   final String group; // 分组键，如 'A'、'か'、'ㄱ'、'#'
   final String sort; // 组内排序键
+  final int rank;
 
-  const new({required this.group, required this.sort});
+  new({required this.group, required this.sort}) : rank = groupRank(group);
 
-  Collation copyWith({String? group, String? sort}) {
-    return Collation(group: group ?? this.group, sort: sort ?? this.sort);
+  new _withRank({required this.group, required this.sort, required this.rank});
+
+  Collation copyWith({String? group, String? sort, int? rank}) {
+    final nextGroup = group ?? this.group;
+    return Collation._withRank(
+      group: nextGroup,
+      sort: sort ?? this.sort,
+      rank: rank ?? (group != null ? groupRank(nextGroup) : this.rank),
+    );
   }
 }

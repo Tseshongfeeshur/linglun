@@ -13,7 +13,7 @@ class Albums extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final keyword = ref.watch(albumsKeywordProvider);
-    final loader = ref.watch(processedAlbumsProvider);
+    final albums = ref.watch(processedAlbumsProvider);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -28,7 +28,7 @@ class Albums extends ConsumerWidget {
         alignment: AlignmentGeometry.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
-          child: loader.when(
+          child: albums.when(
             data: (data) => data.isEmpty
                 ? _EmptyView(searching: keyword.isNotEmpty)
                 : AlbumsListView(processedAlbums: data),

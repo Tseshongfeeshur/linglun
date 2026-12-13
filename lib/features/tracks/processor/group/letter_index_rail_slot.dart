@@ -12,15 +12,12 @@ class LetterIndexRailSlot {
 /// 生成索引栏条目。策略：曲目最多的那种文字系统（如拉丁 A-Z）逐组展开，
 /// 其余文字系统各折叠成一个代表字符（假名→'あ'，韩文→'가'，西里尔→'Я'，其他→'#'），
 /// 点击代表字符跳到该文字系统的第一个组——避免稀有文字把索引栏撑得太长。
-// FIXME: [dead] 第二个参数 keyIndexList 从未被使用（注释里还说“依赖它”）。
 List<LetterIndexRailSlot> buildRailSlots(
   List<TrackListItemType> processedTracks,
-  List<int> keyIndexList,
 ) {
   if (processedTracks.isEmpty) return [];
 
   // 统计各文字系统的曲目数（按曲目数，不是按分组数）。
-  // 依赖 processedTracks 的遍历顺序与 keyIndexList 一一对应。
   var scriptCounts = <Script, int>{};
 
   Script script;

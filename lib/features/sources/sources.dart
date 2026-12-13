@@ -54,7 +54,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
 
   @override
   Widget build(BuildContext context) {
-    final loader = ref.watch(sourcesProvider);
+    final sources = ref.watch(sourcesProvider);
     final sourceRepo = ref.read(sourcesRepoProvider);
 
     return Scaffold(
@@ -71,7 +71,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
-          child: loader.when(
+          child: sources.when(
             data: (data) => ListView(
               children: [
                 if (platformPath.path != null)

@@ -15,12 +15,10 @@ class LetterIndexRail extends StatefulWidget {
     super.key,
     required this.processedTracks,
     required this.itemScrollController,
-    required this.keyIndexList,
   });
 
   final List<TrackListItemType> processedTracks;
   final ItemScrollController itemScrollController;
-  final List<int> keyIndexList;
 
   @override
   State<LetterIndexRail> createState() => _LetterIndexRailState();
@@ -48,7 +46,7 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
   @override
   void initState() {
     super.initState();
-    slotContents = buildRailSlots(widget.processedTracks, widget.keyIndexList);
+    slotContents = buildRailSlots(widget.processedTracks);
   }
 
   @override
@@ -59,8 +57,8 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
     //   窗口缩放每帧）都跑。用 `identical(old.processedTracks,
     //   widget.processedTracks)` 判断后才重算。
     // 每次父级重建都重算一遍（只是 O(分组数)，很便宜）。
-    // 也可以只在 processedrackList/keyIndexList 真正变化时才重算。
-    slotContents = buildRailSlots(widget.processedTracks, widget.keyIndexList);
+    // 也可以只在 processedrackList 真正变化时才重算。
+    slotContents = buildRailSlots(widget.processedTracks);
   }
 
   // 第 i 个格子对应的字母下标

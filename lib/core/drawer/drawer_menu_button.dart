@@ -18,7 +18,7 @@ class DrawerMenuButton extends ConsumerWidget {
         onPressed: () =>
             ref.read(drawerProvider.notifier).switchExtendingAt(layout),
         icon: RevealIcon(
-          isFilled: drawerState.extendedAt(layout),
+          isFilled: drawerState.isExpandedAt(layout),
           outlineIcon: Icons.menu,
           filledIcon: Icons.menu_open,
           outlineIconColor: Theme.of(context).colorScheme.onSurfaceVariant,

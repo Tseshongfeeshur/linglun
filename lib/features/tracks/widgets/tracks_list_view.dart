@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/text/format_duration.dart';
+import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
 import 'package:linglun/features/tracks/processor/sort/tracks_sort_provider.dart';
@@ -37,13 +38,6 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
     final hasGroups = ref.watch(
       tracksSortProvider.select((p) => p.method.shouldBeGrouped),
     );
-
-    // FIXME: [dead] keyIndexList 一路传到 buildRailSlots，但它根本没用这个参
-    //   数；每次 build 白遍历一遍所有条目。删掉。
-    final keyIndexList = items
-        .whereType<TrackListGroupHead>()
-        .map((item) => item.index)
-        .toList();
 
     return Stack(
       fit: StackFit.expand,
@@ -102,7 +96,6 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
               child: LetterIndexRail(
                 processedTracks: items,
                 itemScrollController: itemScrollController,
-                keyIndexList: keyIndexList,
               ),
             ),
           ),
@@ -145,7 +138,7 @@ class _TrackListItem extends ConsumerWidget {
   const new({required this.track});
 
   final TrackInfo track;
-  final coverSize = 46.0;
+  static const double coverSize = 46.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -154,26 +147,17 @@ class _TrackListItem extends ConsumerWidget {
     //   `selectProvider.select((s) => s.selecting &&
     //   s.selected.contains(track.sourceKey))` 只关心自己；onTap 里再
     //   ref.read 取 selecting。
-    final checkState = ref.watch(selectProvider);
-    final checked =
-        checkState.selecting && checkState.selected.contains(track.sourceKey);
+    final checked = ref.watch(
+      selectProvider.select(
+        (i) => i.selecting && i.selected.contains(track.sourceKey),
+      ),
+    );
     final removed = track.removed;
 
-    // TODO: [clean] 这个 build 里 Theme.of(context) 调了十几次 → 先 `final
-    //   scheme = Theme.of(context).colorScheme;`。
-    final artistsStyle = TextStyle(
-      fontSize: 13,
-      color: Theme.of(context).colorScheme.onSecondaryContainer
-          .withAlpha(removed ? 120 : 255),
-      decoration: removed ? TextDecoration.lineThrough : null,
-      decorationColor: Theme.of(context).colorScheme.onSecondaryContainer
-          .withAlpha(160),
-    );
+    final scheme = Theme.of(context).colorScheme;
 
     return ListTile(
-      tileColor: checked
-          ? Theme.of(context).colorScheme.secondaryContainer
-          : null,
+      tileColor: checked ? scheme.secondaryContainer : null,
       leading: SizedBox(
         width: coverSize,
         height: coverSize,
@@ -225,57 +209,43 @@ class _TrackListItem extends ConsumerWidget {
         maxLines: 1,
         style: TextStyle(
           overflow: TextOverflow.ellipsis,
-          color:
-              (checked
-                      ? Theme.of(context).colorScheme.onSecondaryContainer
-                      : Theme.of(context).colorScheme.onSurface)
-                  .withAlpha(removed ? 120 : 255),
+          color: (checked ? scheme.onSecondaryContainer : scheme.onSurface)
+              .withAlpha(removed ? 120 : 255),
           decoration: removed ? TextDecoration.lineThrough : null,
           decorationColor:
-              (checked
-                      ? Theme.of(context).colorScheme.onSecondaryContainer
-                      : Theme.of(context).colorScheme.onSurface)
+              (checked ? scheme.onSecondaryContainer : scheme.onSurface)
                   .withAlpha(160),
         ),
       ),
-      subtitle: track.artists.isEmpty
-          ? Text('未知艺术家', style: artistsStyle)
-          : RichText(
+      subtitle: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: ArtistsText(artists: track.artists, removed: removed),
+          ),
+          if (track.album != null)
+            RichText(
               text: TextSpan(
-                style: artistsStyle,
                 children: [
-                  for (var i = 0; i < track.artists.length; i++)
-                    TextSpan(
-                      children: [
-                        if (i != 0)
-                          TextSpan(
-                            text: ' / ',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withAlpha(removed ? 60 : 120),
-                            ),
-                          ),
-                        TextSpan(text: track.artists[i]),
-                      ],
+                  TextSpan(
+                    text: ' · ',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: scheme.onSurface.withAlpha(removed ? 60 : 120),
                     ),
-                  if (track.album != null)
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: ' - ',
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface
-                                .withAlpha(removed ? 60 : 120),
-                          ),
-                        ),
-                        TextSpan(text: track.album),
-                      ],
+                  ),
+                  TextSpan(
+                    text: track.album,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: scheme.onSurfaceVariant,
                     ),
+                  ),
                 ],
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
+        ],
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -291,7 +261,7 @@ class _TrackListItem extends ConsumerWidget {
         ],
       ),
       // 是否为多选模式
-      onTap: checkState.selecting
+      onTap: ref.read(selectProvider).selecting
           ? () {
               // 切换选中状态
               if (checked) {
@@ -300,13 +270,11 @@ class _TrackListItem extends ConsumerWidget {
                 ref.read(selectProvider.notifier).select([track.sourceKey]);
               }
             }
-          // TODO: [clean] 非多选时 onTap 是空实现：有水波纹但什么都不发生。暂
-          //   未实现播放就传 null。
-          : () {},
+          : null,
       // 长按进入多选模式并选中
       onLongPress: () {
         // 当前非多选模式才执行
-        if (!checkState.selecting) {
+        if (!ref.read(selectProvider).selecting) {
           ref.read(selectProvider.notifier).start();
           ref.read(selectProvider.notifier).select([track.sourceKey]);
         }

@@ -1,21 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 搜索框：收起时只是一个搜索图标按钮，展开时露出输入框和清除按钮。
-// TODO: [clean] 没用 ref → StatefulWidget。
-class SearchField extends ConsumerStatefulWidget {
+class SearchField extends StatefulWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final String keyword;
   final ValueChanged<String> onChanged;
   final double searchBarPadding;
-  // TODO: [dead] 没有任何地方使用（只用 progress），删掉这个参数和三个调用方
-  //   的传参。
-  final bool extended;
   final double progress;
 
   const new({
@@ -25,15 +20,14 @@ class SearchField extends ConsumerStatefulWidget {
     required this.keyword,
     required this.onChanged,
     required this.searchBarPadding,
-    required this.extended,
     required this.progress,
   });
 
   @override
-  ConsumerState<SearchField> createState() => _SearchFieldState();
+  State<SearchField> createState() => _SearchFieldState();
 }
 
-class _SearchFieldState extends ConsumerState<SearchField> {
+class _SearchFieldState extends State<SearchField> {
   final _groupId = Object();
 
   final _iconKey = GlobalKey();

@@ -7,14 +7,14 @@ import 'package:linglun/core/tracks_repo/track_info.dart';
 //   。另外 AlbumInfo 在 core/tracks_repo，ArtistInfo 在 features/artists，位
 //   置不一致；它们是“由曲目派生的视图模型”，不属于 repo。
 class AlbumInfo {
-  String title;
-  Collation titleCollation;
-  String? artist;
-  Collation artistCollation;
-  String albumKey;
-  String searchKey;
-  int durationMs;
-  List<TrackInfo> tracks;
+  final String title;
+  final Collation titleCollation;
+  final String? artist;
+  final Collation artistCollation;
+  final String albumKey;
+  final String searchKey;
+  final int durationMs;
+  final List<TrackInfo> tracks;
 
   new({
     required this.title,

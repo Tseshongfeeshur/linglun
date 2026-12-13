@@ -26,7 +26,7 @@ class _TracksState extends ConsumerState<Tracks> {
   Widget build(BuildContext context) {
     final keyword = ref.watch(tracksKeywordProvider);
     final selectState = ref.watch(selectProvider);
-    final loader = ref.watch(processedTracksProvider);
+    final tracks = ref.watch(processedTracksProvider);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -102,7 +102,7 @@ class _TracksState extends ConsumerState<Tracks> {
           alignment: AlignmentGeometry.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 960),
-            child: loader.when(
+            child: tracks.when(
               data: (data) => data.isEmpty
                   ? _EmptyView(searching: keyword.isNotEmpty)
                   : TracksListView(processedTracks: data),

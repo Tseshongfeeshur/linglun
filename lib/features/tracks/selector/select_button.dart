@@ -82,9 +82,9 @@ class SelectButton extends ConsumerWidget {
                 icon: Icons.done,
                 label: '选中可见的曾被移除项',
                 onTap: () async {
-                  final loader = ref.read(processedTracksProvider);
-                  loader.whenData((tracks) {
-                    final toSelect = tracks
+                  final tracks = ref.read(processedTracksProvider);
+                  tracks.whenData((data) {
+                    final toSelect = data
                         .whereType<TrackListItem>()
                         .where((i) => i.track.removed)
                         .map((i) => i.track.sourceKey)

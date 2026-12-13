@@ -1,28 +1,26 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/cover/raw/cover.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/text/format_duration.dart';
 import 'package:linglun/core/tracks_repo/album_info.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
+import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 // TODO: [clean] build 里没用 ref → StatelessWidget；_TrackListItem 同。
-class AlbumPage extends ConsumerWidget {
+class AlbumPage extends StatelessWidget {
   final AlbumInfo album;
   const new({super.key, required this.album});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // TODO: [clean] 其它页面都设了 backgroundColor: surface，这里没设；AppBar
-    //   标题固定“专辑详情”，可改成专辑名。
+  Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(title: const Text('专辑详情')),
       body: ListView(
         children: [
           // TODO: 响应式
           // FIXME: [design] 封面取 tracks.first：顺序是数据库读取顺序，且这首
-          //   没内嵌封面时整页无封面（别的曲目有也不管）。Cover 的
-          //   AspectRatio 在宽屏会撑到整个页面宽度（已有 TODO）。
+          //   没内嵌封面时整页无封面（别的曲目有也不管）。
           Cover(track: album.tracks.first),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -39,7 +37,6 @@ class AlbumPage extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  // TODO: [clean] 文案与列表页的“未知艺术家”不一致。
                   album.artist ?? '未知专辑艺术家',
                   style: TextStyle(
                     fontSize: 18,
@@ -61,23 +58,14 @@ class AlbumPage extends ConsumerWidget {
   }
 }
 
-// TODO: [dup] 与 tracks_list_view.dart 的 _TrackListItem 同名，副标题的艺术家
-//   RichText 几乎逐行相同 → 抽 ArtistsText(artists) 公共组件。
-class _TrackListItem extends ConsumerWidget {
+class _TrackListItem extends StatelessWidget {
   const new({required this.track});
 
   final TrackInfo track;
-  // TODO: [clean] 应为 static const double coverSize。tracks_list_view 里同样
-  //   。
-  final coverSize = 46.0;
+  static const double coverSize = 46.0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final artistsStyle = TextStyle(
-      fontSize: 13,
-      color: Theme.of(context).colorScheme.onSecondaryContainer,
-    );
-
+  Widget build(BuildContext context) {
     return ListTile(
       leading: SizedBox(
         width: coverSize,
@@ -92,31 +80,7 @@ class _TrackListItem extends ConsumerWidget {
         maxLines: 1,
         style: const TextStyle(overflow: TextOverflow.ellipsis),
       ),
-      subtitle: track.artists.isEmpty
-          ? Text('未知艺术家', style: artistsStyle)
-          : RichText(
-              text: TextSpan(
-                style: artistsStyle,
-                children: [
-                  for (var i = 0; i < track.artists.length; i++)
-                    TextSpan(
-                      children: [
-                        if (i != 0)
-                          TextSpan(
-                            text: ' / ',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withAlpha(120),
-                            ),
-                          ),
-                        TextSpan(text: track.artists[i]),
-                      ],
-                    ),
-                ],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+      subtitle: ArtistsText(artists: track.artists, removed: track.removed),
       trailing: Text(formatDuration(track.durationMs)),
     );
   }

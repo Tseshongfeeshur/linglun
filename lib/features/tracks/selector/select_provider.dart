@@ -19,13 +19,10 @@ class _SelectNotifier extends Notifier<SelectState> {
   //   中已移除项”都各写一遍 `whereType<TrackListItem>().map(sourceKey)` → 一
   //   个 _visibleKeys getter。
   void selectAll() {
-    final loader = ref.read(processedTracksProvider);
-    loader.whenData(
-      (tracks) => select(
-        tracks
-            .whereType<TrackListItem>()
-            .map((i) => i.track.sourceKey)
-            .toList(),
+    final tracks = ref.read(processedTracksProvider);
+    tracks.whenData(
+      (data) => select(
+        data.whereType<TrackListItem>().map((i) => i.track.sourceKey).toList(),
       ),
     );
   }
@@ -37,47 +34,18 @@ class _SelectNotifier extends Notifier<SelectState> {
   }
 
   void removeAll() {
-    final loader = ref.read(processedTracksProvider);
-    loader.whenData(
-      (tracks) => remove(
-        tracks
-            .whereType<TrackListItem>()
-            .map((i) => i.track.sourceKey)
-            .toList(),
+    final tracks = ref.read(processedTracksProvider);
+    tracks.whenData(
+      (data) => remove(
+        data.whereType<TrackListItem>().map((i) => i.track.sourceKey).toList(),
       ),
     );
   }
 
-  // TODO: [clean] 删掉整段注释掉的旧实现（git 里有）。
-  // 已经有更聪明优雅的实现了
-  // void invertSelection() {
-  //   final loader = ref.read(processedTracksProvider);
-  //   loader.whenData((tracks) {
-  //     final processed = tracks
-  //         .whereType<TrackListItem>()
-  //         .map((i) => i.track.sourceKey)
-  //         .toSet();
-
-  //     // toRemove 是选中项和可见项的交集，移除这部分
-  //     final toRemove = Set<String>.from(processed).intersection(state.selected);
-
-  //     // toSelect 是可见项和 toRemove 的差集，选中这部分
-  //     final toSelect = Set<String>.from(processed);
-  //     toSelect.removeAll(toRemove);
-
-  //     state = state.copyWith(
-  //       selected: {
-  //         ...Set.from(state.selected)..removeAll(toRemove),
-  //         ...toSelect,
-  //       },
-  //     );
-  //   });
-  // }
-
   void invertSelection() {
-    final loader = ref.read(processedTracksProvider);
-    loader.whenData((tracks) {
-      final processed = tracks
+    final tracks = ref.read(processedTracksProvider);
+    tracks.whenData((data) {
+      final processed = data
           .whereType<TrackListItem>()
           .map((i) => i.track.sourceKey)
           .toSet();

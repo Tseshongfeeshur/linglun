@@ -213,7 +213,7 @@ const _cyrillicOrder = 'АБВГҐДЂЕЄЖЗИІЇЈКЛЉМНЊОПРСТЋУ
 /// 计算一个名字的分组键与组内排序键，扫描时调用
 Collation collationOf(String text) {
   final s = _stripLeading(_fold(text.trim()));
-  if (s.isEmpty) return const Collation(group: '#', sort: '');
+  if (s.isEmpty) return Collation(group: '#', sort: '');
 
   final first = s.runes.first;
   final tidy = s.replaceAll(_spaces, ' ');
@@ -259,7 +259,7 @@ Collation collationOf(String text) {
 /// 名字缺失（如未知歌手、未知专辑）时使用：归 '#'，并排在 '#' 组末尾
 Collation collationOfNullable(String? text) {
   if (text == null || text.isEmpty) {
-    return const Collation(group: '#', sort: '\uffff');
+    return Collation(group: '#', sort: '\uffff');
   }
   return collationOf(text);
 }
@@ -268,9 +268,7 @@ Collation collationOfNullable(String? text) {
 /// 拉丁、假名行首、韩文初声的码点顺序恰好就是各自的惯例顺序，直接按码点；
 /// 西里尔按 _cyrillicOrder 里的位置（表外的排在表内之后，按码点）。
 int groupRank(String group) {
-  // TODO: [doc] keyOf 已不存在（现为 collationOf）；下面 compareCollations 的
-  //   注释里也有“keyOf”。
-  // 分组键保证非空（keyOf 总会返回 '#' 兜底），否则这里会抛 StateError。
+  // 分组键保证非空（collationOf 总会返回 '#' 兜底），否则这里会抛 StateError。
   final c = group.runes.first;
   final script = scriptOf(c);
   final bucket = switch (script) {
@@ -294,8 +292,8 @@ int groupRank(String group) {
 
 /// 先比分组，再比组内排序键
 int compareCollations(Collation a, Collation b) {
-  final r = groupRank(a.group).compareTo(groupRank(b.group));
+  final r = a.rank.compareTo(b.rank);
   // String.compareTo 按 UTF-16 码元逐个比较，与语言环境无关；
-  // 大小写和音标已在 keyOf 里统一，所以这里不需要再处理。
+  // 大小写和音标已在 collationOf 里统一，所以这里不需要再处理。
   return r != 0 ? r : a.sort.compareTo(b.sort);
 }

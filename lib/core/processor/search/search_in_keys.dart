@@ -3,11 +3,14 @@ import 'package:linglun/core/text/collation_of.dart';
 
 final _includeChinese = RegExp(r'\p{Script=Han}', unicode: true);
 
-// TODO: [perf] 返回下标再由调用方 `[for (final i in indexes) data[i]]` 取回，
-//   调用方还要先 `.map(searchKey).toList()` 建临时 List。改成泛型 `List<T>
-//   filterByKeyword<T>(List<T> items, String Function(T) keyOf, String
-//   keyword)`；关键词为空时直接返回原列表（现在会建一个 0..n-1 的下标表）。
-List<int> searchInKeys(List<String> searchKeys, String keyword) {
+List<T> filterByKeyword<T>(
+  List<T> items,
+  String Function(T) keyOf,
+  String keyword,
+) {
+  // 关键词为空时直接返回原列表
+  if (keyword.replaceAll(whitespacePattern, '').isEmpty) return items;
+
   final keywords = keyword
       .split(whitespacePattern)
       .where((i) => i.isNotEmpty)
@@ -20,12 +23,13 @@ List<int> searchInKeys(List<String> searchKeys, String keyword) {
       )
       .toList();
 
-  final result = <int>[];
-  for (var i = 0; i < searchKeys.length; i++) {
+  final result = <T>[];
+  for (final item in items) {
+    // 令每个关键字的任意形式匹配
     if (keywords.every(
-      (word) => word.any((pattern) => searchKeys[i].contains(pattern)),
+      (word) => word.any((pattern) => keyOf(item).contains(pattern)),
     )) {
-      result.add(i);
+      result.add(item);
     }
   }
 

@@ -11,8 +11,8 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     // TODO: 计划后续接 Go Router，届时由路由驱动页面切换。
     return MaterialApp(
-      theme: buildLightTheme(color.accent),
-      darkTheme: buildDarkTheme(color.accent),
+      theme: buildTheme(color.accent, Brightness.light),
+      darkTheme: buildTheme(color.accent, Brightness.dark),
       themeMode: ThemeMode.system,
       home: const Frame(),
     );

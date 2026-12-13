@@ -21,27 +21,20 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
   late ThumbnailCache cache;
   ThumbnailResult? coverResult;
 
-  // TODO: [perf] 一次 _load 最多算 4 次 md5（peek、两次比较…），
-  //   didUpdateWidget 再 2 次，列表滚动时每项都在算，见 thumbnail_cache.dart
-  //   。
   Future<void> _load() async {
     final track = widget.track;
     // 先尝试命中内存
-    coverResult = cache.peekCoverThumbnail(track);
+    coverResult = cache.peek(track);
     if (coverResult == null) {
       // 内存中没有则找缓存和源文件
       try {
-        final result = await cache.getCoverThumbnail(track);
+        final result = await cache.get(track);
         // 检查组件是否还在，要显示的歌曲是否没变
-        if (mounted &&
-            cache.coverThumbnailKeyOf(widget.track) ==
-                cache.coverThumbnailKeyOf(track)) {
+        if (mounted && cache.keyOf(widget.track) == cache.keyOf(track)) {
           setState(() => coverResult = result);
         }
       } catch (e) {
-        if (mounted &&
-            cache.coverThumbnailKeyOf(widget.track) ==
-                cache.coverThumbnailKeyOf(track)) {
+        if (mounted && cache.keyOf(widget.track) == cache.keyOf(track)) {
           setState(() => coverResult = ThumbnailFailed());
         }
       }
@@ -51,7 +44,7 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
   @override
   void initState() {
     super.initState();
-    cache = ref.read(coverCacheProvider);
+    cache = ref.read(thumbnailCacheProvider);
     _load();
   }
 
@@ -59,8 +52,7 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
   void didUpdateWidget(CoverThumbnail oldWidget) {
     super.didUpdateWidget(oldWidget);
     // 同一个 State 被复用来显示另一首歌时，才重新请求
-    if (cache.coverThumbnailKeyOf(oldWidget.track) !=
-        cache.coverThumbnailKeyOf(widget.track)) {
+    if (cache.keyOf(oldWidget.track) != cache.keyOf(widget.track)) {
       _load();
     }
   }
@@ -72,17 +64,16 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
         return SizedBox(
           width: widget.size,
           height: widget.size,
-          // TODO: [perf] 没设 cacheWidth：300px 的缩略图在 46px 的格子里按原
-          //   尺寸解码。加 `cacheWidth: (size *
-          //   MediaQuery.devicePixelRatioOf(context)).round()`。
           child: Image.file(
             found.file,
+            cacheWidth: (widget.size * MediaQuery.devicePixelRatioOf(context))
+                .round(),
             frameBuilder: (context, child, frame, sync) {
               if (sync) return child;
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  const EmptyCover(loading: true),
+                  EmptyCover(removed: widget.track.removed, loading: true),
                   AnimatedOpacity(
                     opacity: frame == null ? 0 : 1,
                     duration: 100.ms,
@@ -91,7 +82,8 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
                 ],
               );
             },
-            errorBuilder: (context, error, stackTrace) => const EmptyCover(),
+            errorBuilder: (context, error, stackTrace) =>
+                EmptyCover(removed: widget.track.removed),
             fit: BoxFit.cover,
             // 根据移除情况决定透明度
             color: Colors.white.withValues(
@@ -100,21 +92,18 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
             colorBlendMode: BlendMode.modulate,
           ),
         );
-      // FIXME: [bug] 重构后 EmptyCover 没再传 removed：已移除曲目没有封面时不
-      //   再半透明（旧版 buildIcon 有）。EmptyCover 已支持 removed，这里三处
-      //   都没传（所以也不能是 const）。
       case ThumbnailNone() || ThumbnailFailed():
         return SizedBox(
           width: widget.size,
           height: widget.size,
-          child: const EmptyCover(),
+          child: EmptyCover(removed: widget.track.removed),
         );
 
       case null:
         return SizedBox(
           width: widget.size,
           height: widget.size,
-          child: const EmptyCover(loading: true),
+          child: EmptyCover(removed: widget.track.removed, loading: true),
         );
     }
   }

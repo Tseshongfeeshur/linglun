@@ -17,8 +17,8 @@ class _DrawerNotifier extends Notifier<DrawerState> {
 
   void switchExtendingAt(WindowLayout layout, {bool? target}) {
     // 目标状态与当前相同时不生成新 DrawerState，避免频繁通知
-    if (state.extendedAt(layout) == target) return;
-    state = state.switchExtendingAt(layout, target: target);
+    if (state.isExpandedAt(layout) == target) return;
+    state = state.toggleAt(layout, target: target);
   }
 }
 

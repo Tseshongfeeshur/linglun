@@ -8,7 +8,7 @@ class Albums extends Table {
   /// 识别依据（= '$标题\u0000$专辑艺术家标签内容'，同名不同艺术家专辑非同专辑）
   TextColumn get albumKey => text().unique()();
 
-  /// ====== 标题 ======
+  // ====== 标题 ======
   TextColumn get title => text()();
 
   /// 标题对应的分组

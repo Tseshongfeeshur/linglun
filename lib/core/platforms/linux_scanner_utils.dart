@@ -22,12 +22,11 @@ class LinuxFileUtils extends PlatformFileUtils {
     ]);
 
     if (result.exitCode != 0) {
-      return (
-        name: 'XDG 音乐目录',
-        // TODO: [clean] HOME 取不到时回退到 /root 没有道理；返回 path: null（
-        //   来源页不显示这一项）更合理。
-        path: p.join(Platform.environment['HOME'] ?? '/root', 'Music'),
-      );
+      final homeDir = Platform.environment['HOME'];
+      if (homeDir == null) {
+        return (name: 'XDG 音乐目录', path: null);
+      }
+      return (name: 'XDG 音乐目录', path: p.join(homeDir, 'Music'));
     }
 
     final path = (result.stdout as String).trim();

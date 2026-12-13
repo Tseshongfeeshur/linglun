@@ -81,8 +81,8 @@ class _FrameState extends ConsumerState<Frame> {
       //   phone  ：抽屉(220)从左侧滑入并浮在页面上，页面不让位，背后有半透明遮罩；
       //   tablet ：页面左侧固定留 56 给收起态抽屉；展开时抽屉在页面上方变宽（带阴影），
       //            不推动页面；
-      //   desktop：抽屉常驻，页面左边距随动画在 56↔220 之间插值，推动页面。
-      body: Animate(target: drawerState.extendedAt(layout) ? 1 : 0).custom(
+      //   desktop：抽屉常驻，页面左边距随动画在 56 ~ 220 之间插值，推动页面。
+      body: Animate(target: drawerState.isExpandedAt(layout) ? 1 : 0).custom(
         duration: 200.ms,
         curve: Curves.easeInOutCubic,
         builder: (context, progress, child) => Stack(
@@ -115,7 +115,7 @@ class _FrameState extends ConsumerState<Frame> {
               child: IgnorePointer(
                 ignoring:
                     !(layout == WindowLayout.phone &&
-                        drawerState.extendedAt(layout)),
+                        drawerState.isExpandedAt(layout)),
                 child: Container(
                   color: Colors.black.withAlpha(
                     (120 * (layout == WindowLayout.phone ? progress : 0))
@@ -148,7 +148,7 @@ class _FrameState extends ConsumerState<Frame> {
                   layout: layout,
                   mediumDrawerWidth: mediumDrawerWidth,
                   largeDrawerWidth: largeDrawerWidth,
-                  extended: drawerState.extendedAt(layout),
+                  extended: drawerState.isExpandedAt(layout),
                   animationProgress: progress,
                   onTapSwitch: ([bool? value]) => ref
                       .read(drawerProvider.notifier)
