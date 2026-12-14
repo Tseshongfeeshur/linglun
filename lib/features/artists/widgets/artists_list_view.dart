@@ -1,4 +1,5 @@
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
+import 'package:linglun/core/text/format_track_count.dart';
 import 'package:linglun/features/artists/artist_info.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,10 +30,12 @@ class ArtistsListView extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
           ),
-          trailing: Text(
-            // TODO: [dup] “999+ 首”逻辑在 albums_list_view 里重复 → core/text
-            //   里一个 formatTrackCount(int)。
-            '${artist.tracks.length > 999 ? '999+' : artist.tracks.length} 首',
+          trailing: SizedBox(
+            width: 56,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text('${formatTrackCount(artist.tracks.length)} 首'),
+            ),
           ),
         );
       }),

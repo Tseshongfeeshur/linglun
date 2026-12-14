@@ -18,8 +18,7 @@ class TrackListItem extends TrackListItemType {
 }
 
 /// 把已排好序的列表按分组键切成若干组。要求同组元素在 sortedList 里连续
-// TODO: [doc] 返回的是 List，不是 Map，注释过时。
-/// （排序保证了这一点）。返回的 Map 保持插入顺序，也就是各组在列表里的先后。
+/// （排序保证了这一点）。返回的 List 保持插入顺序，也就是各组在列表里的先后。
 List<TrackListItemType> groupTracks(
   List<TrackInfo> sortedList,
   SortState<TracksSort> sortState,

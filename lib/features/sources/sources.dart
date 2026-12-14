@@ -1,5 +1,5 @@
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/core/platforms/platform_scanner_utils.dart';
+import 'package:linglun/core/platforms/platform_file_utils.dart';
 import 'package:linglun/features/sources/sources_provider.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,27 +20,22 @@ class Sources extends ConsumerStatefulWidget {
 }
 
 class _TrackSourcesState extends ConsumerState<Sources> {
-  // TODO: [naming] 两个平台抽象：PlatformFileUtils（core/platforms）和
-  //   PlatformScannerUtils（features/.../platforms）。core/platforms 下的
-  //   *_scanner_utils.dart 里放的却是 *FileUtils 类（文件名与类名对不上），还
-  //   和 features 下的同名文件撞名，本文件同时 import 了两个
-  //   platform_scanner_utils.dart。core 下的改名 *_file_utils.dart。
   late PlatformFileUtils fileUtils;
   late PlatformScannerUtils scannerUtils;
   ({String name, String? path}) platformPath = (name: '', path: null);
 
-  // FIXME: [bug] await 之后直接 setState，没有 mounted 检查（页面在等待期间被
-  //   销毁会抛异常）；sourceRepo.insert 没 await。
   Future<void> initPlatformPath() async {
     // 获取
     final result = await fileUtils.getPlatformMusicPath();
-    setState(() => platformPath = (name: result.name, path: result.path));
+    if (mounted) {
+      setState(() => platformPath = (name: result.name, path: result.path));
+    }
     final sources = await ref.read(sourcesProvider.future);
 
     // 若获取到且表中不含，则更新表
     if (result.path != null && !sources.containsKey(result.path)) {
       final sourceRepo = ref.read(sourcesRepoProvider);
-      sourceRepo.insert(result.path!, false);
+      await sourceRepo.insert(result.path!, false);
     }
   }
 

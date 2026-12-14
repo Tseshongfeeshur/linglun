@@ -143,10 +143,6 @@ class _TrackListItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // TODO: 触屏和鼠标不同的拖动区间选择逻辑
-    // TODO: [perf] 监听整个选择状态：选中一首，所有可见项都重建。用
-    //   `selectProvider.select((s) => s.selecting &&
-    //   s.selected.contains(track.sourceKey))` 只关心自己；onTap 里再
-    //   ref.read 取 selecting。
     final checked = ref.watch(
       selectProvider.select(
         (i) => i.selecting && i.selected.contains(track.sourceKey),
@@ -186,8 +182,6 @@ class _TrackListItem extends ConsumerWidget {
                       child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          // TODO: [design] M3 下应取 colorScheme.primary（
-                          //   primaryColor 是旧属性）。
                           color: Theme.of(context).primaryColor,
                         ),
                         child: Center(

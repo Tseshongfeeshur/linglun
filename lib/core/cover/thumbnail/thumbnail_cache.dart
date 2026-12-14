@@ -13,18 +13,23 @@ import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:path_provider/path_provider.dart';
 
 class ThumbnailCache {
-  // 内存缓存
+  /// 内存缓存
   final _memory = <String, ThumbnailResult>{};
+
+  /// 失败次数
+  final _failedMemory = <String, int>{};
+
+  /// 最大失败次数
+  final _maxFailingCount = 5;
   static final _limiter = TaskLimiter(maxRunning: 2);
 
-  // TODO: [perf] 每次调用都对 albumKey 算 md5。内存 Map 直接用 albumKey 字符
-  //   串当 key 即可，md5 只在生成磁盘文件名时算一次（或在 _loadTracks 里算好
-  //   存进 TrackInfo）。
   String keyOf(TrackInfo track) {
-    // TODO: 旧文件被更新后，旧 coverKey 命名的缓存文件需要删除
-    // 无专辑时退回按曲目自身生成 key。
-    final source = track.albumKey ?? track.sourceKey;
-    return md5.convert(utf8.encode(source)).toString();
+    return track.albumKey ?? track.sourceKey;
+  }
+
+  String _hashOf(String key) {
+    // TODO: 旧文件被更新后，旧 key 命名的缓存文件需要删除
+    return md5.convert(utf8.encode(key)).toString();
   }
 
   Directory? _coverCacheDir;
@@ -102,13 +107,14 @@ class ThumbnailCache {
 
   /// 从文件获取缩略图
   Future<ThumbnailResult> _createThumbnailFromTag(
-    String key,
+    String hash,
     TrackInfo track,
   ) async {
     final file = await TagLibFile.openAsync(track.uri);
     // 若读取文件失败
     if (file == null) {
       // 文件读取失败不写入缓存，因为下次重新读取可能成功
+      // 但在外层内存中计数
       return ThumbnailFailed();
     }
 
@@ -118,15 +124,15 @@ class ThumbnailCache {
         final thumbnail = await _toThumbnail(data);
         if (thumbnail == null) {
           // 没有封面的情况下写入缓存
-          await _saveCoverToCache(key, null);
+          await _saveCoverToCache(hash, null);
           return ThumbnailNone();
         }
 
-        final saved = await _saveCoverToCache(key, thumbnail);
+        final saved = await _saveCoverToCache(hash, thumbnail);
         return ThumbnailFound(saved);
       } else {
         // 没有封面的情况下写入缓存
-        await _saveCoverToCache(key, null);
+        await _saveCoverToCache(hash, null);
         return ThumbnailNone();
       }
     } finally {
@@ -135,9 +141,16 @@ class ThumbnailCache {
   }
 
   /// 根据 key 加载封面，用来在被调用处去重
-  Future<ThumbnailResult> _loadOrCreate(String key, TrackInfo track) async {
+  Future<ThumbnailResult> _loadOrCreate(TrackInfo track) async {
+    final key = keyOf(track);
+
+    // 先查失败次数，够多则直接失败
+    if ((_failedMemory[key] ?? 0) >= _maxFailingCount) return ThumbnailFailed();
+
+    final hash = _hashOf(key);
+
     // 尝试命中缓存
-    final file = await _cacheFileOf(key);
+    final file = await _cacheFileOf(hash);
     final stat = await file.stat();
 
     // 命中
@@ -154,20 +167,28 @@ class ThumbnailCache {
     }
 
     // 未命中，读取文件并缓存，用 Limiter 节流
-    return _limiter.run(() => _createThumbnailFromTag(key, track));
+    return _limiter.run(() => _createThumbnailFromTag(hash, track));
   }
 
   /// 去重
   final _tasks = <String, Future<ThumbnailResult>>{};
 
   /// 获取封面并写入内存
-  Future<ThumbnailResult> _loadAndRemember(String key, TrackInfo track) async {
+  Future<ThumbnailResult> _loadAndRemember(TrackInfo track) async {
+    final key = keyOf(track);
     try {
-      final result = await _loadOrCreate(key, track);
-      // TODO: [perf] Failed 不入内存缓存 → 列表来回滚动时同一个坏文件会反复触
-      //   发 TagLib open。可加失败次数上限/短 TTL。
-      // 非失败才写入内存
-      if (result is! ThumbnailFailed) _memory[key] = result;
+      final result = await _loadOrCreate(track);
+      if (result is! ThumbnailFailed) {
+        // 非失败，写入内存
+        _memory[key] = result;
+      } else {
+        // 失败，计数
+        if (_failedMemory.containsKey(key)) {
+          _failedMemory[key] = _failedMemory[key]! + 1;
+        } else {
+          _failedMemory[key] = 1;
+        }
+      }
       return result;
     } finally {
       _tasks.remove(key);
@@ -179,13 +200,12 @@ class ThumbnailCache {
     final key = keyOf(track);
 
     if (_tasks.containsKey(key)) return _tasks[key]!;
-    return _tasks[key] = _loadAndRemember(key, track);
+    return _tasks[key] = _loadAndRemember(track);
   }
 
   /// 通过读内存同步地获取已知封面
   ThumbnailResult? peek(TrackInfo track) {
-    final key = keyOf(track);
     // 查内存缓存
-    return _memory[key];
+    return _memory[keyOf(track)];
   }
 }

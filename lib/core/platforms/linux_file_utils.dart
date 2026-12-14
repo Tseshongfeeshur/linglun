@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:linglun/core/platforms/platform_scanner_utils.dart';
+import 'package:linglun/core/platforms/platform_file_utils.dart';
 import 'package:path/path.dart' as p;
 
 /// Linux 实现：直接用 dart:io 遍历目录，路径即 uri，也即 sourceKey。

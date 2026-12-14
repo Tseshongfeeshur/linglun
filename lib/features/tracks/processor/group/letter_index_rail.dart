@@ -35,54 +35,53 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
   // 拖动时气泡的直径。
   static const double hinterSize = 52;
 
-  // TODO: [clean] 状态字段 isDragging/dragPosition/slotContents/letter 应为私
-  //   有（下划线）。
-  bool isDragging = false;
-  double dragPosition = 0;
-  List<LetterIndexRailSlot> slotContents = [];
+  bool _isDragging = false;
+  double _dragPosition = 0;
+  List<LetterIndexRailSlot> _slotContents = [];
   // 当前指向的字符，用来保证只在字母变化时才触发震动和跳转。
-  String letter = '';
+  String _letter = '';
 
   @override
   void initState() {
     super.initState();
-    slotContents = buildRailSlots(widget.processedTracks);
+    _slotContents = buildRailSlots(widget.processedTracks);
   }
 
   @override
   void didUpdateWidget(covariant LetterIndexRail oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // TODO: [doc] 不是 O(分组数)：buildRailSlots 对整个 processedTracks 做了
-    //   两遍遍历（统计曲目数还有内层 for），是 O(曲目数)，而且父级每次重建（
-    //   窗口缩放每帧）都跑。用 `identical(old.processedTracks,
-    //   widget.processedTracks)` 判断后才重算。
-    // 每次父级重建都重算一遍（只是 O(分组数)，很便宜）。
-    // 也可以只在 processedrackList 真正变化时才重算。
-    slotContents = buildRailSlots(widget.processedTracks);
+    // 每次父级重建都重算一遍。
+    // O(曲目数)
+    final isDiff = !identical(
+      oldWidget.processedTracks,
+      widget.processedTracks,
+    );
+    // 只在 processedrackList 真正变化时才重算。
+    if (isDiff) _slotContents = buildRailSlots(widget.processedTracks);
   }
 
   // 第 i 个格子对应的字母下标
   // 把 slotCount 个格子均匀映射到 slotContents.length 个条目：
   // 格子比条目少时，一个格子对应多个条目（中间的会被跳过）。
   int letterIndexOf(int slot, int slotCount) =>
-      (slot * slotContents.length / slotCount).floor();
+      (slot * _slotContents.length / slotCount).floor();
 
   // y 是手指相对索引栏顶部的纵坐标 → 格子 → 条目 → 更新气泡并跳转。
   // 这里没有把栏边框（上下各 1px）算进去，偏差可以忽略。
   void onPointer(double y, double slotHeight, int slotCount) {
     final slot = ((y - railPadding) ~/ slotHeight).clamp(0, slotCount - 1);
     final idx = letterIndexOf(slot, slotCount);
-    final newLetter = slotContents[idx].display;
-    final letterChanged = letter != newLetter;
+    final newLetter = _slotContents[idx].display;
+    final letterChanged = _letter != newLetter;
 
     setState(() {
-      dragPosition = y;
-      letter = newLetter;
+      _dragPosition = y;
+      _letter = newLetter;
     });
 
     if (letterChanged) {
       HapticFeedback.selectionClick();
-      widget.itemScrollController.jumpTo(index: slotContents[idx].index);
+      widget.itemScrollController.jumpTo(index: _slotContents[idx].index);
     }
   }
 
@@ -109,7 +108,7 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        if (slotContents.isEmpty) return const SizedBox.shrink();
+        if (_slotContents.isEmpty) return const SizedBox.shrink();
 
         // 可用高度 = 总高 - 外侧留白 - 内边距 - 边框（上下各 1px）。
         // 每格至少 14px 高，据此算出能放几个格子（最多等于条目数）；
@@ -117,11 +116,14 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
         final railHeight = constraints.maxHeight - railOuterPadding * 2;
         final availableHeight = math.max(0.0, railHeight - railPadding * 2 - 2);
 
-        final slotCount = (availableHeight ~/ 14).clamp(1, slotContents.length);
+        final slotCount = (availableHeight ~/ 14).clamp(
+          1,
+          _slotContents.length,
+        );
         final slotHeight = math.min(availableHeight / slotCount, slotMaxHeight);
 
         // sparse：格子比条目少，奇数格画圆点，偶数格显示字符。
-        final sparse = slotCount < slotContents.length;
+        final sparse = slotCount < _slotContents.length;
 
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -129,11 +131,11 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
           // 气泡与索引栏之间的间距。
           spacing: 20,
           children: [
-            if (isDragging)
+            if (_isDragging)
               Transform.translate(
                 offset: Offset(
                   0,
-                  hinterOffset(dragPosition, slotHeight, slotCount),
+                  hinterOffset(_dragPosition, slotHeight, slotCount),
                 ),
                 child: Container(
                   width: hinterSize,
@@ -144,7 +146,7 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
                   ),
                   child: Center(
                     child: Text(
-                      letter,
+                      _letter,
                       style: TextStyle(
                         color: Theme.of(context)
                             .colorScheme
@@ -163,23 +165,23 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
               behavior: HitTestBehavior.opaque,
               onTapUp: (details) {
                 onPointer(details.localPosition.dy, slotHeight, slotCount);
-                letter = '';
+                _letter = '';
               },
               // 注意：这三个回调里先直接改 isDragging，再由 onPointer 里的 setState
               // 一起刷新（所以没有单独包 setState）；onTapUp 不设置 isDragging，所以点按没有气泡。
               onVerticalDragUpdate: (details) {
-                isDragging = true;
+                _isDragging = true;
                 onPointer(details.localPosition.dy, slotHeight, slotCount);
               },
               onVerticalDragStart: (details) {
-                isDragging = true;
+                _isDragging = true;
                 onPointer(details.localPosition.dy, slotHeight, slotCount);
               },
               onVerticalDragEnd: (_) {
-                setState(() => isDragging = false);
-                letter = '';
+                setState(() => _isDragging = false);
+                _letter = '';
               },
-              onVerticalDragCancel: () => setState(() => isDragging = false),
+              onVerticalDragCancel: () => setState(() => _isDragging = false),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Container(
@@ -190,9 +192,7 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
                           .colorScheme
                           .surfaceContainerHighest,
                     ),
-                    // TODO: [naming] 用气泡直径当栏的圆角半径，含义混用 → 单
-                    //   独一个 railRadius 常量。
-                    borderRadius: BorderRadius.circular(hinterSize),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -204,7 +204,7 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: List.generate(slotCount, (slot) {
                         final showDot = sparse && slot.isOdd;
-                        final l = slotContents[letterIndexOf(slot, slotCount)]
+                        final l = _slotContents[letterIndexOf(slot, slotCount)]
                             .display;
 
                         return SizedBox(

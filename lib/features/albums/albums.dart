@@ -1,5 +1,6 @@
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
+import 'package:linglun/core/widgets/empty_view.dart';
 import 'package:linglun/features/albums/processor/processed_albums_provider.dart';
 import 'package:linglun/features/albums/processor/search/albums_keyword_provider.dart';
 import 'package:linglun/features/albums/widgets/albums_actions.dart';
@@ -30,7 +31,7 @@ class Albums extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 960),
           child: albums.when(
             data: (data) => data.isEmpty
-                ? _EmptyView(searching: keyword.isNotEmpty)
+                ? EmptyView(searching: keyword.isNotEmpty)
                 : AlbumsListView(processedAlbums: data),
             error: (err, _) {
               return Text(err.toString());
@@ -38,53 +39,6 @@ class Albums extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
           ),
         ),
-      ),
-    );
-  }
-}
-
-// TODO: [dup] 同 artists.dart 的 _EmptyView。
-class _EmptyView extends StatelessWidget {
-  final bool? searching;
-  const new({this.searching});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: 20,
-        children: [
-          Container(
-            width: 100,
-            height: 100,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Theme.of(context).colorScheme.surfaceContainer,
-            ),
-            child: searching == true
-                ? Padding(
-                    // 平衡视觉
-                    padding: const EdgeInsets.only(left: 4),
-                    child: Icon(
-                      Icons.search_off,
-                      size: 64,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                  )
-                : Icon(
-                    Icons.inbox,
-                    size: 64,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-          ),
-          Text(
-            searching == true ? '无结果' : '无专辑',
-            style: const TextStyle(fontSize: 16),
-          ),
-          const SizedBox(height: 48),
-        ],
       ),
     );
   }

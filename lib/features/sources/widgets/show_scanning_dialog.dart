@@ -145,121 +145,40 @@ class _ContentAtFinish extends ConsumerWidget {
             children: [
               const SizedBox(height: 4),
 
-              // TODO: [dup] 四个 ListTile 结构相同（图标/标题/副标题/明细行）
-              //   → 一个 _SummaryTile。
               // 第一项：已更新
-              ListTile(
-                leading: const Icon(Icons.update),
-                trailing: scanState.parseUpdates.isEmpty
-                    ? null
-                    : const Icon(Icons.keyboard_arrow_right),
-                title: Text(
-                  // 已更新 = 新增或已变化（不含被标记 removed 的）。
-                  '已更新 ${scanState.parseUpdates.length} 项',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-                subtitle: const Text(
-                  '修改过或新增的曲目',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
-                ),
-                onTap: () {
-                  if (scanState.parseUpdates.isEmpty) {
-                    return;
-                  }
-
-                  final updated = scanState.parseUpdates.toList();
-                  _showDetailDialog(
-                    context,
-                    '更新明细',
-                    updated.map((e) => e.track.fileName).toList(),
-                  );
-                },
+              _SummaryTile(
+                title: '已更新 ${scanState.parseUpdates.length} 项',
+                subtitle: '修改过或新增的曲目',
+                lines: scanState.parseUpdates
+                    .map((e) => e.track.fileName)
+                    .toList(),
               ),
 
               // 第二项：已跳过
-              ListTile(
-                leading: const Icon(Icons.skip_next),
-                trailing: scanState.parseSkips.isEmpty
-                    ? null
-                    : const Icon(Icons.keyboard_arrow_right),
-                title: Text(
-                  '已跳过 ${scanState.parseSkips.length} 项',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-                subtitle: const Text(
-                  '和已有曲目路径、大小和修改时间均相同的曲目',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
-                ),
-                onTap: () => scanState.parseSkips.isEmpty
-                    ? null
-                    : _showDetailDialog(
-                        context,
-                        '跳过明细',
-                        scanState.parseSkips.map((e) => e.fileName).toList(),
-                      ),
+              _SummaryTile(
+                title: '已跳过 ${scanState.parseSkips.length} 项',
+                subtitle: '和已有曲目路径、大小和修改时间均相同的曲目',
+                lines: scanState.parseSkips.map((e) => e.fileName).toList(),
               ),
 
               // 第三项：历史移除
-              ListTile(
-                leading: const Icon(Icons.remove_circle),
-                trailing: scanState.parseMissings.isEmpty
-                    ? null
-                    : const Icon(Icons.keyboard_arrow_right),
-                title: Text(
-                  '曾被移除 ${scanState.parseMissings.length} 项',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-                subtitle: const Text(
-                  '曲库中存在条目，但源文件无法加载',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
-                ),
-                onTap: () => scanState.parseMissings.isEmpty
-                    ? null
-                    : _showDetailDialog(
-                        context,
-                        '移除明细',
-                        scanState.parseMissings.map((e) => e.fileName).toList(),
-                      ),
+              _SummaryTile(
+                title: '曾被移除 ${scanState.parseMissings.length} 项',
+                subtitle: '曲库中存在条目，但源文件无法加载',
+                lines: scanState.parseMissings.map((e) => e.fileName).toList(),
               ),
 
               // 第四项：已失败
-              ListTile(
-                leading: const Icon(Icons.error),
-                trailing:
-                    scanState.discoverErrors.isEmpty &&
-                        scanState.parseErrors.isEmpty
-                    ? null
-                    : const Icon(Icons.keyboard_arrow_right),
-                title: Text(
-                  '已失败 ${scanState.discoverErrors.length + scanState.parseErrors.length} 项',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-                subtitle: const Text(
-                  '扫描失败的目录和文件',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
-                ),
-                onTap: () =>
-                    scanState.discoverErrors.isEmpty &&
-                        scanState.parseErrors.isEmpty
-                    ? null
-                    : _showDetailDialog(context, '失败明细', [
-                        for (
-                          var i = 0;
-                          i < scanState.discoverErrors.length;
-                          i++
-                        )
-                          '${scanState.discoverErrors[i].uri}: ${scanState.discoverErrors[i].detail}',
-                        for (var i = 0; i < scanState.parseErrors.length; i++)
-                          '${scanState.parseErrors[i].file.uri}: ${scanState.parseErrors[i].detail}',
-                      ]),
+              _SummaryTile(
+                title:
+                    '已失败 ${scanState.discoverErrors.length + scanState.parseErrors.length} 项',
+                subtitle: '扫描失败的目录和文件',
+                lines: [
+                  for (var i = 0; i < scanState.discoverErrors.length; i++)
+                    '${scanState.discoverErrors[i].uri}: ${scanState.discoverErrors[i].detail}',
+                  for (var i = 0; i < scanState.parseErrors.length; i++)
+                    '${scanState.parseErrors[i].file.uri}: ${scanState.parseErrors[i].detail}',
+                ],
               ),
             ],
           ),
@@ -282,7 +201,7 @@ class _ContentAtFinish extends ConsumerWidget {
                   final updater = ref
                       .read(scanProvider.notifier)
                       .commitToRepo();
-                  _showUpdateDialog(context);
+                  _showUpdateHinter(context);
 
                   var successed = false;
                   try {
@@ -310,53 +229,73 @@ class _ContentAtFinish extends ConsumerWidget {
   }
 }
 
-void _showDetailDialog(BuildContext context, String title, List<String> lines) {
-  showDialog(
-    context: context,
-    builder: (context) => Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(title, style: const TextStyle(fontSize: 24)),
-            ),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: lines.length,
-                itemBuilder: (context, index) => ListTile(
-                  dense: true,
-                  title: Text(
-                    lines[index],
-                    style: const TextStyle(height: 1.1),
-                  ),
-                  minTileHeight: 0,
-                  minVerticalPadding: 4,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('关闭'),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+class _SummaryTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final List<String> lines;
+
+  const new({required this.title, required this.subtitle, required this.lines});
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: const Icon(Icons.update),
+    trailing: lines.isEmpty ? null : const Icon(Icons.keyboard_arrow_right),
+    title: Text(
+      // 已更新 = 新增或已变化（不含被标记 removed 的）。
+      title,
+      overflow: TextOverflow.ellipsis,
+      maxLines: 1,
     ),
+    subtitle: Text(subtitle, overflow: TextOverflow.ellipsis, maxLines: 2),
+    onTap: lines.isEmpty
+        ? null
+        : () => showDialog(
+            context: context,
+            builder: (context) => Dialog(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text('明细', style: TextStyle(fontSize: 24)),
+                    ),
+                    Flexible(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: lines.length,
+                        itemBuilder: (context, index) => ListTile(
+                          dense: true,
+                          title: Text(
+                            lines[index],
+                            style: const TextStyle(height: 1.1),
+                          ),
+                          minTileHeight: 0,
+                          minVerticalPadding: 4,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('关闭'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
   );
 }
 
-Future<void> _showUpdateDialog(BuildContext context) async {
+Future<void> _showUpdateHinter(BuildContext context) async {
   return await showDialog(
     context: context,
     barrierDismissible: false,

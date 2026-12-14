@@ -64,12 +64,8 @@ class _SelectNotifier extends Notifier<SelectState> {
     });
   }
 
-  // TODO: [naming] done() 既“退出多选”又“返回已选集合”，名字看不出返回值 →
-  //   exit()；需要已选集合的调用方先读 state.selected。
-  Set<String> done() {
-    final result = state.selected;
+  void exit() {
     state = SelectState(selecting: false, selected: {});
-    return result;
   }
 }
 

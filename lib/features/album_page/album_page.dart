@@ -6,7 +6,6 @@ import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-// TODO: [clean] build 里没用 ref → StatelessWidget；_TrackListItem 同。
 class AlbumPage extends StatelessWidget {
   final AlbumInfo album;
   const new({super.key, required this.album});
@@ -36,12 +35,9 @@ class AlbumPage extends StatelessWidget {
                     fontWeight: FontWeight(600),
                   ),
                 ),
-                Text(
-                  album.artist ?? '未知专辑艺术家',
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: Theme.of(context).colorScheme.onSecondaryContainer,
-                  ),
+                ArtistsText(
+                  artists: [if (album.artist != null) album.artist!],
+                  removed: false,
                 ),
               ],
             ),

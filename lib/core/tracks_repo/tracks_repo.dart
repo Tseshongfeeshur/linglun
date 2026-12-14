@@ -11,16 +11,14 @@ class TracksRepo {
   final LinglunDatabase _db;
   new(this._db);
 
-  // TODO: [naming] 局部变量叫 albumArtist / albumArtistId / newArtist，但这个
-  //   函数服务所有艺术家（曲目艺术家+专辑艺术家）→ artist / artistId。
   Future<int> _findOrCreateArtist(String name) async {
-    int albumArtistId;
+    int artistId;
 
-    final albumArtist = await (_db.select(
+    final artist = await (_db.select(
       _db.artists,
     )..where((tbl) => tbl.name.equals(name))).getSingleOrNull();
     // 若还没有该艺术家
-    if (albumArtist == null) {
+    if (artist == null) {
       final collation = collationOf(name);
 
       final newArtist = await _db
@@ -32,12 +30,12 @@ class TracksRepo {
               nameSort: collation.sort,
             ),
           );
-      albumArtistId = newArtist;
+      artistId = newArtist;
     } else {
-      albumArtistId = albumArtist.id;
+      artistId = artist.id;
     }
 
-    return albumArtistId;
+    return artistId;
   }
 
   // TODO: [perf] 每首歌每个艺术家一次 select（+insert）、每个专辑、每首曲目、
@@ -50,11 +48,9 @@ class TracksRepo {
     required Map<String, String> skipped,
     required List<String> missed,
   }) async {
+    // 创建一个事务
     await _db.transaction(() async {
       for (final track in parsed) {
-        // TODO: [doc] 这里并没有创建事务（事务在最外层 _db.transaction），注
-        //   释过时。
-        // 创建一个事务
         var artistIds = <int>[];
         int? albumArtistId;
         int? albumId;

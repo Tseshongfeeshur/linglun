@@ -32,22 +32,19 @@ class _SearchFieldState extends State<SearchField> {
 
   final _iconKey = GlobalKey();
   double _iconWidth = 48; // 首帧的估计值，量到真实值后替换
+  bool _iconMeasured = false;
 
   // 防抖
   Timer? _debounce;
 
   void _measureIcon() {
     final w = _iconKey.currentContext?.size?.width;
-    if (mounted && w != null && w != _iconWidth) setState(() => _iconWidth = w);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // TODO: [perf] didChangeDependencies 在任何依赖变化时都会再排一个
-    //   post-frame 回调，而 build 用了 context.layout（拖动窗口时每帧都变）。
-    //   图标宽度基本固定，测一次即可。
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measureIcon());
+    if (mounted && w != null && w != _iconWidth) {
+      setState(() {
+        _iconWidth = w;
+        _iconMeasured = true;
+      });
+    }
   }
 
   @override
@@ -58,6 +55,11 @@ class _SearchFieldState extends State<SearchField> {
 
   @override
   Widget build(BuildContext context) {
+    // 仅测量一次
+    if (!_iconMeasured) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _measureIcon());
+    }
+
     final fieldWidth = context.layout == WindowLayout.phone
         ? MediaQuery.sizeOf(context).width -
               widget.searchBarPadding * 2 -

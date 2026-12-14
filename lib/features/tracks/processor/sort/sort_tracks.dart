@@ -27,8 +27,7 @@ enum TracksSort implements SortOption {
   final IconData icon;
   final bool shouldBeGrouped;
 
-  // TODO: [doc] TextKey 是旧名，现在是 Collation。
-  /// 返回该曲目在当前排序依据下的分组键（TextKey.group），歌手只取第一位。
+  /// 返回该曲目在当前排序依据下的分组键（Collation.group），歌手只取第一位。
   /// 不分组的排序依据返回 null。
   String? groupSource(TrackInfo m) => switch (this) {
     TracksSort.title => m.titleCollation.group,

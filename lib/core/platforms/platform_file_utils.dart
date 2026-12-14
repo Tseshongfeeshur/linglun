@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:linglun/core/platforms/android_scanner_utils.dart';
-import 'package:linglun/core/platforms/linux_scanner_utils.dart';
+import 'package:linglun/core/platforms/android_file_utils.dart';
+import 'package:linglun/core/platforms/linux_file_utils.dart';
 
 /// 平台相关的文件操作：遍历目录、读标签、选择目录。
 /// 各平台一个实现，TrackScanner 只保留一份平台无关的逻辑。

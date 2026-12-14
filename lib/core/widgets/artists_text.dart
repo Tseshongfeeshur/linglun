@@ -9,10 +9,10 @@ class ArtistsText extends StatelessWidget {
   Widget build(BuildContext context) {
     final artistsStyle = TextStyle(
       fontSize: 13,
-      color: Theme.of(context).colorScheme.onSecondaryContainer
+      color: Theme.of(context).colorScheme.onSurfaceVariant
           .withAlpha(removed ? 120 : 255),
       decoration: removed ? TextDecoration.lineThrough : null,
-      decorationColor: Theme.of(context).colorScheme.onSecondaryContainer
+      decorationColor: Theme.of(context).colorScheme.onSurfaceVariant
           .withAlpha(160),
       overflow: TextOverflow.ellipsis,
     );

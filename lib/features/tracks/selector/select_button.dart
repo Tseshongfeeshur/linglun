@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
+import 'package:linglun/core/widgets/show_snack_bar.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
 import 'package:linglun/features/tracks/processor/processed_tracks_provider.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
@@ -14,8 +15,7 @@ class SelectButton extends ConsumerWidget {
     required IconData icon,
     required String label,
     required Function() onTap,
-    // TODO: [clean] bool? + `== true` → `bool warning = false`。
-    bool? warning,
+    bool warning = false,
   }) {
     return PopupMenuItem<void>(
       onTap: onTap,
@@ -24,17 +24,13 @@ class SelectButton extends ConsumerWidget {
         children: [
           Icon(
             icon,
-            color: (warning == true)
-                ? Theme.of(context).colorScheme.error
-                : null,
+            color: warning ? Theme.of(context).colorScheme.error : null,
           ),
           const SizedBox(width: 12),
           Text(
             label,
             style: TextStyle(
-              color: (warning == true)
-                  ? Theme.of(context).colorScheme.error
-                  : null,
+              color: warning ? Theme.of(context).colorScheme.error : null,
             ),
           ),
         ],
@@ -57,31 +53,27 @@ class SelectButton extends ConsumerWidget {
               _buildItem(
                 context: context,
                 icon: Icons.select_all,
-                // TODO: [clean] 下面四个 onTap: () async => ... 没有 await，
-                //   async 多余。
                 label: '全选可见项',
-                onTap: () async =>
-                    ref.read(selectProvider.notifier).selectAll(),
+                onTap: () => ref.read(selectProvider.notifier).selectAll(),
               ),
               _buildItem(
                 context: context,
                 icon: Icons.deselect,
                 label: '全不选可见项',
-                onTap: () async =>
-                    ref.read(selectProvider.notifier).removeAll(),
+                onTap: () => ref.read(selectProvider.notifier).removeAll(),
               ),
               _buildItem(
                 context: context,
                 icon: Icons.flip,
                 label: '反选可见项',
-                onTap: () async =>
+                onTap: () =>
                     ref.read(selectProvider.notifier).invertSelection(),
               ),
               _buildItem(
                 context: context,
                 icon: Icons.done,
                 label: '选中可见的曾被移除项',
-                onTap: () async {
+                onTap: () {
                   final tracks = ref.read(processedTracksProvider);
                   tracks.whenData((data) {
                     final toSelect = data
@@ -141,20 +133,24 @@ class SelectButton extends ConsumerWidget {
                                   ),
                                   FilledButton(
                                     onPressed: () async {
-                                      // FIXME: [bug] 先 done() 清空选择、再
-                                      //   await 删除：删除抛异常时选择已丢；
-                                      //   对话框一直停着，没有进度也没有错误
-                                      //   提示（无 try/catch）。顺序应为：读
-                                      //   selected → await 删除 → 成功后再退
-                                      //   出多选。
-                                      final repo = ref.read(tracksRepoProvider);
                                       final selected = ref
-                                          .read(selectProvider.notifier)
-                                          .done();
-                                      await repo.delete(selected.toList());
-                                      if (context.mounted) {
-                                        Navigator.pop(context);
+                                          .read(selectProvider)
+                                          .selected;
+                                      final repo = ref.read(tracksRepoProvider);
+                                      try {
+                                        await repo.delete(selected.toList());
+                                      } catch (e) {
+                                        if (context.mounted) {
+                                          Navigator.pop(context);
+                                          showSnackBar(
+                                            context,
+                                            Icons.error,
+                                            e.toString(),
+                                          );
+                                        }
                                       }
+                                      // 若成功则退出多选
+                                      ref.read(selectProvider.notifier).exit();
                                     },
                                     child: const Text('确定'),
                                   ),
@@ -181,7 +177,7 @@ class SelectButton extends ConsumerWidget {
                 context: context,
                 icon: Icons.exit_to_app,
                 label: '退出多选',
-                onTap: () => ref.read(selectProvider.notifier).done(),
+                onTap: () => ref.read(selectProvider.notifier).exit(),
               ),
             ],
             tooltip: '多选操作',

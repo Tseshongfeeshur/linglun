@@ -1,6 +1,16 @@
 import 'package:linglun/core/text/collation_of.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
 
+const _sampleOfScript = {
+  Script.cyrillic: 'Я',
+  // han 不会作为分组出现（汉字归入拼音首字母 A-Z），这一项只是让 Map 完整。
+  Script.han: 'A',
+  Script.hangul: '가',
+  Script.kana: 'あ',
+  Script.latin: 'A',
+  Script.other: '#',
+};
+
 /// 索引栏上的一个条目：display 是栏上显示的字符，
 /// index 是点击后要跳转到的一维列表下标。
 class LetterIndexRailSlot {
@@ -49,16 +59,7 @@ List<LetterIndexRailSlot> buildRailSlots(
   }
 
   var result = <LetterIndexRailSlot>[];
-  // TODO: [perf] 每次调用都新建 Map → 提到文件级 const。
-  final sampleOfScript = {
-    Script.cyrillic: 'Я',
-    // han 不会作为分组出现（汉字归入拼音首字母 A-Z），这一项只是让 Map 完整。
-    Script.han: 'A',
-    Script.hangul: '가',
-    Script.kana: 'あ',
-    Script.latin: 'A',
-    Script.other: '#',
-  };
+
   // 同一文字系统的多个组在列表里是连续的（groupRank 保证，降序时也连续），
   // 所以折叠时只需与上一个被折叠的文字系统比较。
   Script? lastFoldedScript;
@@ -79,7 +80,7 @@ List<LetterIndexRailSlot> buildRailSlots(
       lastFoldedScript = script;
       result.add(
         LetterIndexRailSlot(
-          display: sampleOfScript[script] ?? '#',
+          display: _sampleOfScript[script] ?? '#',
           index: target,
         ),
       );
