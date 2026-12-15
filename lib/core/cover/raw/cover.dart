@@ -21,10 +21,12 @@ class Cover extends ConsumerWidget {
               ? EmptyCover(removed: track.removed)
               : Image.memory(
                   data,
-                  cacheWidth:
-                      (constraints.maxWidth *
-                              MediaQuery.devicePixelRatioOf(context))
-                          .round(),
+                  // 要先判断宽度有界，否则万一无界会抛异常
+                  cacheWidth: constraints.hasBoundedWidth
+                      ? (constraints.maxWidth *
+                                MediaQuery.devicePixelRatioOf(context))
+                            .round()
+                      : null,
                   frameBuilder: (context, child, frame, sync) {
                     if (sync) return child;
                     return Stack(
