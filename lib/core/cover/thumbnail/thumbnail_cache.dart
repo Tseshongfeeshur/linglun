@@ -22,6 +22,14 @@ class ThumbnailCache {
 
   /// 最大失败次数
   final _maxFailingCount = 5;
+  void _addFailingCount(String key) {
+    if (_failedMemory.containsKey(key)) {
+      _failedMemory[key] = _failedMemory[key]! + 1;
+    } else {
+      _failedMemory[key] = 1;
+    }
+  }
+
   static final _limiter = TaskLimiter(maxRunning: 2);
 
   String keyOf(TrackInfo track) {
@@ -186,13 +194,13 @@ class ThumbnailCache {
         _memory[key] = result;
       } else {
         // 失败，计数
-        if (_failedMemory.containsKey(key)) {
-          _failedMemory[key] = _failedMemory[key]! + 1;
-        } else {
-          _failedMemory[key] = 1;
-        }
+        _addFailingCount(key);
       }
       return result;
+    } catch (error, stack) {
+      debugPrintStack(stackTrace: stack, label: error.toString());
+      _addFailingCount(key);
+      return ThumbnailFailed();
     } finally {
       _tasks.remove(key);
     }
