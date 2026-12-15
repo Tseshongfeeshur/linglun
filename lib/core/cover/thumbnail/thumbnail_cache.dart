@@ -21,7 +21,7 @@ class ThumbnailCache {
   final _failedMemory = <String, int>{};
 
   /// 最大失败次数
-  final _maxFailingCount = 5;
+  static const _maxFailingCount = 5;
   void _addFailingCount(String key) {
     if (_failedMemory.containsKey(key)) {
       _failedMemory[key] = _failedMemory[key]! + 1;
