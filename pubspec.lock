@@ -911,8 +911,8 @@ packages:
     description:
       path: system_theme
       ref: HEAD
-      resolved-ref: "31589a36cc3798f56af5e1f5fc063f4b62409076"
-      url: "https://github.com/Tseshongfeeshur/system_theme"
+      resolved-ref: "4f6587cdfb215285490b14d97a9bbb5d0435641f"
+      url: "https://github.com/bdlukaa/system_theme"
     source: git
     version: "3.3.0"
   system_theme_web:
