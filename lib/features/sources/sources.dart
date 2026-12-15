@@ -33,7 +33,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
     final sources = await ref.read(sourcesProvider.future);
 
     // 若获取到且表中不含，则更新表
-    if (result.path != null && !sources.containsKey(result.path)) {
+    if (mounted && result.path != null && !sources.containsKey(result.path)) {
       final sourceRepo = ref.read(sourcesRepoProvider);
       await sourceRepo.insert(result.path!, false);
     }
