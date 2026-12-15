@@ -30,6 +30,7 @@ class ThumbnailCache {
     }
   }
 
+  // 任务节流器
   static final _limiter = TaskLimiter(maxRunning: 2);
 
   String keyOf(TrackInfo track) {
