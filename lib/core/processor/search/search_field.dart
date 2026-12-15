@@ -39,7 +39,7 @@ class _SearchFieldState extends State<SearchField> {
 
   void _measureIcon() {
     final w = _iconKey.currentContext?.size?.width;
-    if (mounted && w != null && w != _iconWidth) {
+    if (mounted && w != null) {
       setState(() {
         _iconWidth = w;
         _iconMeasured = true;
