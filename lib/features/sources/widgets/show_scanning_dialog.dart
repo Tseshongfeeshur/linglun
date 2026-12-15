@@ -147,6 +147,7 @@ class _ContentAtFinish extends ConsumerWidget {
 
               // 第一项：已更新
               _SummaryTile(
+                icon: Icons.update,
                 title: '已更新 ${scanState.parseUpdates.length} 项',
                 subtitle: '修改过或新增的曲目',
                 lines: scanState.parseUpdates
@@ -156,6 +157,7 @@ class _ContentAtFinish extends ConsumerWidget {
 
               // 第二项：已跳过
               _SummaryTile(
+                icon: Icons.skip_next,
                 title: '已跳过 ${scanState.parseSkips.length} 项',
                 subtitle: '和已有曲目路径、大小和修改时间均相同的曲目',
                 lines: scanState.parseSkips.map((e) => e.fileName).toList(),
@@ -163,6 +165,7 @@ class _ContentAtFinish extends ConsumerWidget {
 
               // 第三项：历史移除
               _SummaryTile(
+                icon: Icons.remove_circle,
                 title: '曾被移除 ${scanState.parseMissings.length} 项',
                 subtitle: '曲库中存在条目，但源文件无法加载',
                 lines: scanState.parseMissings.map((e) => e.fileName).toList(),
@@ -170,6 +173,7 @@ class _ContentAtFinish extends ConsumerWidget {
 
               // 第四项：已失败
               _SummaryTile(
+                icon: Icons.error,
                 title:
                     '已失败 ${scanState.discoverErrors.length + scanState.parseErrors.length} 项',
                 subtitle: '扫描失败的目录和文件',
@@ -230,22 +234,23 @@ class _ContentAtFinish extends ConsumerWidget {
 }
 
 class _SummaryTile extends StatelessWidget {
+  final IconData icon;
   final String title;
   final String subtitle;
   final List<String> lines;
 
-  const new({required this.title, required this.subtitle, required this.lines});
+  const new({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.lines,
+  });
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.update),
+    leading: Icon(icon),
     trailing: lines.isEmpty ? null : const Icon(Icons.keyboard_arrow_right),
-    title: Text(
-      // 已更新 = 新增或已变化（不含被标记 removed 的）。
-      title,
-      overflow: TextOverflow.ellipsis,
-      maxLines: 1,
-    ),
+    title: Text(title, overflow: TextOverflow.ellipsis, maxLines: 1),
     subtitle: Text(subtitle, overflow: TextOverflow.ellipsis, maxLines: 2),
     onTap: lines.isEmpty
         ? null
@@ -258,9 +263,9 @@ class _SummaryTile extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text('明细', style: TextStyle(fontSize: 24)),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(title, style: const TextStyle(fontSize: 24)),
                     ),
                     Flexible(
                       child: ListView.builder(
