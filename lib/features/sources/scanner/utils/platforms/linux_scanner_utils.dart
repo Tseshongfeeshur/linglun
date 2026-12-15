@@ -26,7 +26,7 @@ class LinuxScannerUtils extends PlatformScannerUtils {
                 FileDiscoveredError(uri: e.path ?? uri, detail: e.message),
               );
             } else {
-              throw Exception([e]);
+              throw Exception(e);
             }
           })) {
         // TODO: followLinks:false 时，符号链接（指向文件或目录的）会以 Link 类型

@@ -17,7 +17,7 @@ String? _readAlbumArtist(TagLibFile file) {
 Future<SimpleTag> readSimpleTag(String uri) async {
   final file = await TagLibFile.openAsync(uri);
   if (file == null) {
-    throw Exception(['failed to open file']);
+    throw Exception('failed to open file');
   }
 
   SimpleTag? tag;
