@@ -2,18 +2,15 @@ import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 弹出分组选择框（字母/假名/#……），返回所选分组键，取消返回 null。
-Future<String?> showLetterSelectingDialog(
+Future<TrackListGroupHead?> showLetterSelectingDialog(
   BuildContext context,
   List<TrackListItemType> processedTracks,
   String currentLetter,
 ) {
-  return showDialog<String>(
+  return showDialog<TrackListGroupHead>(
     context: context,
     builder: (context) {
-      final heads = processedTracks
-          .whereType<TrackListGroupHead>()
-          .map((e) => e.group)
-          .toList();
+      final heads = processedTracks.whereType<TrackListGroupHead>().toList();
       return AlertDialog(
         title: const Text('选择分组'),
         content: SizedBox(
@@ -28,8 +25,11 @@ Future<String?> showLetterSelectingDialog(
             ),
             itemCount: heads.length,
             itemBuilder: (context, index) => _LetterCell(
-              letter: heads[index],
-              isCurrent: heads[index] == currentLetter,
+              letter: heads[index].group,
+              isCurrent: heads[index].group == currentLetter,
+              onTap: heads[index].group == currentLetter
+                  ? null
+                  : () => Navigator.pop(context, heads[index]),
             ),
           ),
         ),
@@ -47,8 +47,9 @@ Future<String?> showLetterSelectingDialog(
 class _LetterCell extends StatelessWidget {
   final String letter;
   final bool isCurrent;
+  final void Function()? onTap;
 
-  const new({required this.letter, required this.isCurrent});
+  const new({required this.letter, required this.isCurrent, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +61,7 @@ class _LetterCell extends StatelessWidget {
       ),
       child: InkWell(
         customBorder: const CircleBorder(),
-        onTap: isCurrent ? null : () => Navigator.of(context).pop(letter),
+        onTap: onTap,
         child: Center(
           child: Text(
             letter,

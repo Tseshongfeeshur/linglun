@@ -87,16 +87,19 @@ class Scanner {
         if (existingTrack != null) {
           // 若曲库数据版本过时，不管文件是否被修改都重新解析。
           existingMap.remove(item.sourceKey);
+
           // 路径身份(sourceKey)、修改时间、大小都相同 → 认为文件没变，跳过解析。
           // editTime 为 0 或 sizeBytes 为 -1 说明平台没给出可靠信息，不能据此判断
           // "没变"，必须重新解析。
-          // TODO: [clean] 括号嵌套难读 → `final reliable = editTime 非 0 &&
-          //   sizeBytes != -1; final unchanged = _sameSecond(...) && 大小相同
-          //   ; if (reliable && unchanged)`。
-          if ((_sameSecond(existingTrack.editTime, item.editTime) &&
-                  existingTrack.sizeBytes == item.sizeBytes) &&
+
+          final reliable =
               (existingTrack.editTime.millisecondsSinceEpoch != 0 &&
-                  existingTrack.sizeBytes != -1)) {
+              existingTrack.sizeBytes != -1);
+          final unchanged =
+              _sameSecond(existingTrack.editTime, item.editTime) &&
+              existingTrack.sizeBytes == item.sizeBytes;
+
+          if (reliable && unchanged) {
             yield TrackSkipped(
               sourceKey: item.sourceKey,
               uri: item.uri,
@@ -107,10 +110,8 @@ class Scanner {
         }
         tag = await utils.parse(item);
       } catch (e) {
-        // TODO: [doc] 注释说“保留旧记录”，实际 yield TrackMissed 会把它标成
-        //   removed（被半透明显示）。文件其实还在，只是读不了——如果就是想要这
-        //   个行为，改注释。
-        // 如果 item 是库里已有的曲目、重新解析失败（文件被改坏/截断），保留旧记录。
+        // 如果 item 是库里已有的曲目、重新解析失败（文件被改坏/截断），
+        // 置 removed 并半透明显示。
         if (existingTrack != null) {
           yield TrackMissed(sourceKey: item.sourceKey, fileName: item.name);
         }

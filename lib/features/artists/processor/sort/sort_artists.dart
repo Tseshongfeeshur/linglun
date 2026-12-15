@@ -6,9 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// 艺术家列表的排序依据。
 enum ArtistsSort implements SortOption {
-  // TODO: [naming] 枚举值叫 title，标签却是“姓名”，排序的字段是 artist.name →
-  //   改名 name。
-  title('姓名', Icons.person),
+  name('姓名', Icons.person),
   trackCount('曲目数量', Icons.playlist_play);
 
   const new(this.label, this.icon);
@@ -17,16 +15,6 @@ enum ArtistsSort implements SortOption {
   final String label;
   @override
   final IconData icon;
-
-  /// 返回该艺术家在当前排序依据下的分组键。
-  /// 不分组的排序依据返回 null。
-  // TODO: [dead] groupSource 没有任何调用（只有 TracksSort 的在 groupTracks
-  //   里用到），albums 里同理。要么删掉，要么等艺术家/专辑页做字母索引时再统
-  //   一设计一个通用分组层，别每个枚举各留一份。
-  String? groupSource(ArtistInfo m) => switch (this) {
-    ArtistsSort.title => m.nameCollation.group,
-    _ => null,
-  };
 }
 
 /// 返回排好序的新列表（不修改入参）。
@@ -40,7 +28,7 @@ List<ArtistInfo> sortArtists(
       compareCollations(a.nameCollation, b.nameCollation);
 
   switch (sortState.method) {
-    case ArtistsSort.title:
+    case ArtistsSort.name:
       result.sort((a, b) {
         final name = nameSort(a, b);
         if (name != 0) return name;

@@ -10,7 +10,7 @@ class ArtistsSortNotifier extends Notifier<SortState<ArtistsSort>> {
   build() {
     // TODO: [doc] 复制粘贴遗留：艺术家排序依据是姓名，不是标题。
     // 默认按标题升序。
-    return const SortState<ArtistsSort>(ArtistsSort.title, false);
+    return const SortState<ArtistsSort>(ArtistsSort.name, false);
   }
 
   void setSort(SortState<ArtistsSort> target) {

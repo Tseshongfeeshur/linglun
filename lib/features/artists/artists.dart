@@ -33,11 +33,8 @@ class Artists extends ConsumerWidget {
             data: (data) => data.isEmpty
                 ? EmptyView(searching: keyword.isNotEmpty)
                 : ArtistsListView(processedArtists: data),
-            // TODO: [clean] 只有艺术家页打印 debugPrintStack，albums/tracks
-            //   的 error 分支只有 Text(err)，且都没居中。统一成一个
-            //   AsyncErrorView。
+
             error: (err, stack) {
-              debugPrintStack(stackTrace: stack);
               return Text(err.toString());
             },
             loading: () => const Center(child: CircularProgressIndicator()),

@@ -128,8 +128,8 @@ final ArtistSplitter artistSplitter = ArtistSplitter(
   protectedNames: _protectedArtistNames,
 );
 
-// 去重
-// TODO: [doc] 上面那行“// 去重”太含糊：去重是因为 TrackArtists 主键 (trackId,
-//   artistId) 不允许同一艺术家重复，否则整个 update 事务会失败。
+// 去重，
+// 因为 TrackArtists 主键 (trackId, artistId) 不允许同一艺术家重复，
+// 否则整个 update 事务会失败。
 List<String> splitArtists(String raw) =>
     artistSplitter.split(raw).toSet().toList();

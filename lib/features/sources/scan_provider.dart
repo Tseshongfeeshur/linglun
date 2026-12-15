@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
-import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 import 'package:linglun/features/sources/scanner/events/parse_event.dart';
 import 'package:linglun/features/sources/scan_state.dart';
 import 'package:linglun/features/sources/scanner/scanner.dart';
@@ -40,13 +39,7 @@ class _ScanNotifier extends Notifier<ScanState> {
       }
 
       if (!ref.mounted) return;
-      // TODO: [clean] 上面刚检查过 !ref.mounted 就 return，中间没有 await，下
-      //   面的 `if (ref.mounted)` 恒为真 → `final tracksToParse =
-      //   state.discoverResult;`。
-      var tracksToParse = <FileDiscovered>[];
-      if (ref.mounted) {
-        tracksToParse = state.discoverResult;
-      }
+      var tracksToParse = state.discoverResult;
 
       final parseStream = trackScanner.parse(
         scannerUtils,

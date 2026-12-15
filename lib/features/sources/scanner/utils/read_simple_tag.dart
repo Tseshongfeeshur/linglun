@@ -2,12 +2,11 @@ import 'package:flutter_taglib/flutter_taglib.dart';
 import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/utils/artist_splitter.dart';
 
-// TODO: [clean] dynamic 丢掉了类型检查 → TagLibFile。
-String? _readAlbumArtist(dynamic file) {
+String? _readAlbumArtist(TagLibFile file) {
   for (final entry in file.properties.entries) {
     if (entry.key.toUpperCase() == 'ALBUMARTIST' && entry.value.isNotEmpty) {
-      final first = entry.value.first?.trim();
-      if (first != null && first.isNotEmpty) {
+      final first = entry.value.first.trim();
+      if (first.isNotEmpty) {
         return first;
       }
     }
@@ -18,15 +17,12 @@ String? _readAlbumArtist(dynamic file) {
 Future<SimpleTag> readSimpleTag(String uri) async {
   final file = await TagLibFile.openAsync(uri);
   if (file == null) {
-    // TODO: [clean] 抛的是字符串，用 Exception/自定义异常（lint:
-    //   only_throw_errors）。
-    throw 'failed to open file';
+    throw Exception(['failed to open file']);
   }
 
-  // TODO: [bug] 在 try 之外：万一抛异常，file 不会 close。把它挪进 try。
-  final artists = splitArtists(file.artist);
   SimpleTag? tag;
   try {
+    final artists = splitArtists(file.artist);
     tag = SimpleTag(
       title: file.title.isEmpty ? null : file.title,
       artists: artists,

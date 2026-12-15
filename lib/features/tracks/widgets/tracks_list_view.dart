@@ -52,7 +52,10 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
             itemBuilder: (context, index) {
               switch (items[index]) {
                 case TrackListItem trackListItem:
-                  return _TrackListItem(track: trackListItem.track);
+                  return _TrackListItem(
+                    track: trackListItem.track,
+                    isDense: context.layout == WindowLayout.phone,
+                  );
                 case TrackListGroupHead trackListGroupHead:
                   return _TrackListGroupHead(
                     letter: trackListGroupHead.group,
@@ -64,20 +67,11 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
                       );
                       if (selectedLetter == null) return;
 
-                      // TODO: [perf] 组头对象自带 .index，弹窗直接返回组头/下
-                      //   标，不用再按字母 O(n) indexWhere。
-                      final listIndex = items.indexWhere(
-                        (i) =>
-                            i is TrackListGroupHead &&
-                            i.group == selectedLetter,
+                      itemScrollController.scrollTo(
+                        index: selectedLetter.index,
+                        duration: 400.ms,
+                        curve: Curves.easeInOutCubic,
                       );
-                      if (listIndex != -1) {
-                        itemScrollController.scrollTo(
-                          index: listIndex,
-                          duration: 400.ms,
-                          curve: Curves.easeInOutCubic,
-                        );
-                      }
                     },
                   );
               }
@@ -131,19 +125,19 @@ class _TrackListGroupHead extends StatelessWidget {
 }
 
 /// 一首歌的列表项。已被标记 removed（磁盘上找不到）的半透明显示。
-// TODO: [perf] 每项在 build 里都 context.layout（拖动窗口时所有可见项每帧重建
-//   ），建议由父级读一次传下来；每项还有一个 Animate（AnimationController），
-//   非多选时没必要。
 class _TrackListItem extends ConsumerWidget {
-  const new({required this.track});
-
+  final bool isDense;
   final TrackInfo track;
+
+  const new({required this.track, required this.isDense});
+
   static const double coverSize = 46.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // TODO: 触屏和鼠标不同的拖动区间选择逻辑
-    final checked = ref.watch(
+    final selecting = ref.watch(selectProvider.select((i) => i.selecting));
+    final selected = ref.watch(
       selectProvider.select(
         (i) => i.selecting && i.selected.contains(track.sourceKey),
       ),
@@ -152,62 +146,67 @@ class _TrackListItem extends ConsumerWidget {
 
     final scheme = Theme.of(context).colorScheme;
 
+    // 封面
+    final cover = ClipOval(
+      clipBehavior: Clip.antiAlias,
+      child: CoverThumbnail(track: track, size: coverSize),
+    );
+
     return ListTile(
-      tileColor: checked ? scheme.secondaryContainer : null,
+      tileColor: selected ? scheme.secondaryContainer : null,
       leading: SizedBox(
         width: coverSize,
         height: coverSize,
-        child:
-            Animate(
-              target: checked ? 1 : 0,
-              onInit: (controller) => controller.value = checked ? 1 : 0,
-            ).custom(
-              duration: 200.ms,
-              curve: Curves.easeInOutCubic,
-              builder: (context, progress, child) {
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // 封面
-                    Transform.scale(
-                      scaleX: (1 - (progress * 2)).clamp(0, 1),
-                      child: ClipOval(
-                        clipBehavior: Clip.antiAlias,
-                        child: CoverThumbnail(track: track, size: coverSize),
+        child: selecting
+            ? Animate(
+                target: selected ? 1 : 0,
+                onInit: (controller) => controller.value = selected ? 1 : 0,
+              ).custom(
+                duration: 200.ms,
+                curve: Curves.easeInOutCubic,
+                builder: (context, progress, _) {
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // 封面
+                      Transform.scale(
+                        scaleX: (1 - (progress * 2)).clamp(0, 1),
+                        child: cover,
                       ),
-                    ),
-                    // 多选标记
-                    Transform.scale(
-                      scaleX: ((progress - 0.5) * 2).clamp(0, 1),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Theme.of(context).primaryColor,
-                        ),
-                        child: Center(
-                          child: Icon(
-                            Icons.check,
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            size: 30,
+                      // 多选标记
+                      Transform.scale(
+                        scaleX: ((progress - 0.5) * 2).clamp(0, 1),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Theme.of(context).primaryColor,
+                          ),
+                          child: Center(
+                            child: Icon(
+                              Icons.check,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                              size: 30,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                    ],
+                  );
+                },
+              )
+            // 非多选时不套 Animate
+            : cover,
       ),
       title: Text(
         track.title,
         maxLines: 1,
         style: TextStyle(
           overflow: TextOverflow.ellipsis,
-          color: (checked ? scheme.onSecondaryContainer : scheme.onSurface)
+          color: (selected ? scheme.onSecondaryContainer : scheme.onSurface)
               .withAlpha(removed ? 120 : 255),
           decoration: removed ? TextDecoration.lineThrough : null,
           decorationColor:
-              (checked ? scheme.onSecondaryContainer : scheme.onSurface)
+              (selected ? scheme.onSecondaryContainer : scheme.onSurface)
                   .withAlpha(160),
         ),
       ),
@@ -243,7 +242,7 @@ class _TrackListItem extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (context.layout != WindowLayout.phone)
+          if (!isDense)
             Padding(
               padding: const EdgeInsets.only(right: 20),
               child: Text(formatDuration(track.durationMs)),
@@ -258,7 +257,7 @@ class _TrackListItem extends ConsumerWidget {
       onTap: ref.read(selectProvider).selecting
           ? () {
               // 切换选中状态
-              if (checked) {
+              if (selected) {
                 ref.read(selectProvider.notifier).remove([track.sourceKey]);
               } else {
                 ref.read(selectProvider.notifier).select([track.sourceKey]);
