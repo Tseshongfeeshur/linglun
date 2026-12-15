@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 import 'package:linglun/features/sources/scanner/utils/read_simple_tag.dart';
@@ -37,8 +38,9 @@ class LinuxScannerUtils extends PlatformScannerUtils {
         FileStat? stat;
         try {
           stat = await item.stat();
-        } catch (e) {
-          yield FileDiscoveredError(uri: item.path, detail: e.toString());
+        } catch (error, stack) {
+          debugPrintStack(stackTrace: stack, label: error.toString());
+          yield FileDiscoveredError(uri: item.path, detail: error.toString());
           continue;
         }
         if (stat.type == FileSystemEntityType.notFound) {

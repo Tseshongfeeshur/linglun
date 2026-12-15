@@ -112,8 +112,9 @@ class Tracks extends ConsumerWidget {
                       ),
                     )
                   : TracksListView(processedTracks: data),
-              error: (err, _) {
-                return Text(err.toString());
+              error: (error, stack) {
+                debugPrintStack(stackTrace: stack, label: error.toString());
+                return Text(error.toString());
               },
               loading: () => const Center(child: CircularProgressIndicator()),
             ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:linglun/core/tracks_repo/new_track_info.dart';
 import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
@@ -109,13 +110,14 @@ class Scanner {
           }
         }
         tag = await utils.parse(item);
-      } catch (e) {
+      } catch (error, stack) {
         // 如果 item 是库里已有的曲目、重新解析失败（文件被改坏/截断），
         // 置 removed 并半透明显示。
         if (existingTrack != null) {
           yield TrackMissed(sourceKey: item.sourceKey, fileName: item.name);
         }
-        yield TrackParsedError(file: item, detail: e.toString());
+        debugPrintStack(stackTrace: stack, label: error.toString());
+        yield TrackParsedError(file: item, detail: error.toString());
         continue;
       }
 

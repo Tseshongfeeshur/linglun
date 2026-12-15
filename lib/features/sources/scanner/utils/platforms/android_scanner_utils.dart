@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
@@ -22,8 +23,9 @@ class AndroidScannerUtils extends PlatformScannerUtils {
       var files = <SafDocumentFile>[];
       try {
         files = await safUtil.list(uri);
-      } catch (e) {
-        yield FileDiscoveredError(uri: uri, detail: e.toString());
+      } catch (error, stack) {
+        debugPrintStack(stackTrace: stack, label: error.toString());
+        yield FileDiscoveredError(uri: uri, detail: error.toString());
         continue;
       }
 

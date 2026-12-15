@@ -176,7 +176,10 @@ class _TrackSourcesState extends ConsumerState<Sources> {
                     ),
               ],
             ),
-            error: (e, _) => Text(e.toString()),
+            error: (error, stack) {
+              debugPrintStack(stackTrace: stack, label: error.toString());
+              return Text(error.toString());
+            },
             loading: () => const Center(child: CircularProgressIndicator()),
           ),
         ),

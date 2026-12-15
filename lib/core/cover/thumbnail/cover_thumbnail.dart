@@ -33,7 +33,8 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
         if (mounted && cache.keyOf(widget.track) == cache.keyOf(track)) {
           setState(() => coverResult = result);
         }
-      } catch (e) {
+      } catch (error, stack) {
+        debugPrintStack(stackTrace: stack, label: error.toString());
         if (mounted && cache.keyOf(widget.track) == cache.keyOf(track)) {
           setState(() => coverResult = ThumbnailFailed());
         }

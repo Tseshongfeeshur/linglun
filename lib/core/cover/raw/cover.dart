@@ -46,7 +46,8 @@ class Cover extends ConsumerWidget {
                       EmptyCover(removed: track.removed),
                   fit: BoxFit.cover,
                 ),
-          error: (_, _) {
+          error: (error, stack) {
+            debugPrintStack(stackTrace: stack, label: error.toString());
             return EmptyCover(removed: track.removed);
           },
           loading: () => EmptyCover(removed: track.removed, loading: true),

@@ -33,8 +33,9 @@ class Albums extends ConsumerWidget {
             data: (data) => data.isEmpty
                 ? EmptyView(searching: keyword.isNotEmpty)
                 : AlbumsListView(processedAlbums: data),
-            error: (err, _) {
-              return Text(err.toString());
+            error: (error, stack) {
+              debugPrintStack(stackTrace: stack, label: error.toString());
+              return Text(error.toString());
             },
             loading: () => const Center(child: CircularProgressIndicator()),
           ),

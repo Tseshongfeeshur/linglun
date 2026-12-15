@@ -139,13 +139,17 @@ class SelectButton extends ConsumerWidget {
                                       final repo = ref.read(tracksRepoProvider);
                                       try {
                                         await repo.delete(selected.toList());
-                                      } catch (e) {
+                                      } catch (error, stack) {
+                                        debugPrintStack(
+                                          stackTrace: stack,
+                                          label: error.toString(),
+                                        );
                                         if (context.mounted) {
                                           Navigator.pop(context);
                                           showSnackBar(
                                             context,
                                             Icons.error,
-                                            e.toString(),
+                                            error.toString(),
                                           );
                                         }
                                       }

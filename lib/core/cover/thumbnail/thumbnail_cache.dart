@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:linglun/core/cover/thumbnail/thumbnail_result.dart';
 import 'package:linglun/core/utils/task_limiter.dart';
 import 'package:path/path.dart' as p;
@@ -75,7 +76,8 @@ class ThumbnailCache {
     ui.Codec? codec;
     try {
       codec = await ui.instantiateImageCodec(data, targetWidth: 300);
-    } catch (e) {
+    } catch (error, stack) {
+      debugPrintStack(stackTrace: stack, label: error.toString());
       return null;
     }
     try {
@@ -98,7 +100,8 @@ class ThumbnailCache {
       } finally {
         image.dispose();
       }
-    } catch (e) {
+    } catch (error, stack) {
+      debugPrintStack(stackTrace: stack, label: error.toString());
       return null;
     } finally {
       codec.dispose();

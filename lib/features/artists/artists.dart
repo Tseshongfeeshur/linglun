@@ -34,8 +34,9 @@ class Artists extends ConsumerWidget {
                 ? EmptyView(searching: keyword.isNotEmpty)
                 : ArtistsListView(processedArtists: data),
 
-            error: (err, stack) {
-              return Text(err.toString());
+            error: (error, stack) {
+              debugPrintStack(stackTrace: stack, label: error.toString());
+              return Text(error.toString());
             },
             loading: () => const Center(child: CircularProgressIndicator()),
           ),

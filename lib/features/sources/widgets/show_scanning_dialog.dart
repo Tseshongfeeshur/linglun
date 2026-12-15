@@ -211,9 +211,10 @@ class _ContentAtFinish extends ConsumerWidget {
                   try {
                     await updater;
                     successed = true;
-                  } catch (e) {
+                  } catch (error, stack) {
+                    debugPrintStack(stackTrace: stack, label: error.toString());
                     if (context.mounted) {
-                      showSnackBar(context, Icons.error, e.toString());
+                      showSnackBar(context, Icons.error, error.toString());
                     }
                   } finally {
                     if (context.mounted) Navigator.pop(context);
