@@ -28,6 +28,6 @@ class SourcesRepo {
   }
 
   Future<void> delete(String uri) async {
-    (_db.delete(_db.sources)..where((t) => t.uri.equals(uri))).go();
+    await (_db.delete(_db.sources)..where((t) => t.uri.equals(uri))).go();
   }
 }
