@@ -217,24 +217,28 @@ class _TrackListItem extends ConsumerWidget {
             child: ArtistsText(artists: track.artists, removed: removed),
           ),
           if (track.album != null)
-            RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: ' · ',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: scheme.onSurface.withAlpha(removed ? 60 : 120),
+            Flexible(
+              child: RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: ' · ',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: scheme.onSurface.withAlpha(removed ? 60 : 120),
+                      ),
                     ),
-                  ),
-                  TextSpan(
-                    text: track.album,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: scheme.onSurfaceVariant,
+                    TextSpan(
+                      text: track.album,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
         ],
