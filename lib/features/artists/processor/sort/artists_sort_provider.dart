@@ -7,6 +7,10 @@ final artistsSortProvider =
     NotifierProvider<SortNotifier<ArtistsSort>, SortState<ArtistsSort>>(
       () => SortNotifier<ArtistsSort>(
         // 默认按姓名升序。
-        initial: const SortState<ArtistsSort>(ArtistsSort.name, false),
+        initial: const SortState<ArtistsSort>(
+          values: ArtistsSort.values,
+          method: ArtistsSort.name,
+          descending: false,
+        ),
       ),
     );

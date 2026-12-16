@@ -4,16 +4,10 @@ import 'package:linglun/core/processor/sort/sort_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SortButton<T extends SortOption> extends StatelessWidget {
-  final List<T> values;
   final SortState<T> sortState;
   final ValueChanged<SortState<T>> setSort;
 
-  const new({
-    super.key,
-    required this.values,
-    required this.sortState,
-    required this.setSort,
-  });
+  const new({super.key, required this.sortState, required this.setSort});
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +22,11 @@ class SortButton<T extends SortOption> extends StatelessWidget {
         if (sortState.method == value) {
           setSort(sortState.copyWith(descending: !sortState.descending));
         } else {
-          setSort(SortState<T>(value, false));
+          setSort(sortState.copyWith(method: value, descending: false));
         }
       },
       initialValue: sortState.method,
-      itemBuilder: (context) => values
+      itemBuilder: (context) => sortState.values
           .map(
             (item) => PopupMenuItem(
               value: item,

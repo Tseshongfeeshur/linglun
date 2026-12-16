@@ -4,9 +4,15 @@ import 'package:material_ui/material_ui.dart';
 /// 排序状态：依据 + 是否降序。
 @immutable
 class SortState<T extends SortOption> {
+  final List<T> values;
   final T method;
   final bool descending;
-  const new(this.method, this.descending);
+
+  const new({
+    required this.values,
+    required this.method,
+    required this.descending,
+  });
 
   @override
   bool operator ==(Object other) {
@@ -19,6 +25,9 @@ class SortState<T extends SortOption> {
   @override
   int get hashCode => Object.hash(method, descending);
 
-  SortState<T> copyWith({T? method, bool? descending}) =>
-      SortState<T>(method ?? this.method, descending ?? this.descending);
+  SortState<T> copyWith({T? method, bool? descending}) => SortState<T>(
+    values: values,
+    method: method ?? this.method,
+    descending: descending ?? this.descending,
+  );
 }

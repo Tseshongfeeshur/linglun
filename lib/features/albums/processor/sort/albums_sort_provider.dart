@@ -7,6 +7,10 @@ final albumsSortProvider =
     NotifierProvider<SortNotifier<AlbumsSort>, SortState<AlbumsSort>>(
       () => SortNotifier<AlbumsSort>(
         // 默认按标题升序。
-        initial: const SortState<AlbumsSort>(AlbumsSort.title, false),
+        initial: const SortState<AlbumsSort>(
+          values: AlbumsSort.values,
+          method: AlbumsSort.title,
+          descending: false,
+        ),
       ),
     );

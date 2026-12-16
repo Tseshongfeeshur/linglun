@@ -1,9 +1,10 @@
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:linglun/core/widgets/empty_view.dart';
+import 'package:linglun/core/widgets/list_actions.dart';
 import 'package:linglun/features/albums/processor/processed_albums_provider.dart';
 import 'package:linglun/features/albums/processor/search/albums_keyword_provider.dart';
-import 'package:linglun/features/albums/widgets/albums_actions.dart';
+import 'package:linglun/features/albums/processor/sort/albums_sort_provider.dart';
 import 'package:linglun/features/albums/widgets/albums_list_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,12 @@ class Albums extends ConsumerWidget {
             ? const DrawerMenuButton()
             : null,
         title: const Text('专辑', overflow: TextOverflow.fade),
-        actions: [const AlbumsActions()],
+        actions: [
+          ListActions(
+            sortProvider: albumsSortProvider,
+            keywordProvider: albumsKeywordProvider,
+          ),
+        ],
       ),
       body: Align(
         alignment: AlignmentGeometry.topCenter,

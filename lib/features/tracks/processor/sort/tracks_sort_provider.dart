@@ -7,6 +7,10 @@ final tracksSortProvider =
     NotifierProvider<SortNotifier<TracksSort>, SortState<TracksSort>>(
       () => SortNotifier<TracksSort>(
         // 默认按标题升序。
-        initial: const SortState<TracksSort>(TracksSort.title, false),
+        initial: const SortState<TracksSort>(
+          values: TracksSort.values,
+          method: TracksSort.title,
+          descending: false,
+        ),
       ),
     );
