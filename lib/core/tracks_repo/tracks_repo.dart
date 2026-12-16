@@ -290,110 +290,110 @@ class TracksRepo {
     });
   }
 
-  // FIXME: [race] 四次独立查询没放进同一个事务：两次查询之间若有写入（扫描提
-  //   交/删除），会读到不一致的快照，极端情况下 artistMap[e]! 抛空异常，
-  //   tracksProvider 整个进入 error。用 _db.transaction(() async {...}) 包起
-  //   来。
   Future<List<TrackInfo>> _loadTracks() async {
-    final trackRows = await _db.select(_db.tracks).get();
+    return await _db.transaction(() async {
+      final trackRows = await _db.select(_db.tracks).get();
 
-    final artistRows = await _db.select(_db.artists).get();
-    // TODO: [perf] 全量读 4 张表 + 每首曲目建对象 + searchKeyOf，全在 UI
-    //   isolate 上，任何一张表变动（将来包括 playCount+1）都整个重来。先量一
-    //   下耗时（Stopwatch），再决定拆“静态库数据/易变用户数据”或放 isolate。
-    //   另：artistMap[x]! 每个艺术家查了 3–4 次（name/collation/searchKey），
-    //   album.albumArtistId 也查了 4 次，先取出局部变量；Map 可用 {for (final
-    //   e in rows) e.id: e}。
-    final artistMap = Map.fromEntries(artistRows.map((e) => MapEntry(e.id, e)));
-
-    final albumRows = await _db.select(_db.albums).get();
-    final albumMap = Map.fromEntries(albumRows.map((e) => MapEntry(e.id, e)));
-
-    final trackArtistRows = await (_db.select(
-      _db.trackArtists,
-    )..orderBy([(tbl) => OrderingTerm.asc(tbl.position)])).get();
-    var trackArtistMap = <int, List<int>>{};
-    for (final i in trackArtistRows) {
-      trackArtistMap.putIfAbsent(i.trackId, () => []).add(i.artistId);
-    }
-
-    final result = trackRows.map((row) {
-      var artistIds = trackArtistMap[row.id] ?? [];
-
-      final artists = artistIds.map((e) => artistMap[e]!.name).toList();
-      final artistCollations = artistIds.isEmpty
-          ? [collationOfNullable(null)]
-          : artistIds
-                .map(
-                  (i) => Collation(
-                    group: artistMap[i]!.nameGroup,
-                    sort: artistMap[i]!.nameSort,
-                  ),
-                )
-                .toList();
-      final album = albumMap[row.albumId];
-
-      final searchKeyClips = [
-        SearchKeyClip(text: row.title, sort: row.titleSort),
-      ];
-      searchKeyClips.addAll(
-        artistIds
-            .map(
-              (e) => SearchKeyClip(
-                text: artistMap[e]!.name,
-                sort: artistMap[e]!.nameSort,
-              ),
-            )
-            .toList(),
+      final artistRows = await _db.select(_db.artists).get();
+      // TODO: [perf] 全量读 4 张表 + 每首曲目建对象 + searchKeyOf，全在 UI
+      //   isolate 上，任何一张表变动（将来包括 playCount+1）都整个重来。先量一
+      //   下耗时（Stopwatch），再决定拆“静态库数据/易变用户数据”或放 isolate。
+      //   另：artistMap[x]! 每个艺术家查了 3–4 次（name/collation/searchKey），
+      //   album.albumArtistId 也查了 4 次，先取出局部变量；Map 可用 {for (final
+      //   e in rows) e.id: e}。
+      final artistMap = Map.fromEntries(
+        artistRows.map((e) => MapEntry(e.id, e)),
       );
-      if (album != null) {
-        searchKeyClips.add(
-          SearchKeyClip(text: album.title, sort: album.titleSort),
-        );
+
+      final albumRows = await _db.select(_db.albums).get();
+      final albumMap = Map.fromEntries(albumRows.map((e) => MapEntry(e.id, e)));
+
+      final trackArtistRows = await (_db.select(
+        _db.trackArtists,
+      )..orderBy([(tbl) => OrderingTerm.asc(tbl.position)])).get();
+      var trackArtistMap = <int, List<int>>{};
+      for (final i in trackArtistRows) {
+        trackArtistMap.putIfAbsent(i.trackId, () => []).add(i.artistId);
       }
 
-      return TrackInfo(
-        sourceKey: row.sourceKey,
+      final result = trackRows.map((row) {
+        var artistIds = trackArtistMap[row.id] ?? [];
 
-        title: row.title,
-        titleCollation: Collation(group: row.titleGroup, sort: row.titleSort),
+        final artists = artistIds.map((e) => artistMap[e]!.name).toList();
+        final artistCollations = artistIds.isEmpty
+            ? [collationOfNullable(null)]
+            : artistIds
+                  .map(
+                    (i) => Collation(
+                      group: artistMap[i]!.nameGroup,
+                      sort: artistMap[i]!.nameSort,
+                    ),
+                  )
+                  .toList();
+        final album = albumMap[row.albumId];
 
-        artists: artists,
-        artistCollations: artistCollations,
-        artistIds: artistIds,
+        final searchKeyClips = [
+          SearchKeyClip(text: row.title, sort: row.titleSort),
+        ];
+        searchKeyClips.addAll(
+          artistIds
+              .map(
+                (e) => SearchKeyClip(
+                  text: artistMap[e]!.name,
+                  sort: artistMap[e]!.nameSort,
+                ),
+              )
+              .toList(),
+        );
+        if (album != null) {
+          searchKeyClips.add(
+            SearchKeyClip(text: album.title, sort: album.titleSort),
+          );
+        }
 
-        album: album?.title,
-        albumCollation: album == null
-            ? collationOfNullable(null)
-            : Collation(group: album.titleGroup, sort: album.titleSort),
-        albumArtist: album == null
-            ? null
-            : artistMap[album.albumArtistId]?.name,
-        albumArtistCollation:
-            (album == null || artistMap[album.albumArtistId] == null)
-            ? collationOfNullable(null)
-            : Collation(
-                group: artistMap[album.albumArtistId]!.nameGroup,
-                sort: artistMap[album.albumArtistId]!.nameSort,
-              ),
-        albumKey: album?.albumKey,
+        return TrackInfo(
+          sourceKey: row.sourceKey,
 
-        uri: row.uri,
-        fileName: row.fileName,
-        searchKey: searchKeyOf(searchKeyClips),
+          title: row.title,
+          titleCollation: Collation(group: row.titleGroup, sort: row.titleSort),
 
-        sizeBytes: row.sizeBytes,
-        durationMs: row.durationMs,
-        editTime: row.editTime,
-        trackGainUpdated: row.trackGainUpdated,
+          artists: artists,
+          artistCollations: artistCollations,
+          artistIds: artistIds,
 
-        playCount: row.playCount,
-        addTime: row.addTime,
-        removed: row.removed,
-      );
-    }).toList();
+          album: album?.title,
+          albumCollation: album == null
+              ? collationOfNullable(null)
+              : Collation(group: album.titleGroup, sort: album.titleSort),
+          albumArtist: album == null
+              ? null
+              : artistMap[album.albumArtistId]?.name,
+          albumArtistCollation:
+              (album == null || artistMap[album.albumArtistId] == null)
+              ? collationOfNullable(null)
+              : Collation(
+                  group: artistMap[album.albumArtistId]!.nameGroup,
+                  sort: artistMap[album.albumArtistId]!.nameSort,
+                ),
+          albumKey: album?.albumKey,
 
-    return result;
+          uri: row.uri,
+          fileName: row.fileName,
+          searchKey: searchKeyOf(searchKeyClips),
+
+          sizeBytes: row.sizeBytes,
+          durationMs: row.durationMs,
+          editTime: row.editTime,
+          trackGainUpdated: row.trackGainUpdated,
+
+          playCount: row.playCount,
+          addTime: row.addTime,
+          removed: row.removed,
+        );
+      }).toList();
+
+      return result;
+    });
   }
 
   // TODO: [design] `SELECT 1` + readsFrom 是借 customSelect 订阅表变化的 hack
