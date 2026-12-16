@@ -78,6 +78,8 @@ class _ListActionsState<T extends SortOption>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            for (final w in widget.otherActions)
+              _Collapsible(progress: progress, child: w),
             _Collapsible(
               progress: progress,
               child: SortButton<T>(
@@ -85,8 +87,6 @@ class _ListActionsState<T extends SortOption>
                 setSort: ref.read(widget.sortProvider.notifier).setSort,
               ),
             ),
-            for (final w in widget.otherActions)
-              _Collapsible(progress: progress, child: w),
             SearchField(
               controller: searchBarController,
               focusNode: searchBarFocusNode,
