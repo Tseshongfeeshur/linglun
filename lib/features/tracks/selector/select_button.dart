@@ -153,7 +153,10 @@ class SelectButton extends ConsumerWidget {
                                           );
                                         }
                                       }
-                                      // 若成功则退出多选
+                                      // 若成功则关闭对话框，退出多选
+                                      if (context.mounted) {
+                                        Navigator.pop(context);
+                                      }
                                       ref.read(selectProvider.notifier).exit();
                                     },
                                     child: const Text('确定'),
