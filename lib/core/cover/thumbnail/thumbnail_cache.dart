@@ -16,7 +16,7 @@ class ThumbnailCache {
   /// 内存缓存
   final _memory = <String, ThumbnailResult>{};
 
-  /// 失败次数
+  /// 连续失败次数
   final _failedMemory = <String, int>{};
 
   /// 最大失败次数
@@ -190,8 +190,9 @@ class ThumbnailCache {
     try {
       final result = await _loadOrCreate(track);
       if (result is! ThumbnailFailed) {
-        // 非失败，写入内存
+        // 非失败，写入内存并清空失败计数
         _memory[key] = result;
+        _failedMemory.remove(key);
       } else {
         // 失败，计数
         _addFailingCount(key);
