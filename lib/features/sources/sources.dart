@@ -68,7 +68,10 @@ class _TrackSourcesState extends ConsumerState<Sources> {
           child: sources.when(
             data: (data) => ListView(
               children: [
-                if (platformPath.path != null)
+                // 拿到路径、有勾选状态（数据库中有记录），同时满足才会显示，
+                // 避免拿到路径但还无勾选状态时回退到 false，导致 UI 和状态不一致
+                if (platformPath.path != null &&
+                    data.containsKey(platformPath.path))
                   Column(
                     children: [
                       ListTile(
@@ -92,10 +95,6 @@ class _TrackSourcesState extends ConsumerState<Sources> {
                         subtitle: platformPath.path == null
                             ? null
                             : Text(platformPath.path!),
-                        // FIXME: [bug] 系统目录这一行可能先于“插入 sources 表
-                        //   ”渲染，此时 data[path] 为 null →
-                        //   CheckboxListTile(value: null) 且非 tristate，
-                        //   debug 下会触发断言。`?? false`。
                         value: data[platformPath.path],
                         onChanged: (value) => sourceRepo.update(
                           platformPath.path!,
