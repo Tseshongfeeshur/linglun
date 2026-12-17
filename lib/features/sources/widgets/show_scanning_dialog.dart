@@ -1,3 +1,4 @@
+import 'package:linglun/core/widgets/show_loading_hinter_dialog.dart';
 import 'package:linglun/core/widgets/show_snack_bar.dart';
 import 'package:linglun/features/sources/scan_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -205,7 +206,7 @@ class _ContentAtFinish extends ConsumerWidget {
                   final updater = ref
                       .read(scanProvider.notifier)
                       .commitToRepo();
-                  _showUpdateHinter(context);
+                  showLoadingHinterDialog(context);
 
                   var successed = false;
                   try {
@@ -298,28 +299,5 @@ class _SummaryTile extends StatelessWidget {
               ),
             ),
           ),
-  );
-}
-
-Future<void> _showUpdateHinter(BuildContext context) async {
-  return await showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (context) {
-      return PopScope(
-        canPop: false,
-        child: Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              shape: BoxShape.circle,
-            ),
-            child: const Center(child: CircularProgressIndicator()),
-          ),
-        ),
-      );
-    },
   );
 }
