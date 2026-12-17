@@ -142,9 +142,7 @@ class ThumbnailCache {
         final saved = await _saveCoverToCache(hash, thumbnail);
         return ThumbnailFound(saved);
       } else {
-        // 没有封面的情况下写入缓存
-        await _saveCoverToCache(hash, null);
-        return ThumbnailNone();
+        return ThumbnailFailed();
       }
     } finally {
       file.close();
