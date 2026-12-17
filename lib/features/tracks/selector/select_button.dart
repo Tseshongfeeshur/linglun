@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
+import 'package:linglun/core/widgets/show_loading_hinter_dialog.dart';
 import 'package:linglun/core/widgets/show_snack_bar.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
 import 'package:linglun/features/tracks/processor/processed_tracks_provider.dart';
@@ -138,6 +139,7 @@ class SelectButton extends ConsumerWidget {
                                           .selected;
                                       final repo = ref.read(tracksRepoProvider);
                                       try {
+                                        showLoadingHinterDialog(context);
                                         await repo.delete(selected.toList());
                                       } catch (error, stack) {
                                         debugPrintStack(
@@ -146,11 +148,16 @@ class SelectButton extends ConsumerWidget {
                                         );
                                         if (context.mounted) {
                                           Navigator.pop(context);
+                                          Navigator.pop(context);
                                           showSnackBar(
                                             context,
                                             Icons.error,
                                             error.toString(),
                                           );
+                                        }
+                                      } finally {
+                                        if (context.mounted) {
+                                          Navigator.pop(context);
                                         }
                                       }
                                       // 若成功则关闭对话框，退出多选
