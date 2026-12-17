@@ -27,9 +27,8 @@ class _TrackSourcesState extends ConsumerState<Sources> {
   Future<void> initPlatformPath() async {
     // 获取
     final result = await fileUtils.getPlatformMusicPath();
-    if (mounted) {
-      setState(() => platformPath = (name: result.name, path: result.path));
-    }
+    if (!mounted) return;
+    setState(() => platformPath = (name: result.name, path: result.path));
     final sources = await ref.read(sourcesProvider.future);
 
     // 若获取到且表中不含，则更新表
