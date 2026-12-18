@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/processor/search/search_in_keys.dart';
 import 'package:linglun/core/processor/search/search_key_of.dart';
+import 'package:linglun/core/text/collation.dart';
+import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/artists/artist_info.dart';
 import 'package:linglun/features/artists/processor/search/artists_keyword_provider.dart';
@@ -11,31 +13,41 @@ final artistsProvider = Provider.autoDispose<AsyncValue<List<ArtistInfo>>>((
   ref,
 ) {
   return ref.watch(libraryTracksProvider).whenData((data) {
-    final artistsById = <int, ArtistInfo>{};
+    final artistsById =
+        <
+          int,
+          // 不能丢失 id 和信息的对应关系
+          ({String name, Collation nameCollation, List<TrackInfo> tracks})
+        >{};
     for (final track in data) {
       for (var i = 0; i < track.artistIds.length; i++) {
         final id = track.artistIds[i];
         final name = track.artists[i];
         final nameCollation = track.artistCollations[i];
-        // TODO: [perf] else 分支每次都新建 ArtistInfo 并写回 Map，见
-        //   artist_info.dart。改成累积 List 后，这里只需要 `.add(track)`。
-        if (artistsById[id] == null) {
-          artistsById[id] = ArtistInfo(
-            id: id,
-            name: name,
-            nameCollation: nameCollation,
-            searchKey: searchKeyOf([
-              SearchKeyClip(text: name, sort: nameCollation.sort),
-            ]),
-            tracks: [track],
-          );
-        } else {
-          artistsById[id] = artistsById[id]!.addTrack(track);
-        }
+        (artistsById[id] ??= (
+          name: name,
+          nameCollation: nameCollation,
+          tracks: [],
+        )).tracks.add(track);
       }
     }
 
-    final result = artistsById.values.toList();
+    final result = artistsById.entries
+        .map(
+          (i) => ArtistInfo(
+            id: i.key,
+            name: i.value.name,
+            nameCollation: i.value.nameCollation,
+            searchKey: searchKeyOf([
+              SearchKeyClip(
+                text: i.value.name,
+                sort: i.value.nameCollation.sort,
+              ),
+            ]),
+            tracks: i.value.tracks,
+          ),
+        )
+        .toList();
     return result;
   });
 });
