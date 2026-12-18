@@ -24,6 +24,7 @@ class AlbumInfo {
     required this.albumKey,
     required this.searchKey,
     required this.durationMs,
-    required this.tracks,
-  });
+    // 在构造函数中使列表不可变
+    required List<TrackInfo> tracks,
+  }) : tracks = List.unmodifiable(tracks);
 }
