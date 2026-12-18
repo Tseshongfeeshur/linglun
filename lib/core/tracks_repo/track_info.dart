@@ -48,13 +48,14 @@ class TrackInfo {
   // 库里有、但磁盘上这次没找到：保留记录（以免丢掉 playCount 等数据）并标记。
   final bool removed;
 
-  const new({
+  new({
     required this.sourceKey,
     required this.title,
     required this.titleCollation,
-    required this.artists,
-    required this.artistCollations,
-    required this.artistIds,
+    // 在构造函数中使列表不可变
+    required List<String> artists,
+    required List<Collation> artistCollations,
+    required List<int> artistIds,
     this.album,
     required this.albumCollation,
     this.albumArtist,
@@ -70,5 +71,7 @@ class TrackInfo {
     required this.playCount,
     required this.addTime,
     required this.removed,
-  });
+  }) : artists = List.unmodifiable(artists),
+       artistCollations = List.unmodifiable(artistCollations),
+       artistIds = List.unmodifiable(artistIds);
 }
