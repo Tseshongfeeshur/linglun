@@ -11,7 +11,7 @@ class SourcesRepo {
         return Map.fromEntries(entries);
       });
 
-  Future<void> insert(String uri, bool enabled) async {
+  Future<void> ensureExists(String uri, bool enabled) async {
     await _db
         .into(_db.sources)
         .insert(
@@ -21,9 +21,9 @@ class SourcesRepo {
         );
   }
 
-  Future<void> update(String uri, bool target) async {
+  Future<void> update(String uri, bool enabled) async {
     await (_db.update(_db.sources)..where((tbl) => tbl.uri.equals(uri))).write(
-      SourcesCompanion(enabled: Value(target)),
+      SourcesCompanion(enabled: Value(enabled)),
     );
   }
 

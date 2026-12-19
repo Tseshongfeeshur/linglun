@@ -25,17 +25,18 @@ class _TrackSourcesState extends ConsumerState<Sources> {
   ({String name, String? path}) platformPath = (name: '', path: null);
 
   Future<void> initPlatformPath() async {
-    // 获取
+    // 获取系统音乐目录
     final result = await fileUtils.getPlatformMusicPath();
-    if (!mounted) return;
-    setState(() => platformPath = (name: result.name, path: result.path));
-    final sources = await ref.read(sourcesProvider.future);
 
-    // 若获取到且表中不含，则更新表
-    if (mounted && result.path != null && !sources.containsKey(result.path)) {
-      final sourceRepo = ref.read(sourcesRepoProvider);
-      await sourceRepo.insert(result.path!, false);
+    if (!mounted) return;
+
+    // 更新表，表内已有针对已存在项的忽略行为
+    if (result.path != null) {
+      await ref.read(sourcesRepoProvider).ensureExists(result.path!, false);
     }
+
+    if (!mounted) return;
+    setState(() => platformPath = result);
   }
 
   @override
@@ -68,10 +69,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
           child: sources.when(
             data: (data) => ListView(
               children: [
-                // 拿到路径、有勾选状态（数据库中有记录），同时满足才会显示，
-                // 避免拿到路径但还无勾选状态时回退到 false，导致 UI 和状态不一致
-                if (platformPath.path != null &&
-                    data.containsKey(platformPath.path))
+                if (platformPath.path != null)
                   Column(
                     children: [
                       ListTile(
@@ -130,7 +128,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
                       }
                       return;
                     }
-                    sourceRepo.insert(uri, true);
+                    sourceRepo.ensureExists(uri, true);
                   },
                 ),
                 ...data.entries
