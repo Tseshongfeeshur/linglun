@@ -66,10 +66,7 @@ class _TrackListItem extends StatelessWidget {
       leading: SizedBox(
         width: coverSize,
         height: coverSize,
-        child: ClipOval(
-          clipBehavior: Clip.antiAlias,
-          child: CoverThumbnail(track: track, size: coverSize),
-        ),
+        child: CoverThumbnail(track: track, size: coverSize, circular: true),
       ),
       title: Text(
         track.title,

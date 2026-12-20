@@ -18,7 +18,7 @@ class Cover extends ConsumerWidget {
         aspectRatio: 1,
         child: cover.when(
           data: (data) => data == null
-              ? EmptyCover(removed: track.removed)
+              ? const EmptyCover()
               : Image.memory(
                   data,
                   // 要先判断宽度有界，否则万一无界会抛异常
@@ -32,7 +32,7 @@ class Cover extends ConsumerWidget {
                     return Stack(
                       fit: StackFit.expand,
                       children: [
-                        EmptyCover(removed: track.removed, loading: true),
+                        const EmptyCover(loading: true),
                         child
                             .animate(target: frame != null ? 1 : 0)
                             .fadeIn(
@@ -43,14 +43,14 @@ class Cover extends ConsumerWidget {
                     );
                   },
                   errorBuilder: (context, error, stackTrace) =>
-                      EmptyCover(removed: track.removed),
+                      const EmptyCover(),
                   fit: BoxFit.cover,
                 ),
           error: (error, stack) {
             debugPrintStack(stackTrace: stack, label: error.toString());
-            return EmptyCover(removed: track.removed);
+            return const EmptyCover();
           },
-          loading: () => EmptyCover(removed: track.removed, loading: true),
+          loading: () => const EmptyCover(loading: true),
         ),
       ),
     );

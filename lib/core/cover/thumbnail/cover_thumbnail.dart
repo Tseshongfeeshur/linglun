@@ -8,10 +8,16 @@ import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CoverThumbnail extends ConsumerStatefulWidget {
-  const new({super.key, required this.track, required this.size});
-
   final TrackInfo track;
   final double size;
+  final bool circular;
+
+  const new({
+    super.key,
+    required this.track,
+    required this.size,
+    this.circular = false,
+  });
 
   @override
   ConsumerState<CoverThumbnail> createState() => _CoverThumbnailState();
@@ -60,9 +66,10 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
 
   @override
   Widget build(BuildContext context) {
+    Widget cover;
     switch (coverResult) {
       case ThumbnailFound found:
-        return SizedBox(
+        cover = SizedBox(
           width: widget.size,
           height: widget.size,
           child: Image.file(
@@ -74,7 +81,7 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  EmptyCover(removed: widget.track.removed, loading: true),
+                  const EmptyCover(loading: true),
                   AnimatedOpacity(
                     opacity: frame == null ? 0 : 1,
                     duration: 100.ms,
@@ -83,29 +90,31 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
                 ],
               );
             },
-            errorBuilder: (context, error, stackTrace) =>
-                EmptyCover(removed: widget.track.removed),
+            errorBuilder: (context, error, stackTrace) => const EmptyCover(),
             fit: BoxFit.cover,
-            // 根据移除情况决定透明度
-            color: Colors.white.withValues(
-              alpha: widget.track.removed ? 0.4 : 1,
-            ),
-            colorBlendMode: BlendMode.modulate,
           ),
         );
       case ThumbnailNone() || ThumbnailFailed():
-        return SizedBox(
+        cover = SizedBox(
           width: widget.size,
           height: widget.size,
-          child: EmptyCover(removed: widget.track.removed),
+          child: const EmptyCover(),
         );
 
       case null:
-        return SizedBox(
+        cover = SizedBox(
           width: widget.size,
           height: widget.size,
-          child: EmptyCover(removed: widget.track.removed, loading: true),
+          child: const EmptyCover(loading: true),
         );
     }
+
+    final clippedCover = widget.circular
+        ? ClipOval(clipBehavior: Clip.antiAlias, child: cover)
+        : cover;
+
+    return widget.track.removed
+        ? Opacity(opacity: 0.5, child: clippedCover)
+        : clippedCover;
   }
 }

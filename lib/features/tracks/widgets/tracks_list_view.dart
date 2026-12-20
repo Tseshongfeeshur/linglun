@@ -147,10 +147,7 @@ class _TrackListItem extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
 
     // 封面
-    final cover = ClipOval(
-      clipBehavior: Clip.antiAlias,
-      child: CoverThumbnail(track: track, size: coverSize),
-    );
+    final cover = CoverThumbnail(track: track, size: coverSize, circular: true);
 
     return ListTile(
       tileColor: selected ? scheme.secondaryContainer : null,

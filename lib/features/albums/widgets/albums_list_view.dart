@@ -18,9 +18,12 @@ class AlbumsListView extends StatelessWidget {
       itemBuilder: ((context, index) {
         final album = processedAlbums[index];
         return ListTile(
-          leading: ClipOval(
-            child: CoverThumbnail(track: album.tracks.first, size: 46),
+          leading: CoverThumbnail(
+            track: album.tracks.first,
+            size: 46,
+            circular: true,
           ),
+
           title: Text(
             album.title,
             overflow: TextOverflow.ellipsis,
