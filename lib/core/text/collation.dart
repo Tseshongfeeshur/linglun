@@ -11,12 +11,13 @@ class Collation {
 
   new _withRank({required this.group, required this.sort, required this.rank});
 
-  Collation copyWith({String? group, String? sort, int? rank}) {
+  Collation copyWith({String? group, String? sort}) {
     final nextGroup = group ?? this.group;
     return Collation._withRank(
       group: nextGroup,
       sort: sort ?? this.sort,
-      rank: rank ?? (group != null ? groupRank(nextGroup) : this.rank),
+      // 根据 group 的差异情况重新计算 rank
+      rank: nextGroup != this.group ? groupRank(nextGroup) : rank,
     );
   }
 
