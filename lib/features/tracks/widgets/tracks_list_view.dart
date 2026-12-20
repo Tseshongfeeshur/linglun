@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
-import 'package:linglun/core/text/format_duration.dart';
+import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
@@ -247,7 +247,7 @@ class _TrackListItem extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(right: 20),
               child: Text(
-                formatDuration(track.durationMs),
+                track.duration.toClockString(),
                 style: TextStyle(
                   color: scheme.onSurfaceVariant.withAlpha(removed ? 120 : 255),
                 ),

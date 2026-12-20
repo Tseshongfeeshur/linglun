@@ -1,4 +1,4 @@
-import 'package:linglun/core/text/format_duration.dart';
+import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 
@@ -59,7 +59,7 @@ void showTrackInfoBottomSheet(
                 style: _descStyle(context),
               ),
               TextSpan(text: '\n时长：', style: _headStyle()),
-              TextSpan(text: formatDuration(track.durationMs)),
+              TextSpan(text: track.duration.toClockString()),
               TextSpan(text: '\n播放次数：', style: _headStyle()),
               TextSpan(text: '${track.playCount.toString()} 次'),
               TextSpan(text: '\n扫描时间：', style: _headStyle()),

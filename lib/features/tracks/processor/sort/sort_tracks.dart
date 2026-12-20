@@ -14,7 +14,7 @@ enum TracksSort implements SortOption<TrackInfo> {
   sourceKey('文件路径', Icons.folder_copy, false),
 
   sizeBytes('文件体积', Icons.storage, false),
-  durationMs('时长', Icons.timer, false),
+  duration('时长', Icons.timer, false),
   playCount('播放次数', Icons.play_circle, false),
   addTime('扫描时间', Icons.add, false),
   editTime('编辑时间', Icons.edit, false);
@@ -36,7 +36,7 @@ enum TracksSort implements SortOption<TrackInfo> {
     album => (a, b) => a.albumCollation.compareTo(b.albumCollation),
     sourceKey => (a, b) => a.sourceKey.compareTo(b.sourceKey),
     sizeBytes => (a, b) => a.sizeBytes.compareTo(b.sizeBytes),
-    durationMs => (a, b) => a.durationMs.compareTo(b.durationMs),
+    duration => (a, b) => a.duration.compareTo(b.duration),
     playCount => (a, b) => a.playCount.compareTo(b.playCount),
     addTime => (a, b) => a.addTime.compareTo(b.addTime),
     editTime => (a, b) => a.editTime.compareTo(b.editTime),
@@ -114,9 +114,9 @@ List<TrackInfo> sortTracks(
         (a, b) =>
             compareChain<TrackInfo>(a, b, comparators, sortState.descending),
       );
-    case TracksSort.durationMs:
+    case TracksSort.duration:
       final comparators = [
-        TracksSort.durationMs.comparator,
+        TracksSort.duration.comparator,
         TracksSort.title.comparator,
         TracksSort.album.comparator,
         TracksSort.artists.comparator,

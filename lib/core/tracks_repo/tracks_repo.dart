@@ -117,7 +117,7 @@ class TracksRepo {
                   titleSort: titleCollation.sort,
                   albumId: Value(albumId),
                   sizeBytes: track.sizeBytes,
-                  durationMs: track.durationMs,
+                  durationMs: track.duration.inMilliseconds,
                   editTime: track.editTime,
                   trackGainUpdated: false,
                   playCount: 0,
@@ -146,7 +146,7 @@ class TracksRepo {
               titleSort: Value(titleCollation.sort),
               albumId: Value(albumId),
               sizeBytes: Value(track.sizeBytes),
-              durationMs: Value(track.durationMs),
+              durationMs: Value(track.duration.inMilliseconds),
               editTime: Value(track.editTime),
               trackGainUpdated: const Value(false),
               removed: const Value(false),
@@ -382,7 +382,7 @@ class TracksRepo {
           searchKey: searchKeyOf(searchKeyClips),
 
           sizeBytes: row.sizeBytes,
-          durationMs: row.durationMs,
+          duration: Duration(milliseconds: row.durationMs),
           editTime: row.editTime,
           trackGainUpdated: row.trackGainUpdated,
 

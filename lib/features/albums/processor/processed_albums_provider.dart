@@ -24,9 +24,9 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
       final key = e.key;
       final tracks = e.value;
 
-      var durationMs = 0;
+      var duration = Duration.zero;
       for (final t in tracks) {
-        durationMs += t.durationMs;
+        duration += t.duration;
       }
 
       final first = tracks.first;
@@ -50,7 +50,7 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
           artistCollation: first.albumArtistCollation,
           albumKey: key,
           searchKey: searchKeyOf(searchKeyClips),
-          durationMs: durationMs,
+          duration: duration,
           tracks: tracks,
         ),
       );

@@ -1,6 +1,6 @@
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:linglun/core/text/format_duration.dart';
+import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/text/format_track_count.dart';
 import 'package:linglun/core/tracks_repo/album_info.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
@@ -37,7 +37,7 @@ class AlbumsListView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (context.layout != WindowLayout.phone)
-                Text(formatDuration(album.durationMs)),
+                Text(album.duration.toClockString()),
               SizedBox(
                 width: 56,
                 child: Align(

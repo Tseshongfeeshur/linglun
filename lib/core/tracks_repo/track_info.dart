@@ -36,7 +36,7 @@ class TrackInfo {
 
   // 字节数。平台取不到时可能是 -1（扫描器的"是否未变"判断依赖这个约定）。
   final int sizeBytes;
-  final int durationMs;
+  final Duration duration;
   final DateTime editTime;
   // 是否已把播放增益写回文件标签（库里只存这个标志，不存增益值）。
   final bool trackGainUpdated;
@@ -65,7 +65,7 @@ class TrackInfo {
     required this.fileName,
     required this.searchKey,
     required this.sizeBytes,
-    required this.durationMs,
+    required this.duration,
     required this.editTime,
     required this.trackGainUpdated,
     required this.playCount,

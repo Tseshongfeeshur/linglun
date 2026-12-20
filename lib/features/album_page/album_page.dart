@@ -1,6 +1,6 @@
 import 'package:linglun/core/cover/raw/cover.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
-import 'package:linglun/core/text/format_duration.dart';
+import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/tracks_repo/album_info.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
@@ -74,7 +74,7 @@ class _TrackListItem extends StatelessWidget {
         style: const TextStyle(overflow: TextOverflow.ellipsis),
       ),
       subtitle: ArtistsText(artists: track.artists, removed: track.removed),
-      trailing: Text(formatDuration(track.durationMs)),
+      trailing: Text(track.duration.toClockString()),
     );
   }
 }

@@ -18,7 +18,7 @@ class NewTrackInfo {
 
   // 字节数。平台取不到时可能是 -1（扫描器的"是否未变"判断依赖这个约定）。
   final int sizeBytes;
-  final int durationMs;
+  final Duration duration;
   final DateTime editTime;
 
   new({
@@ -30,7 +30,7 @@ class NewTrackInfo {
     required this.uri,
     required this.fileName,
     required this.sizeBytes,
-    required this.durationMs,
+    required this.duration,
     required this.editTime,
   });
 }

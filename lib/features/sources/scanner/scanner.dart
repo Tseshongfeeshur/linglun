@@ -132,7 +132,7 @@ class Scanner {
           uri: item.uri,
           fileName: item.name,
           sizeBytes: item.sizeBytes,
-          durationMs: tag.durationMs,
+          duration: tag.duration,
           editTime: item.editTime,
         ),
       );

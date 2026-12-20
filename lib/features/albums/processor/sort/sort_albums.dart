@@ -9,7 +9,7 @@ enum AlbumsSort implements SortOption<AlbumInfo> {
   title('专辑标题', Icons.title),
   artist('专辑艺术家', Icons.person),
   trackCount('曲目数量', Icons.playlist_play),
-  durationMs('总时长', Icons.timer);
+  duration('总时长', Icons.timer);
 
   const new(this.label, this.icon);
 
@@ -23,7 +23,7 @@ enum AlbumsSort implements SortOption<AlbumInfo> {
     title => (a, b) => a.titleCollation.compareTo(b.titleCollation),
     artist => (a, b) => a.artistCollation.compareTo(b.artistCollation),
     trackCount => (a, b) => a.tracks.length.compareTo(b.tracks.length),
-    durationMs => (a, b) => a.durationMs.compareTo(b.durationMs),
+    duration => (a, b) => a.duration.compareTo(b.duration),
   };
 
   // /// 返回该专辑在当前排序依据下的分组键。
@@ -75,9 +75,9 @@ List<AlbumInfo> sortAlbums(
         (a, b) =>
             compareChain<AlbumInfo>(a, b, comparators, sortState.descending),
       );
-    case AlbumsSort.durationMs:
+    case AlbumsSort.duration:
       final comparators = [
-        AlbumsSort.durationMs.comparator,
+        AlbumsSort.duration.comparator,
         AlbumsSort.title.comparator,
         AlbumsSort.artist.comparator,
         (AlbumInfo a, AlbumInfo b) => a.albumKey.compareTo(b.albumKey),

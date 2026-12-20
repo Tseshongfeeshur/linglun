@@ -38,7 +38,7 @@ Future<SimpleTag> readSimpleTag(String uri) async {
           //   也影响 Q1：first 安全，但专辑会碎）。回退为空，或回退时按“同目
           //   录+同专辑名”归并。
           : (_readAlbumArtist(file) ?? artists.firstOrNull),
-      durationMs: file.duration.inMilliseconds,
+      duration: file.duration,
     );
   } finally {
     file.close();
