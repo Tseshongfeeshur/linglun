@@ -66,21 +66,47 @@ class TracksRepo {
         candidateAlbums.map((i) => i.albumArtistId).whereType<int>(),
       );
 
-      // TODO: [perf] 为了求“还被引用的 albumId”把 tracks 整行全读出来。用
-      //   selectOnly+distinct，或一条 DELETE ... WHERE id IN (...) AND NOT
-      //   EXISTS (SELECT 1 FROM tracks WHERE album_id = albums.id)；艺术家同
-      //   理。另外 sourceKeys.isIn 在大量选中时有 SQLite 变量个数上限，要分块
-      //   。
-      final stillUsedAlbumIds =
-          (await (_db.select(
-                _db.tracks,
-              )..where((tbl) => tbl.albumId.isIn(albumIdsToCheck))).get())
-              .map((i) => i.albumId)
-              .toSet();
+      final stillUsedAlbumIds = <int>{};
+      // SQLite 绑定变量有上限（常见编译配置下为 999 或 32766），
+      // 留出余量按 500 一批分块，避免参数过多直接报错。
+      final chunkSize = 500;
+
+      final albumIdsToCheckList = albumIdsToCheck.toList();
+      for (var i = 0; i < albumIdsToCheckList.length; i += chunkSize) {
+        final chunk = albumIdsToCheckList.sublist(
+          i,
+          (i + chunkSize).clamp(0, albumIdsToCheckList.length),
+        );
+        // 使用 selectOnly 而不是 select：
+        // - select(_db.tracks) 会把 tracks 整行所有列都查出来并映射成完整 Track 数据类，
+        //   还会受默认查询配置/冗余字段反序列化开销影响；
+        // - selectOnly(_db.tracks) 只搭一个“基于 tracks 的查询框架”，默认不选任何列，
+        //   必须显式调用 addColumns([...]) 指定要返回哪些列，返回类型是 TypedResult（投影行）。
+        //
+        // distinct: true 等价于 SQL 的 SELECT DISTINCT：
+        // 让数据库在结果集层面先去重，减少从 SQLite 传到 Dart 的行数和序列化成本
+        // （即便外层最终放进 Set<int>，在数据库层去重也能省 I/O）。
+        final query = _db.selectOnly(_db.tracks, distinct: true)
+          ..addColumns([_db.tracks.albumId])
+          ..where(_db.tracks.albumId.isIn(chunk));
+        // 执行查询，拿到 List<TypedResult>（每一项是一条投影后的行记录）。
+        final rows = await query.get();
+        for (final row in rows) {
+          // row.read(col) 是 Drift 在 TypedResult 上提供的按列读取方法：
+          // 它根据传入的 GeneratedColumn（这里是 _db.tracks.albumId）从当前行里取出对应值，
+          // 并按列定义做类型转换；因为 SQL 里可能出现 NULL 或外连接空列，返回类型通常是可空（T?）。
+          final id = row.read(_db.tracks.albumId);
+          if (id != null) stillUsedAlbumIds.add(id);
+        }
+      }
+
+      (await (_db.select(
+            _db.tracks,
+          )..where((tbl) => tbl.albumId.isIn(albumIdsToCheck))).get())
+          .map((i) => i.albumId)
+          .toSet();
       // 仍被曲目引用的专辑不能删除，剩下的才是真正的孤儿。
-      final albumIdsToDel = albumIdsToCheck.difference({
-        for (final id in stillUsedAlbumIds) ?id,
-      });
+      final albumIdsToDel = albumIdsToCheck.difference(stillUsedAlbumIds);
       await (_db.delete(
         _db.albums,
       )..where((tbl) => tbl.id.isIn(albumIdsToDel))).go();
