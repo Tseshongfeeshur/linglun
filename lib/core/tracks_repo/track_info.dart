@@ -10,16 +10,14 @@ class TrackInfo {
   final String title;
   final Collation titleCollation;
 
-  // artists 不可空，无艺术家时为空列表。
-  // TODO: 无艺术家时 _loadTracks 塞了一个占位元素 → artists.length !=
-  //   artistCollations.length，两个列表按下标对不上。排序用的“首位艺术家”应单
-  //   独成字段 primaryArtistCollation，让 artistCollations 与 artists 等长，
-  //   `.first` 的隐含约定也就不需要了。
-  // artistCollations 必须非空列表，因为排序依靠 first。
+  // 三个列表等长，均不可为 null
   final List<String> artists;
   final List<Collation> artistCollations;
   // 便于组装艺术家列表
   final List<int> artistIds;
+
+  /// 用于排序
+  final Collation primaryArtistCollation;
 
   final String? album;
   final Collation albumCollation;
@@ -56,6 +54,7 @@ class TrackInfo {
     required List<String> artists,
     required List<Collation> artistCollations,
     required List<int> artistIds,
+    required this.primaryArtistCollation,
     this.album,
     required this.albumCollation,
     this.albumArtist,

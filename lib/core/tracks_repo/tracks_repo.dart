@@ -320,16 +320,14 @@ class TracksRepo {
         var artistIds = trackArtistMap[row.id] ?? [];
 
         final artists = artistIds.map((e) => artistMap[e]!.name).toList();
-        final artistCollations = artistIds.isEmpty
-            ? [collationOfNullable(null)]
-            : artistIds
-                  .map(
-                    (i) => Collation(
-                      group: artistMap[i]!.nameGroup,
-                      sort: artistMap[i]!.nameSort,
-                    ),
-                  )
-                  .toList();
+        final artistCollations = artistIds
+            .map(
+              (i) => Collation(
+                group: artistMap[i]!.nameGroup,
+                sort: artistMap[i]!.nameSort,
+              ),
+            )
+            .toList();
         final album = albumMap[row.albumId];
 
         final searchKeyClips = [
@@ -360,6 +358,9 @@ class TracksRepo {
           artists: artists,
           artistCollations: artistCollations,
           artistIds: artistIds,
+          primaryArtistCollation: artistCollations.isEmpty
+              ? collationOfNullable(null)
+              : artistCollations.first,
 
           album: album?.title,
           albumCollation: album == null

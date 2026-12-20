@@ -30,8 +30,8 @@ enum TracksSort implements SortOption<TrackInfo> {
   @override
   Comparator<TrackInfo> get comparator => switch (this) {
     title => (a, b) => a.titleCollation.compareTo(b.titleCollation),
-    artists => (a, b) => a.artistCollations.first.compareTo(
-      b.artistCollations.first,
+    artists => (a, b) => a.primaryArtistCollation.compareTo(
+      b.primaryArtistCollation,
     ),
     album => (a, b) => a.albumCollation.compareTo(b.albumCollation),
     sourceKey => (a, b) => a.sourceKey.compareTo(b.sourceKey),
@@ -46,8 +46,7 @@ enum TracksSort implements SortOption<TrackInfo> {
   /// 不分组的排序依据返回 null。
   String? groupSource(TrackInfo m) => switch (this) {
     TracksSort.title => m.titleCollation.group,
-    // TODO: [design] `.first` 依赖“列表非空”的隐含约定，见 track_info.dart。
-    TracksSort.artists => m.artistCollations.first.group,
+    TracksSort.artists => m.primaryArtistCollation.group,
     TracksSort.album => m.albumCollation.group,
     _ => null,
   };
