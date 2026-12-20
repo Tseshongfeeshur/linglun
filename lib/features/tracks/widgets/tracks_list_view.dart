@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
-import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/text/format_duration.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
@@ -22,8 +21,9 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 /// 渲染，右侧叠一个字母索引栏；不分组时用普通 ListView。
 class TracksListView extends ConsumerStatefulWidget {
   final List<TrackListItemType> processedTracks;
+  final bool isDense;
 
-  const new({super.key, required this.processedTracks});
+  const new({super.key, required this.processedTracks, required this.isDense});
 
   @override
   ConsumerState<TracksListView> createState() => _TracksListViewState();
@@ -54,7 +54,7 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
                 case TrackListItem trackListItem:
                   return _TrackListItem(
                     track: trackListItem.track,
-                    isDense: context.layout == WindowLayout.phone,
+                    isDense: widget.isDense,
                   );
                 case TrackListGroupHead trackListGroupHead:
                   return _TrackListGroupHead(

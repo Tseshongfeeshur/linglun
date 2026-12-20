@@ -119,7 +119,10 @@ class Tracks extends ConsumerWidget {
                         child: const Text('扫描歌曲'),
                       ),
                     )
-                  : TracksListView(processedTracks: data),
+                  : TracksListView(
+                      processedTracks: data,
+                      isDense: context.layout == WindowLayout.phone,
+                    ),
               error: (error, stack) {
                 debugPrintStack(stackTrace: stack, label: error.toString());
                 return Text(error.toString());
