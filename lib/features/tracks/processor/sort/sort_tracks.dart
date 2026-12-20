@@ -1,12 +1,12 @@
+import 'package:linglun/core/processor/sort/compare_chain.dart';
 import 'package:linglun/core/processor/sort/sort_option.dart';
 import 'package:linglun/core/processor/sort/sort_state.dart';
-import 'package:linglun/core/text/collation_of.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 
 /// 曲库的排序依据。shouldBeGrouped 为 true 的前三项会按首字母分组
 /// （并显示分组头和字母索引栏），其余按数值/路径排序，不分组。
-enum TracksSort implements SortOption {
+enum TracksSort implements SortOption<TrackInfo> {
   title('标题', Icons.title, true),
   artists('艺术家', Icons.person, true),
   album('专辑', Icons.album, true),
@@ -27,6 +27,21 @@ enum TracksSort implements SortOption {
   final IconData icon;
   final bool shouldBeGrouped;
 
+  @override
+  Comparator<TrackInfo> get comparator => switch (this) {
+    title => (a, b) => a.titleCollation.compareTo(b.titleCollation),
+    artists => (a, b) => a.artistCollations.first.compareTo(
+      b.artistCollations.first,
+    ),
+    album => (a, b) => a.albumCollation.compareTo(b.albumCollation),
+    sourceKey => (a, b) => a.sourceKey.compareTo(b.sourceKey),
+    sizeBytes => (a, b) => a.sizeBytes.compareTo(b.sizeBytes),
+    durationMs => (a, b) => a.durationMs.compareTo(b.durationMs),
+    playCount => (a, b) => a.playCount.compareTo(b.playCount),
+    addTime => (a, b) => a.addTime.compareTo(b.addTime),
+    editTime => (a, b) => a.editTime.compareTo(b.editTime),
+  };
+
   /// 返回该曲目在当前排序依据下的分组键（Collation.group），歌手只取第一位。
   /// 不分组的排序依据返回 null。
   String? groupSource(TrackInfo m) => switch (this) {
@@ -45,85 +60,109 @@ List<TrackInfo> sortTracks(
 ) {
   final result = [...list];
 
-  // Dart 的 List.sort 不保证稳定。按艺术家/专辑/播放次数/时长等排序时会有大量相等
-  // 项，它们的相对顺序不确定，重新排序后可能乱跳。加二级、三级键避免此问题。
-  // TODO: [dup] 三个 sort_*.dart 都是“逐级比较，不为 0 就返回”的梯子 → 一个链
-  //   式比较器 helper：compareChain([cmp1, cmp2, ...])。
-  int titleSort(TrackInfo a, TrackInfo b) =>
-      compareCollations(a.titleCollation, b.titleCollation);
-  int artistSort(TrackInfo a, TrackInfo b) =>
-      compareCollations(a.artistCollations.first, b.artistCollations.first);
-  int albumSort(TrackInfo a, TrackInfo b) =>
-      compareCollations(a.albumCollation, b.albumCollation);
-  int sourceKeySort(TrackInfo a, TrackInfo b) =>
-      a.sourceKey.compareTo(b.sourceKey);
-
   switch (sortState.method) {
     case TracksSort.title:
-      result.sort((a, b) {
-        final title = titleSort(a, b);
-        if (title != 0) return title;
-        final artists = artistSort(a, b);
-        if (artists != 0) return artists;
-        final album = albumSort(a, b);
-        if (album != 0) return album;
-        return sourceKeySort(a, b);
-      });
+      final comparators = [
+        TracksSort.title.comparator,
+        TracksSort.album.comparator,
+        TracksSort.artists.comparator,
+        TracksSort.sourceKey.comparator,
+      ];
+      result.sort(
+        (a, b) =>
+            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+      );
     case TracksSort.artists:
-      result.sort((a, b) {
-        final artists = artistSort(a, b);
-        if (artists != 0) return artists;
-        final album = albumSort(a, b);
-        if (album != 0) return album;
-        final title = titleSort(a, b);
-        if (title != 0) return title;
-        return sourceKeySort(a, b);
-      });
+      final comparators = [
+        TracksSort.artists.comparator,
+        TracksSort.title.comparator,
+        TracksSort.album.comparator,
+        TracksSort.sourceKey.comparator,
+      ];
+      result.sort(
+        (a, b) =>
+            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+      );
     case TracksSort.album:
-      result.sort((a, b) {
-        final album = albumSort(a, b);
-        if (album != 0) return album;
-        final artists = artistSort(a, b);
-        if (artists != 0) return artists;
-        final title = titleSort(a, b);
-        if (title != 0) return title;
-        return sourceKeySort(a, b);
-      });
+      final comparators = [
+        TracksSort.album.comparator,
+        TracksSort.title.comparator,
+        TracksSort.artists.comparator,
+        TracksSort.sourceKey.comparator,
+      ];
+      result.sort(
+        (a, b) =>
+            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+      );
 
     case TracksSort.sourceKey:
-      result.sort((a, b) => sourceKeySort(a, b));
+      final comparators = [TracksSort.sourceKey.comparator];
+      result.sort(
+        (a, b) =>
+            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+      );
 
     case TracksSort.sizeBytes:
-      result.sort((a, b) {
-        final sort = a.sizeBytes.compareTo(b.sizeBytes);
-        if (sort != 0) return sort;
-        return sourceKeySort(a, b);
-      });
+      final comparators = [
+        TracksSort.sizeBytes.comparator,
+        TracksSort.title.comparator,
+        TracksSort.album.comparator,
+        TracksSort.artists.comparator,
+        TracksSort.sourceKey.comparator,
+      ];
+      result.sort(
+        (a, b) =>
+            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+      );
     case TracksSort.durationMs:
-      result.sort((a, b) {
-        final sort = a.durationMs.compareTo(b.durationMs);
-        if (sort != 0) return sort;
-        return sourceKeySort(a, b);
-      });
+      final comparators = [
+        TracksSort.durationMs.comparator,
+        TracksSort.title.comparator,
+        TracksSort.album.comparator,
+        TracksSort.artists.comparator,
+        TracksSort.sourceKey.comparator,
+      ];
+      result.sort(
+        (a, b) =>
+            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+      );
     case TracksSort.playCount:
-      result.sort((a, b) {
-        final sort = a.playCount.compareTo(b.playCount);
-        if (sort != 0) return sort;
-        return sourceKeySort(a, b);
-      });
+      final comparators = [
+        TracksSort.playCount.comparator,
+        TracksSort.title.comparator,
+        TracksSort.album.comparator,
+        TracksSort.artists.comparator,
+        TracksSort.sourceKey.comparator,
+      ];
+      result.sort(
+        (a, b) =>
+            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+      );
     case TracksSort.addTime:
-      result.sort((a, b) {
-        final sort = a.addTime.compareTo(b.addTime);
-        if (sort != 0) return sort;
-        return sourceKeySort(a, b);
-      });
+      final comparators = [
+        TracksSort.addTime.comparator,
+        TracksSort.title.comparator,
+        TracksSort.album.comparator,
+        TracksSort.artists.comparator,
+        TracksSort.sourceKey.comparator,
+      ];
+      result.sort(
+        (a, b) =>
+            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+      );
     case TracksSort.editTime:
-      result.sort((a, b) {
-        final sort = a.editTime.compareTo(b.editTime);
-        if (sort != 0) return sort;
-        return sourceKeySort(a, b);
-      });
+      final comparators = [
+        TracksSort.editTime.comparator,
+        TracksSort.title.comparator,
+        TracksSort.album.comparator,
+        TracksSort.artists.comparator,
+        TracksSort.sourceKey.comparator,
+      ];
+      result.sort(
+        (a, b) =>
+            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+      );
   }
 
-  return sortState.descending ? result.reversed.toList() : result;
+  return result;
 }

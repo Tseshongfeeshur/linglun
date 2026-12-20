@@ -19,4 +19,12 @@ class Collation {
       rank: rank ?? (group != null ? groupRank(nextGroup) : this.rank),
     );
   }
+
+  /// 先比分组，再比组内排序键
+  int compareTo(Collation other) {
+    final r = rank.compareTo(other.rank);
+    // String.compareTo 按 UTF-16 码元逐个比较，与语言环境无关；
+    // 大小写和音标已在 collationOf 里统一，所以这里不需要再处理。
+    return r != 0 ? r : sort.compareTo(other.sort);
+  }
 }
