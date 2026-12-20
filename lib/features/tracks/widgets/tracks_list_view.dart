@@ -204,10 +204,6 @@ class _TrackListItem extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
           color: (selected ? scheme.onSecondaryContainer : scheme.onSurface)
               .withAlpha(removed ? 120 : 255),
-          decoration: removed ? TextDecoration.lineThrough : null,
-          decorationColor:
-              (selected ? scheme.onSecondaryContainer : scheme.onSurface)
-                  .withAlpha(160),
         ),
       ),
       subtitle: Row(
@@ -225,14 +221,18 @@ class _TrackListItem extends ConsumerWidget {
                       text: ' · ',
                       style: TextStyle(
                         fontSize: 13,
-                        color: scheme.onSurface.withAlpha(removed ? 60 : 120),
+                        color: scheme.onSurfaceVariant.withAlpha(
+                          removed ? 80 : 140,
+                        ),
                       ),
                     ),
                     TextSpan(
                       text: track.album,
                       style: TextStyle(
                         fontSize: 13,
-                        color: scheme.onSurfaceVariant,
+                        color: scheme.onSurfaceVariant.withAlpha(
+                          removed ? 120 : 255,
+                        ),
                       ),
                     ),
                   ],
@@ -249,7 +249,12 @@ class _TrackListItem extends ConsumerWidget {
           if (!isDense)
             Padding(
               padding: const EdgeInsets.only(right: 20),
-              child: Text(formatDuration(track.durationMs)),
+              child: Text(
+                formatDuration(track.durationMs),
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant.withAlpha(removed ? 120 : 255),
+                ),
+              ),
             ),
           IconButton(
             onPressed: () => showTrackInfoBottomSheet(context, track),

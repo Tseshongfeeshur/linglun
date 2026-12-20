@@ -11,9 +11,6 @@ class ArtistsText extends StatelessWidget {
       fontSize: 13,
       color: Theme.of(context).colorScheme.onSurfaceVariant
           .withAlpha(removed ? 120 : 255),
-      decoration: removed ? TextDecoration.lineThrough : null,
-      decorationColor: Theme.of(context).colorScheme.onSurfaceVariant
-          .withAlpha(160),
       overflow: TextOverflow.ellipsis,
     );
     return artists.isEmpty
@@ -32,7 +29,7 @@ class ArtistsText extends StatelessWidget {
                           text: ' / ',
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface
-                                .withAlpha(removed ? 60 : 120),
+                                .withAlpha(removed ? 80 : 140),
                           ),
                         ),
                       TextSpan(text: artists[i]),
