@@ -6,6 +6,7 @@ import 'package:linglun/core/text/collation.dart';
 import 'package:linglun/core/tracks_repo/new_track_info.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/text/collation_of.dart';
+import 'package:rxdart/rxdart.dart';
 
 /// 曲目数据的统一访问入口。
 ///
@@ -493,16 +494,22 @@ class TracksRepo {
   }
 
   /// 监听曲目及其关联表的任意变化，并重新组装领域模型。
-  // TODO: [design] `SELECT 1` + readsFrom 是借 customSelect 订阅表变化的 hack
-  //   ，每次还白跑一条 SQL；可查 drift 文档里的
-  //   tableUpdates(TableUpdateQuery.onAllTables(...)) 明确表达。asyncMap 会把
-  //   重载排队：变化连发时每次都全量重载，改成 debounce / 只保留最新一次（
-  //   rxdart switchMap）。
-  Stream<List<TrackInfo>> watchTracks() => _db
-      .customSelect(
-        'SELECT 1',
-        readsFrom: {_db.tracks, _db.artists, _db.albums, _db.trackArtists},
-      )
-      .watch()
-      .asyncMap((_) => _loadTracks());
+  Stream<List<TrackInfo>> watchTracks() {
+    final updates = _db
+        .tableUpdates(
+          TableUpdateQuery.onAllTables([
+            _db.tracks,
+            _db.artists,
+            _db.albums,
+            _db.trackArtists,
+          ]),
+        )
+        // 防抖
+        .debounceTime(const Duration(milliseconds: 16))
+        // 只保留最新结果
+        .switchMap((_) => Stream.fromFuture(_loadTracks()));
+
+    // 首次订阅默认不发事件，但首屏仍要显示，因此补上首次完整曲库
+    return Rx.concat([Stream.fromFuture(_loadTracks()), updates]);
+  }
 }
