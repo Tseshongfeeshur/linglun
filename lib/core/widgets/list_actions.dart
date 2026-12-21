@@ -42,10 +42,14 @@ class _ListActionsState<T extends SortOption>
 
   // 展开条件：有焦点，或已输入文字（有文字时即使失焦也保持展开，
   // 提示"当前列表正在被过滤"）。
-  void updateExtendedState() => setState(
-    () => isSearchBarExtended =
-        searchBarFocusNode.hasFocus || searchBarController.text.isNotEmpty,
-  );
+  void updateExtendedState() {
+    final extended =
+        searchBarFocusNode.hasFocus || searchBarController.text.isNotEmpty;
+    // 状态变化才重建
+    if (isSearchBarExtended != extended) {
+      setState(() => isSearchBarExtended = extended);
+    }
+  }
 
   @override
   void initState() {
