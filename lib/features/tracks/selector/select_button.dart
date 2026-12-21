@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
+import 'package:linglun/core/widgets/show_confirm_dialog.dart';
 import 'package:linglun/core/widgets/show_loading_hinter_dialog.dart';
 import 'package:linglun/core/widgets/show_snack_bar.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
@@ -99,83 +100,37 @@ class SelectButton extends ConsumerWidget {
                 icon: Icons.remove_circle,
                 label: '删除条目',
                 onTap: () async {
-                  showDialog(
-                    context: context,
-                    builder: (context) => Dialog(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 360),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 16,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 12,
-                            children: [
-                              Text(
-                                '删除所选条目',
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                              const SizedBox(
-                                width: 800,
-                                child: Text(
-                                  '该操作会删除所选曲目的数据，包括歌曲信息、播放次数等，但不会删除曲目文件。下次扫描时，若该曲目仍位于选中的歌曲来源内，则将重新出现。一定要删除吗？',
-                                ),
-                              ),
-                              Row(
-                                spacing: 12,
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  OutlinedButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text('再想想'),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () async {
-                                      final selected = ref
-                                          .read(selectProvider)
-                                          .selected;
-                                      final repo = ref.read(tracksRepoProvider);
-                                      try {
-                                        showLoadingHinterDialog(context);
-                                        await repo.delete(selected.toList());
-                                      } catch (error, stack) {
-                                        debugPrintStack(
-                                          stackTrace: stack,
-                                          label: error.toString(),
-                                        );
-                                        if (context.mounted) {
-                                          Navigator.pop(context);
-                                          Navigator.pop(context);
-                                          showSnackBar(
-                                            context,
-                                            Icons.error,
-                                            error.toString(),
-                                          );
-                                        }
-                                      } finally {
-                                        if (context.mounted) {
-                                          Navigator.pop(context);
-                                        }
-                                      }
-                                      // 若成功则关闭对话框，退出多选
-                                      if (context.mounted) {
-                                        Navigator.pop(context);
-                                      }
-                                      ref.read(selectProvider.notifier).exit();
-                                    },
-                                    child: const Text('确定'),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  final confirm = await showConfirmDialog(
+                    context,
+                    '删除所选条目',
+                    '该操作会删除所选曲目的数据，包括歌曲信息、播放次数等，但不会删除曲目文件。下次扫描时，若该曲目仍位于选中的歌曲来源内，则将重新出现。一定要删除吗？',
                   );
+
+                  if (confirm) {
+                    final selected = ref.read(selectProvider).selected;
+                    final repo = ref.read(tracksRepoProvider);
+                    try {
+                      if (context.mounted) {
+                        showLoadingHinterDialog(context);
+                      }
+                      await repo.delete(selected.toList());
+                    } catch (error, stack) {
+                      debugPrintStack(
+                        stackTrace: stack,
+                        label: error.toString(),
+                      );
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                        showSnackBar(context, Icons.error, error.toString());
+                      }
+                    } finally {
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                      // 若成功则退出多选
+                      ref.read(selectProvider.notifier).exit();
+                    }
+                  }
                 },
               ),
               _buildItem(
