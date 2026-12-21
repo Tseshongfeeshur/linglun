@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:linglun/core/database/tables/library/artists.dart';
 import 'package:linglun/core/database/tables/library/tracks.dart';
 
+@TableIndex(name: 'track_artists_artist_id', columns: {#artistId})
 class TrackArtists extends Table {
   IntColumn get trackId =>
       integer().references(Tracks, #id, onDelete: KeyAction.cascade)();

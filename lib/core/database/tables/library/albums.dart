@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:linglun/core/database/tables/library/artists.dart';
 
+@TableIndex(name: 'albums_album_artist_id', columns: {#albumArtistId})
 class Albums extends Table {
   // ====== 标识 ======
   IntColumn get id => integer().autoIncrement()();
