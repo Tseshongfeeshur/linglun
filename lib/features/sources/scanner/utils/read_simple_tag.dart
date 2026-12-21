@@ -28,16 +28,8 @@ Future<SimpleTag> readSimpleTag(String uri) async {
       artists: artists,
       album: file.album.isEmpty ? null : file.album,
       // 如果专辑字段空，直接丢弃专辑艺术家；
-      // 否则使用文件内专辑艺术家标签，若无则使用首位艺术家。
-      albumArtist: file.album.isEmpty
-          ? null
-          // FIXME: [design] 没有 ALBUMARTIST 标签时回退到“首位艺术家”。
-          //   albumKey = 专辑名\0专辑艺术家，所以没有该标签的合辑/每首艺术家
-          //   不同的专辑会被拆成 N 个只有 1 首歌的“专辑”；同一专辑里个别曲目
-          //   首位艺术家写法不同（feat.）也会分裂。这是很常见的真实曲库问题（
-          //   也影响 Q1：first 安全，但专辑会碎）。回退为空，或回退时按“同目
-          //   录+同专辑名”归并。
-          : (_readAlbumArtist(file) ?? artists.firstOrNull),
+      // 否则使用文件内专辑艺术家标签，若无则空。
+      albumArtist: file.album.isEmpty ? null : (_readAlbumArtist(file)),
       duration: file.duration,
     );
   } finally {
