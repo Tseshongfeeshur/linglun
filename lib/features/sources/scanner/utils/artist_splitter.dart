@@ -44,26 +44,27 @@ const List<String> _protectedArtistNames = [
 class ArtistSplitter {
   new({
     required List<String> protectedNames,
-    List<String> separators = const [
-      '、',
-      '/',
-      '&',
-      ';',
-      '；',
-      // FIXME: [bug] 分隔符是纯子串匹配且区分大小写：含“ft.”的词（如 “Daft.”
-      //   ）会被从中间切开；“Feat.”“FEAT.” 不识别。feat./ft. 用 \b +
-      //   caseSensitive: false 单独成词匹配。
-      'feat.',
-      'ft.',
-      ',',
-    ],
-  }) : _separatorPattern = RegExp(separators.map(RegExp.escape).join('|')),
+    List<String> separators = const ['、', '/', '&', ';', '；', ','],
+    // feat./ft. 单独成词匹配
+    List<String> featuringSeparators = const ['feat.', 'ft.'],
+  }) : _separatorPattern = separators.isEmpty
+           ? null
+           : RegExp(separators.map(RegExp.escape).join('|')),
+       _featuringPattern = featuringSeparators.isEmpty
+           ? null
+           : RegExp(
+               featuringSeparators
+                   .map((separator) => r'\b' + RegExp.escape(separator))
+                   .join('|'),
+               caseSensitive: false,
+             ),
        _protectedPattern = _buildProtectedPattern(protectedNames),
        _canonicalByKey = {
          for (final name in protectedNames) _toKey(name): name.trim(),
        };
 
-  final RegExp _separatorPattern;
+  final RegExp? _separatorPattern;
+  final RegExp? _featuringPattern;
   final RegExp? _protectedPattern; // 保护表为空时为 null
   final Map<String, String> _canonicalByKey; // 归一化后的 key -> 规范名称
 
@@ -94,8 +95,12 @@ class ArtistSplitter {
   /// 拆分只在扫描时做一次，结果存进 TrackInfo.artists，所以修改保护名单
   /// 对已入库的曲目不生效。
   List<String> split(String raw) {
+    final hasSeparator =
+        (_separatorPattern?.hasMatch(raw) ?? false) ||
+        (_featuringPattern?.hasMatch(raw) ?? false);
+
     // 没有分隔符就不跑正则
-    if (!_separatorPattern.hasMatch(raw)) {
+    if (!hasSeparator) {
       final single = raw.trim();
       return single.isEmpty ? <String>[] : [single];
     }
@@ -116,9 +121,21 @@ class ArtistSplitter {
   }
 
   void _addSplitParts(String segment, List<String> out) {
-    for (final part in segment.split(_separatorPattern)) {
+    Iterable<String> parts = [segment];
+
+    final separatorPattern = _separatorPattern;
+    if (separatorPattern != null) {
+      parts = parts.expand((part) => part.split(separatorPattern));
+    }
+
+    final featuringPattern = _featuringPattern;
+    if (featuringPattern != null) {
+      parts = parts.expand((part) => part.split(featuringPattern));
+    }
+
+    for (final part in parts) {
       final name = part.trim();
-      if (name.isNotEmpty) out.add(name); // 过滤多余分隔符产生的空串
+      if (name.isNotEmpty) out.add(name); //过滤多余空格符产生的空串
     }
   }
 }
