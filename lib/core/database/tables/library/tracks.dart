@@ -23,8 +23,6 @@ class Tracks extends Table {
   TextColumn get titleSort => text()();
 
   // ====== 专辑 ======
-  // TODO: [perf] 缺索引：delete()/孤儿清理都按 albumId 查 tracks（全表扫描）
-  //   。@TableIndex(name: 'tracks_album_id', columns: {#albumId})。
   IntColumn get albumId => integer().nullable().references(Albums, #id)();
 
   // ====== 详细信息 ======
