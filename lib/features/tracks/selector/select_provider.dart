@@ -11,57 +11,59 @@ class _SelectNotifier extends Notifier<SelectState> {
 
   void start() => state = SelectState(selecting: true, selected: {});
 
-  void select(List<String> sourceKeys) {
+  void select(Iterable<String> sourceKeys) {
     state = state.copyWith(selected: {...state.selected, ...sourceKeys});
   }
 
-  // TODO: [dup] selectAll/removeAll/invertSelection 以及 select_button 里“选
-  //   中已移除项”都各写一遍 `whereType<TrackListItem>().map(sourceKey)` → 一
-  //   个 _visibleKeys getter。
   void selectAll() {
-    final tracks = ref.read(processedTracksProvider);
-    tracks.whenData(
-      (data) => select(
-        data.whereType<TrackListItem>().map((i) => i.track.sourceKey).toList(),
-      ),
-    );
+    select(_visibleKeys);
   }
 
-  void remove(List<String> sourceKeys) {
-    var selected = Set<String>.from(state.selected);
-    selected.removeAll(sourceKeys);
+  void remove(Iterable<String> sourceKeys) {
+    final selected = Set<String>.from(state.selected)..removeAll(sourceKeys);
     state = state.copyWith(selected: selected);
   }
 
   void removeAll() {
-    final tracks = ref.read(processedTracksProvider);
-    tracks.whenData(
-      (data) => remove(
-        data.whereType<TrackListItem>().map((i) => i.track.sourceKey).toList(),
-      ),
-    );
+    remove(_visibleKeys);
   }
 
   void invertSelection() {
+    final visibleKeys = _visibleKeys;
+    // 不可见的已选项（已选 − 可见）
+    final hiddenSelected = Set<String>.from(state.selected)
+      ..removeAll(visibleKeys);
+
+    // 可见的未选项（可见 − 已选）
+    final visibleUnselected = visibleKeys..removeAll(state.selected);
+
+    state = state.copyWith(selected: {...hiddenSelected, ...visibleUnselected});
+  }
+
+  /// 当前处理结果中显示的曲目。
+  ///
+  /// processedTracksProvider 还没有数据时，视为空集合。
+  Iterable<TrackListItem> get _visibleItems {
     final tracks = ref.read(processedTracksProvider);
-    tracks.whenData((data) {
-      final processed = data
-          .whereType<TrackListItem>()
-          .map((i) => i.track.sourceKey)
-          .toSet();
 
-      // 不可见的已选项（已选 − 可见）
-      final hiddenSelected = Set<String>.from(state.selected)
-        ..removeAll(processed);
+    return tracks.maybeWhen(
+      data: (data) => data.whereType<TrackListItem>(),
+      orElse: () => const <TrackListItem>[],
+    );
+  }
 
-      // 可见的未选项（可见 − 已选）
-      final visibleUnselected = Set<String>.from(processed)
-        ..removeAll(state.selected);
+  /// 当前可见曲目的 sourceKey。
+  Set<String> get _visibleKeys =>
+      _visibleItems.map((item) => item.track.sourceKey).toSet();
 
-      state = state.copyWith(
-        selected: {...hiddenSelected, ...visibleUnselected},
-      );
-    });
+  /// 选中当前可见且已被移除的曲目。
+  void selectVisibleRemoved() {
+    select(
+      _visibleItems
+          .where((item) => item.track.removed)
+          .map((item) => item.track.sourceKey)
+          .toList(),
+    );
   }
 
   void exit() {

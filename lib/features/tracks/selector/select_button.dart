@@ -4,8 +4,6 @@ import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/core/widgets/show_confirm_dialog.dart';
 import 'package:linglun/core/widgets/show_loading_hinter_dialog.dart';
 import 'package:linglun/core/widgets/show_snack_bar.dart';
-import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
-import 'package:linglun/features/tracks/processor/processed_tracks_provider.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,17 +73,8 @@ class SelectButton extends ConsumerWidget {
                 context: context,
                 icon: Icons.done,
                 label: '选中可见的曾被移除项',
-                onTap: () {
-                  final tracks = ref.read(processedTracksProvider);
-                  tracks.whenData((data) {
-                    final toSelect = data
-                        .whereType<TrackListItem>()
-                        .where((i) => i.track.removed)
-                        .map((i) => i.track.sourceKey)
-                        .toList();
-                    ref.read(selectProvider.notifier).select(toSelect);
-                  });
-                },
+                onTap: () =>
+                    ref.read(selectProvider.notifier).selectVisibleRemoved(),
               ),
               const PopupMenuDivider(),
               _buildItem(
