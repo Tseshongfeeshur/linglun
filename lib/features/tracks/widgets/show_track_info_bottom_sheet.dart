@@ -48,7 +48,6 @@ void showTrackInfoBottomSheet(
               ),
               TextSpan(text: '\n路径：', style: _headStyle()),
               TextSpan(text: track.uri),
-              // TODO: sizeBytes 可能是 -1（平台未知），会显示成 "-0.00 MiB"。
               TextSpan(text: '\n文件体积：', style: _headStyle()),
               TextSpan(
                 text:
