@@ -725,14 +725,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.5.0"
-  rxdart:
-    dependency: "direct main"
-    description:
-      name: rxdart
-      sha256: "5c3004a4a8dbb94bd4bf5412a4def4acdaa12e12f269737a5751369e12d1a962"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.28.0"
   saf_util:
     dependency: "direct main"
     description:
@@ -917,11 +909,12 @@ packages:
   system_theme:
     dependency: "direct main"
     description:
-      name: system_theme
-      sha256: "625f1ce431283fb45d1860d0340a956ad905d367d15d28feba4410423740d68d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.3.1"
+      path: system_theme
+      ref: HEAD
+      resolved-ref: "4f6587cdfb215285490b14d97a9bbb5d0435641f"
+      url: "https://github.com/bdlukaa/system_theme"
+    source: git
+    version: "3.3.0"
   system_theme_web:
     dependency: transitive
     description:
