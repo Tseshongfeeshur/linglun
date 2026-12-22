@@ -22,16 +22,16 @@ class TracksRepo {
     int artistId;
 
     final artist = await (_db.select(
-      _db.artists,
+      _db.artistsTable,
     )..where((tbl) => tbl.name.equals(name))).getSingleOrNull();
     // 若还没有该艺术家
     if (artist == null) {
       final collation = collationOf(name);
 
       final newArtist = await _db
-          .into(_db.artists)
+          .into(_db.artistsTable)
           .insert(
-            ArtistsCompanion.insert(
+            ArtistsTableCompanion.insert(
               name: name,
               nameGroup: collation.group,
               nameSort: collation.sort,
@@ -61,7 +61,7 @@ class TracksRepo {
       // 先读取候选专辑的专辑艺术家。即使专辑随后被删除，
       // 这些艺术家也可能因此失去最后一个引用。
       final candidateAlbums = await (_db.select(
-        _db.albums,
+        _db.albumsTable,
       )..where((tbl) => tbl.id.isIn(candidateAlbumIds))).get();
 
       artistIdsToCheck.addAll(
@@ -80,24 +80,24 @@ class TracksRepo {
           (i + chunkSize).clamp(0, albumIdsToCheckList.length),
         );
         // 使用 selectOnly 而不是 select：
-        // - select(_db.tracks) 会把 tracks 整行所有列都查出来并映射成完整 Track 数据类，
+        // - select(_db.tracksTable) 会把 tracks 整行所有列都查出来并映射成完整 Track 数据类，
         //   还会受默认查询配置/冗余字段反序列化开销影响；
-        // - selectOnly(_db.tracks) 只搭一个“基于 tracks 的查询框架”，默认不选任何列，
+        // - selectOnly(_db.tracksTable) 只搭一个“基于 tracks 的查询框架”，默认不选任何列，
         //   必须显式调用 addColumns([...]) 指定要返回哪些列，返回类型是 TypedResult（投影行）。
         //
         // distinct: true 等价于 SQL 的 SELECT DISTINCT：
         // 让数据库在结果集层面先去重，减少从 SQLite 传到 Dart 的行数和序列化成本
         // （即便外层最终放进 Set<int>，在数据库层去重也能省 I/O）。
-        final query = _db.selectOnly(_db.tracks, distinct: true)
-          ..addColumns([_db.tracks.albumId])
-          ..where(_db.tracks.albumId.isIn(chunk));
+        final query = _db.selectOnly(_db.tracksTable, distinct: true)
+          ..addColumns([_db.tracksTable.albumId])
+          ..where(_db.tracksTable.albumId.isIn(chunk));
         // 执行查询，拿到 List<TypedResult>（每一项是一条投影后的行记录）。
         final rows = await query.get();
         for (final row in rows) {
           // row.read(col) 是 Drift 在 TypedResult 上提供的按列读取方法：
-          // 它根据传入的 GeneratedColumn（这里是 _db.tracks.albumId）从当前行里取出对应值，
+          // 它根据传入的 GeneratedColumn（这里是 _db.tracksTable.albumId）从当前行里取出对应值，
           // 并按列定义做类型转换；因为 SQL 里可能出现 NULL 或外连接空列，返回类型通常是可空（T?）。
-          final id = row.read(_db.tracks.albumId);
+          final id = row.read(_db.tracksTable.albumId);
           if (id != null) stillUsedAlbumIds.add(id);
         }
       }
@@ -105,7 +105,7 @@ class TracksRepo {
       // 仍被曲目引用的专辑不能删除，剩下的才是真正的孤儿。
       final albumIdsToDel = albumIdsToCheck.difference(stillUsedAlbumIds);
       await (_db.delete(
-        _db.albums,
+        _db.albumsTable,
       )..where((tbl) => tbl.id.isIn(albumIdsToDel))).go();
     }
 
@@ -114,12 +114,12 @@ class TracksRepo {
     if (artistIdsToCheck.isNotEmpty) {
       final stillUsedArtistIds =
           (await (_db.select(
-                _db.trackArtists,
+                _db.trackArtistsTable,
               )..where((tbl) => tbl.artistId.isIn(artistIdsToCheck))).get())
               .map((i) => i.artistId)
               .toSet();
       final stillUsedAlbumArtistIds =
-          (await (_db.select(_db.albums)
+          (await (_db.select(_db.albumsTable)
                     ..where((tbl) => tbl.albumArtistId.isIn(artistIdsToCheck)))
                   .get())
               .map((i) => i.albumArtistId)
@@ -131,7 +131,7 @@ class TracksRepo {
         for (final id in stillUsedAlbumArtistIds) ?id,
       });
       await (_db.delete(
-        _db.artists,
+        _db.artistsTable,
       )..where((tbl) => tbl.id.isIn(artistIdsToDel))).go();
     }
   }
@@ -184,7 +184,7 @@ class TracksRepo {
               '${parsedTrack.album}\u0000${parsedTrack.albumArtist ?? ''}';
 
           final existingAlbum = await (_db.select(
-            _db.albums,
+            _db.albumsTable,
           )..where((tbl) => tbl.albumKey.equals(albumKey))).getSingleOrNull();
 
           if (existingAlbum == null) {
@@ -192,9 +192,9 @@ class TracksRepo {
             final albumCollation = collationOf(album);
 
             albumId = await _db
-                .into(_db.albums)
+                .into(_db.albumsTable)
                 .insert(
-                  AlbumsCompanion.insert(
+                  AlbumsTableCompanion.insert(
                     albumArtistId: Value(albumArtistId),
                     albumKey: albumKey,
                     title: album,
@@ -209,7 +209,7 @@ class TracksRepo {
 
         // 查找同一个 sourceKey 对应的旧曲目。
         final existingTrack =
-            await (_db.select(_db.tracks)
+            await (_db.select(_db.tracksTable)
                   ..where((tbl) => tbl.sourceKey.equals(parsedTrack.sourceKey)))
                 .getSingleOrNull();
 
@@ -220,9 +220,9 @@ class TracksRepo {
           // 没有旧记录，说明这是第一次加入曲库。
           // 第一次发现这首曲目，创建新的曲目记录。
           trackId = await _db
-              .into(_db.tracks)
+              .into(_db.tracksTable)
               .insert(
-                TracksCompanion.insert(
+                TracksTableCompanion.insert(
                   uri: parsedTrack.uri,
                   sourceKey: parsedTrack.sourceKey,
                   fileName: parsedTrack.fileName,
@@ -242,9 +242,9 @@ class TracksRepo {
         } else {
           // 重新解析后更新曲目元数据，但保留播放次数和首次入库时间。
           await (_db.update(
-            _db.tracks,
+            _db.tracksTable,
           )..where((tbl) => tbl.id.equals(existingTrack.id))).write(
-            TracksCompanion(
+            TracksTableCompanion(
               uri: Value(parsedTrack.uri),
               sourceKey: Value(parsedTrack.sourceKey),
               fileName: Value(parsedTrack.fileName),
@@ -270,7 +270,7 @@ class TracksRepo {
 
         // 读取这首曲目原有的艺术家关联，稍后与新解析结果比较。
         final existingArtistRows =
-            await ((_db.select(_db.trackArtists)
+            await ((_db.select(_db.trackArtistsTable)
                     ..where((tbl) => tbl.trackId.equals(trackId)))
                   ..orderBy([(tbl) => OrderingTerm.asc(tbl.position)]))
                 .get();
@@ -287,15 +287,15 @@ class TracksRepo {
         if (!listEquals(existingArtistIds, artistIds)) {
           // 删除旧的曲目-艺术家关系。
           for (final row in existingArtistRows) {
-            await _db.delete(_db.trackArtists).delete(row);
+            await _db.delete(_db.trackArtistsTable).delete(row);
           }
 
           // 按当前顺序插入新的曲目-艺术家关系。
           for (var i = 0; i < artistIds.length; i++) {
             await _db
-                .into(_db.trackArtists)
+                .into(_db.trackArtistsTable)
                 .insert(
-                  TrackArtistsCompanion.insert(
+                  TrackArtistsTableCompanion.insert(
                     trackId: trackId,
                     artistId: artistIds[i],
                     position: i,
@@ -312,14 +312,14 @@ class TracksRepo {
         final uri = pair.value;
 
         final old = await (_db.select(
-          _db.tracks,
+          _db.tracksTable,
         )..where((tbl) => tbl.sourceKey.equals(sourceKey))).getSingleOrNull();
 
         if (old != null) {
           await (_db.update(
-            _db.tracks,
+            _db.tracksTable,
           )..where((tbl) => tbl.id.equals(old.id))).write(
-            TracksCompanion(uri: Value(uri), removed: const Value(false)),
+            TracksTableCompanion(uri: Value(uri), removed: const Value(false)),
           );
         }
       }
@@ -328,12 +328,13 @@ class TracksRepo {
       // 保留记录可以继续保存播放次数等历史数据。
       for (final sourceKey in missedSourceKeys) {
         final old = await (_db.select(
-          _db.tracks,
+          _db.tracksTable,
         )..where((tbl) => tbl.sourceKey.equals(sourceKey))).getSingleOrNull();
 
         if (old != null) {
-          await (_db.update(_db.tracks)..where((tbl) => tbl.id.equals(old.id)))
-              .write(const TracksCompanion(removed: Value(true)));
+          await (_db.update(_db.tracksTable)
+                ..where((tbl) => tbl.id.equals(old.id)))
+              .write(const TracksTableCompanion(removed: Value(true)));
         }
       }
 
@@ -349,7 +350,7 @@ class TracksRepo {
     if (sourceKeys.isEmpty) return;
     await _db.transaction(() async {
       final trackRows = await (_db.select(
-        _db.tracks,
+        _db.tracksTable,
       )..where((tbl) => tbl.sourceKey.isIn(sourceKeys))).get();
       // 目标曲目及其数据库 ID。
       final trackIds = trackRows.map((i) => i.id).toList();
@@ -357,10 +358,10 @@ class TracksRepo {
       final candidateAlbumIds = {for (final i in trackRows) ?i.albumId};
 
       final artistRows = await (_db.select(
-        _db.trackArtists,
+        _db.trackArtistsTable,
       )..where((tbl) => tbl.trackId.isIn(trackIds))).get();
       final albumRows = await (_db.select(
-        _db.albums,
+        _db.albumsTable,
       )..where((tbl) => tbl.id.isIn(candidateAlbumIds))).get();
       // 删除曲目后可能失去引用的艺术家。包括曲目艺术家和专辑艺术家。
       final candidateArtistIds = {
@@ -370,7 +371,7 @@ class TracksRepo {
 
       // 先删除曲目。trackArtists 是否级联删除取决于数据库外键定义。
       await (_db.delete(
-        _db.tracks,
+        _db.tracksTable,
       )..where((tbl) => tbl.sourceKey.isIn(sourceKeys))).go();
 
       // 清理孤儿
@@ -382,9 +383,9 @@ class TracksRepo {
   Future<List<TrackInfo>> _loadTracks() async {
     return await _db.transaction(() async {
       // 在同一个事务中读取所有相关表，保证组装过程使用一致快照。
-      final trackRows = await _db.select(_db.tracks).get();
+      final trackRows = await _db.select(_db.tracksTable).get();
 
-      final artistRows = await _db.select(_db.artists).get();
+      final artistRows = await _db.select(_db.artistsTable).get();
       // TODO: [perf] 全量读 4 张表 + 每首曲目建对象 + searchKeyOf，全在 UI
       //   isolate 上，任何一张表变动（将来包括 playCount+1）都整个重来。先量一
       //   下耗时（Stopwatch），再决定拆“静态库数据/易变用户数据”或放 isolate。
@@ -395,11 +396,11 @@ class TracksRepo {
         artistRows.map((e) => MapEntry(e.id, e)),
       );
 
-      final albumRows = await _db.select(_db.albums).get();
+      final albumRows = await _db.select(_db.albumsTable).get();
       final albumMap = Map.fromEntries(albumRows.map((e) => MapEntry(e.id, e)));
 
       final trackArtistRows = await (_db.select(
-        _db.trackArtists,
+        _db.trackArtistsTable,
       )..orderBy([(tbl) => OrderingTerm.asc(tbl.position)])).get();
       // trackId → 按 position 排序后的 artistId 列表。
       var artistIdsByTrackId = <int, List<int>>{};
@@ -523,10 +524,10 @@ class TracksRepo {
       subscription = _db
           .tableUpdates(
             TableUpdateQuery.onAllTables([
-              _db.tracks,
-              _db.artists,
-              _db.albums,
-              _db.trackArtists,
+              _db.tracksTable,
+              _db.artistsTable,
+              _db.albumsTable,
+              _db.trackArtistsTable,
             ]),
           )
           .listen((_) => reload(), onError: controller.addError);
