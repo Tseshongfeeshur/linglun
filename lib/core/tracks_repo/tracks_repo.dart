@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:linglun/core/database/database.dart';
 import 'package:linglun/core/processor/search/search_key_of.dart';
 import 'package:linglun/core/text/collation.dart';
-import 'package:linglun/core/tracks_repo/new_track_info.dart';
-import 'package:linglun/core/tracks_repo/track_info.dart';
+import 'package:linglun/core/tracks_repo/models/new_track_info.dart';
+import 'package:linglun/core/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/text/collation_of.dart';
 
 /// 曲目数据的统一访问入口。

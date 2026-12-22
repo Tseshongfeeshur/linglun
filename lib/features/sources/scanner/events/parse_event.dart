@@ -1,4 +1,4 @@
-import 'package:linglun/core/tracks_repo/new_track_info.dart';
+import 'package:linglun/core/tracks_repo/models/new_track_info.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 
 // ===== 解析阶段（读标签，较慢）的事件 =====

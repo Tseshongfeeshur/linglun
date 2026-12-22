@@ -2,7 +2,7 @@ import 'package:linglun/core/processor/sort/compare_chain.dart';
 import 'package:linglun/core/processor/sort/sort_option.dart';
 import 'package:linglun/core/processor/sort/sort_state.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:linglun/core/tracks_repo/track_info.dart';
+import 'package:linglun/core/tracks_repo/models/track_info.dart';
 
 /// 曲库的排序依据。shouldBeGrouped 为 true 的前三项会按首字母分组
 /// （并显示分组头和字母索引栏），其余按数值/路径排序，不分组。

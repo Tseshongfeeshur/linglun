@@ -1,6 +1,6 @@
 import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:linglun/core/tracks_repo/track_info.dart';
+import 'package:linglun/core/tracks_repo/models/track_info.dart';
 
 TextStyle _headStyle() => const TextStyle(fontWeight: FontWeight(500));
 TextStyle _descStyle(BuildContext context) => TextStyle(

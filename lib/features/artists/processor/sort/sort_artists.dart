@@ -1,7 +1,7 @@
 import 'package:linglun/core/processor/sort/compare_chain.dart';
 import 'package:linglun/core/processor/sort/sort_option.dart';
 import 'package:linglun/core/processor/sort/sort_state.dart';
-import 'package:linglun/features/artists/artist_info.dart';
+import 'package:linglun/core/tracks_repo/models/artist_info.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 艺术家列表的排序依据。

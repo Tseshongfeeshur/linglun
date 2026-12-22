@@ -1,5 +1,5 @@
 import 'package:linglun/core/text/collation.dart';
-import 'package:linglun/core/tracks_repo/track_info.dart';
+import 'package:linglun/core/tracks_repo/models/track_info.dart';
 
 class ArtistInfo {
   final int id;

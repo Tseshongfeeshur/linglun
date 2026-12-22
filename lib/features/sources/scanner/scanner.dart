@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:linglun/core/tracks_repo/new_track_info.dart';
+import 'package:linglun/core/tracks_repo/models/new_track_info.dart';
 import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
 import 'package:linglun/features/sources/scanner/events/parse_event.dart';
 import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:linglun/core/tracks_repo/track_info.dart';
+import 'package:linglun/core/tracks_repo/models/track_info.dart';
 
 // 只按扩展名过滤。
 const _extensions = {

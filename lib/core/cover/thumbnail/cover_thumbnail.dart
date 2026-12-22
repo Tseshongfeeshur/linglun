@@ -4,7 +4,7 @@ import 'package:linglun/core/cover/empty_cover.dart';
 import 'package:linglun/core/cover/thumbnail/thumbnail_cache_provider.dart';
 import 'package:linglun/core/cover/thumbnail/thumbnail_result.dart';
 import 'package:linglun/core/cover/thumbnail/thumbnail_cache.dart';
-import 'package:linglun/core/tracks_repo/track_info.dart';
+import 'package:linglun/core/tracks_repo/models/track_info.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CoverThumbnail extends ConsumerStatefulWidget {

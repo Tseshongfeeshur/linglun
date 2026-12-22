@@ -1,8 +1,6 @@
 import 'package:linglun/core/text/collation.dart';
-import 'package:linglun/core/tracks_repo/track_info.dart';
+import 'package:linglun/core/tracks_repo/models/track_info.dart';
 
-// TODO: 另外 AlbumInfo 在 core/tracks_repo，ArtistInfo 在 features/artists，位
-// 置不一致；它们是“由曲目派生的视图模型”，不属于 repo。
 class AlbumInfo {
   final String title;
   final Collation titleCollation;
