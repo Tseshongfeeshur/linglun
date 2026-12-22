@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:linglun/core/database/database.dart';
@@ -100,11 +102,6 @@ class TracksRepo {
         }
       }
 
-      (await (_db.select(
-            _db.tracks,
-          )..where((tbl) => tbl.albumId.isIn(albumIdsToCheck))).get())
-          .map((i) => i.albumId)
-          .toSet();
       // 仍被曲目引用的专辑不能删除，剩下的才是真正的孤儿。
       final albumIdsToDel = albumIdsToCheck.difference(stillUsedAlbumIds);
       await (_db.delete(
@@ -493,16 +490,54 @@ class TracksRepo {
   }
 
   /// 监听曲目及其关联表的任意变化，并重新组装领域模型。
-  // TODO: [design] `SELECT 1` + readsFrom 是借 customSelect 订阅表变化的 hack
-  //   ，每次还白跑一条 SQL；可查 drift 文档里的
-  //   tableUpdates(TableUpdateQuery.onAllTables(...)) 明确表达。asyncMap 会把
-  //   重载排队：变化连发时每次都全量重载，改成 debounce / 只保留最新一次（
-  //   rxdart switchMap）。
-  Stream<List<TrackInfo>> watchTracks() => _db
-      .customSelect(
-        'SELECT 1',
-        readsFrom: {_db.tracks, _db.artists, _db.albums, _db.trackArtists},
-      )
-      .watch()
-      .asyncMap((_) => _loadTracks());
+  Stream<List<TrackInfo>> watchTracks() {
+    final controller = StreamController<List<TrackInfo>>();
+    StreamSubscription<Set<TableUpdate>>? subscription;
+
+    /// 标记当前正在加载
+    var loading = false;
+
+    /// 标记当前结果已过期，需要重新加载
+    var dirty = false;
+    var cancelled = false;
+
+    Future<void> reload() async {
+      dirty = true;
+      if (loading) return; // 已经有人在干活，记一笔就走
+
+      loading = true;
+      while (dirty && !cancelled) {
+        dirty = false; // 必须在加载之前清掉
+        try {
+          final result = await _loadTracks();
+          if (!cancelled) controller.add(result);
+        } catch (e, st) {
+          if (!cancelled) controller.addError(e, st);
+        }
+      }
+      loading = false;
+    }
+
+    controller.onListen = () {
+      // 先订阅，避免漏掉首次加载期间的修改
+      subscription = _db
+          .tableUpdates(
+            TableUpdateQuery.onAllTables([
+              _db.tracks,
+              _db.artists,
+              _db.albums,
+              _db.trackArtists,
+            ]),
+          )
+          .listen((_) => reload(), onError: controller.addError);
+      reload(); // 首次加载
+    };
+
+    controller.onCancel = () {
+      cancelled = true;
+      return subscription?.cancel();
+    };
+
+    return controller.stream;
+  }
 }
