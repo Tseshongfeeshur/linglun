@@ -1,54 +1,69 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/cover/raw/cover.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
-import 'package:linglun/core/tracks_repo/album_info.dart';
 import 'package:linglun/core/tracks_repo/track_info.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
+import 'package:linglun/features/albums/processor/processed_albums_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AlbumPage extends StatelessWidget {
-  final AlbumInfo album;
-  const new({super.key, required this.album});
+class AlbumPage extends ConsumerWidget {
+  final String albumKey;
+  const new({super.key, required this.albumKey});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final albums = ref.watch(albumsProvider);
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(title: const Text('专辑详情')),
-      body: ListView(
-        children: [
-          // TODO: 响应式
-          // FIXME: [design] 封面取 tracks.first：顺序是数据库读取顺序，且这首
-          //   没内嵌封面时整页无封面（别的曲目有也不管）。
-          Cover(track: album.tracks.first),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                Text(
-                  album.title,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight(600),
-                  ),
+      body: albums.when(
+        data: (data) {
+          // TODO: 容错
+          final album = data.firstWhere((i) => i.albumKey == albumKey);
+
+          return ListView(
+            children: [
+              // TODO: 响应式
+              // FIXME: [design] 封面取 tracks.first：顺序是数据库读取顺序，且这首
+              //   没内嵌封面时整页无封面（别的曲目有也不管）。
+              Cover(track: album.tracks.first),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      album.title,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight(600),
+                      ),
+                    ),
+                    ArtistsText(
+                      artists: [if (album.artist != null) album.artist!],
+                      removed: false,
+                    ),
+                  ],
                 ),
-                ArtistsText(
-                  artists: [if (album.artist != null) album.artist!],
-                  removed: false,
-                ),
-              ],
-            ),
-          ),
-          // TODO: [design] 曲目顺序是扫描入库顺序，不是碟号/音轨号（你已记了
-          //   缺 trackNumber/discNumber：Tracks 加列 + SimpleTag/NewTrackInfo
-          //   带上 + onUpgrade 迁移，见 database.dart）。另外
-          //   ListView(children:) 一次性构建所有曲目，专辑小没问题，规范写法
-          //   是 ListView.builder / Sliver。
-          ...album.tracks.map((track) => _TrackListItem(track: track)),
-        ],
+              ),
+              // TODO: [design] 曲目顺序是扫描入库顺序，不是碟号/音轨号（你已记了
+              //   缺 trackNumber/discNumber：Tracks 加列 + SimpleTag/NewTrackInfo
+              //   带上 + onUpgrade 迁移，见 database.dart）。另外
+              //   ListView(children:) 一次性构建所有曲目，专辑小没问题，规范写法
+              //   是 ListView.builder / Sliver。
+              ...album.tracks.map((track) => _TrackListItem(track: track)),
+            ],
+          );
+        },
+        error: (error, stack) {
+          debugPrintStack(stackTrace: stack, label: error.toString());
+          return const Center();
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/widgets/empty_view.dart';
 import 'package:linglun/core/widgets/list_actions.dart';
@@ -7,7 +8,6 @@ import 'package:linglun/features/tracks/processor/processed_tracks_provider.dart
 import 'package:linglun/features/tracks/processor/sort/tracks_sort_provider.dart';
 import 'package:linglun/features/tracks/selector/select_button.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
-import 'package:linglun/features/sources/sources.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,14 +66,7 @@ class Tracks extends ConsumerWidget {
                   ? EmptyView(
                       searching: keyword.isNotEmpty,
                       action: FilledButton(
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: ((context) =>
-                                // TODO: 使用 Go Router 解决互相依赖
-                                const Sources(hideDrawerButton: true)),
-                          ),
-                        ),
+                        onPressed: () => context.goNamed('sources'),
                         child: const Text('扫描歌曲'),
                       ),
                     )

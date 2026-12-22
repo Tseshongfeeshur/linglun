@@ -12,8 +12,7 @@ import 'package:path/path.dart' as p;
 
 /// 歌曲来源页：勾选扫描哪些目录（系统音乐目录 + 自定义目录），
 class Sources extends ConsumerStatefulWidget {
-  final bool? hideDrawerButton;
-  const new({super.key, this.hideDrawerButton});
+  const new({super.key});
 
   @override
   ConsumerState<Sources> createState() => _TrackSourcesState();
@@ -55,9 +54,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        leading:
-            (context.layout == WindowLayout.phone &&
-                widget.hideDrawerButton != true)
+        leading: (context.layout == WindowLayout.phone)
             ? const DrawerMenuButton()
             : null,
         title: const Text('歌曲来源'),

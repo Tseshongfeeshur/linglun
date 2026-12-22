@@ -9,6 +9,7 @@ Future<TrackListGroupHead?> showLetterSelectingDialog(
 ) {
   return showDialog<TrackListGroupHead>(
     context: context,
+    useRootNavigator: true,
     builder: (context) {
       final heads = processedTracks.whereType<TrackListGroupHead>().toList();
       return AlertDialog(

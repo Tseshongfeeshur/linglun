@@ -1,5 +1,4 @@
 import 'package:linglun/core/widgets/show_loading_hinter_dialog.dart';
-import 'package:linglun/core/widgets/show_snack_bar.dart';
 import 'package:linglun/features/sources/scan_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,13 +10,13 @@ import 'package:linglun/features/sources/scan_state.dart';
 Future<void> showScanningDialog(BuildContext context, Set<String> uris) async {
   return await showDialog(
     context: context,
+    barrierDismissible: false,
+    useRootNavigator: true,
     builder: (BuildContext context) => PopScope(
       // 禁止返回键/点击外部关闭，只能通过对话框里的按钮退出
-      // （代码里调用的 Navigator.pop 不受 canPop 限制）。
       canPop: false,
       child: Dialog(child: _ScanningDialogFrame(urisToDiscover: uris)),
     ),
-    barrierDismissible: false,
   );
 }
 
@@ -112,9 +111,7 @@ class _ContentAtScanning extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
+              onPressed: () => Navigator.of(context).pop(),
               child: const Text('取消'),
             ),
           ),
@@ -193,37 +190,16 @@ class _ContentAtFinish extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               OutlinedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+                onPressed: () => Navigator.pop(context),
                 child: const Text('取消'),
               ),
               FilledButton(
                 onPressed: () async {
-                  // TODO: [design] 靠 Navigator.pop 的先后顺序关两层对话框，
-                  //   依赖“栈顶是谁”；改成持有 showDialog 返回的 route/Future
-                  //   或用 rootNavigator 明确关闭。
-                  final updater = ref
-                      .read(scanProvider.notifier)
-                      .commitToRepo();
-                  showLoadingHinterDialog(context);
-
-                  var successed = false;
-                  try {
-                    await updater;
-                    successed = true;
-                  } catch (error, stack) {
-                    debugPrintStack(stackTrace: stack, label: error.toString());
-                    if (context.mounted) {
-                      showSnackBar(context, Icons.error, error.toString());
-                    }
-                  } finally {
-                    if (context.mounted) Navigator.pop(context);
-                  }
-
-                  if (successed && context.mounted) {
-                    Navigator.pop(context, scanState);
-                  }
+                  Navigator.pop(context);
+                  await showLoadingHinterDialog<void>(
+                    context,
+                    () => ref.read(scanProvider.notifier).commitToRepo(),
+                  );
                 },
                 child: const Text('更新曲库'),
               ),

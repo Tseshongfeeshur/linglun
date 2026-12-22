@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/drawer/drawer_state.dart';
 import 'package:linglun/core/drawer/drawer_provider.dart';
@@ -5,71 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:linglun/app/frame/drawer/app_drawer.dart';
+import 'package:linglun/app/shell/drawer/app_drawer.dart';
 
-import 'package:linglun/app/frame/page_info.dart';
+/// 应用外壳：左侧抽屉 + 页面区。
+class AppShell extends ConsumerWidget {
+  final StatefulNavigationShell shell;
 
-import 'package:linglun/features/albums/albums.dart';
-import 'package:linglun/features/artists/artists.dart';
-import 'package:linglun/features/tracks/tracks.dart';
-import 'package:linglun/features/sources/sources.dart';
-import 'package:linglun/features/playlists/playlists.dart';
-import 'package:linglun/features/settings/settings.dart';
-
-/// 应用外框：左侧抽屉 + 页面区。
-/// 页面放在 IndexedStack 里同时保活（切页不丢状态，如排序方式、滚动位置）。
-class Frame extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({super.key, required this.shell});
 
   @override
-  ConsumerState<Frame> createState() => _FrameState();
-}
-
-class _FrameState extends ConsumerState<Frame> {
-  int pageIndex = 0;
-  void onPageSwitched(int index) => setState(() => pageIndex = index);
-
-  final List<PageInfo> pages = [
-    PageInfo(
-      title: '曲库',
-      icon: Icons.library_music_outlined,
-      selectedIcon: Icons.library_music,
-      page: const Tracks(),
-    ),
-    PageInfo(
-      title: '专辑',
-      icon: Icons.album_outlined,
-      selectedIcon: Icons.album,
-      page: const Albums(),
-    ),
-    PageInfo(
-      title: '艺术家',
-      icon: Icons.person_outline,
-      selectedIcon: Icons.person,
-      page: const Artists(),
-    ),
-    PageInfo(
-      title: '歌单',
-      icon: Icons.queue_music_outlined,
-      selectedIcon: Icons.queue_music,
-      page: const Playlists(),
-    ),
-    PageInfo(
-      title: '歌曲来源',
-      icon: Icons.folder_special_outlined,
-      selectedIcon: Icons.folder_special,
-      page: const Sources(),
-    ),
-    PageInfo(
-      title: '设置',
-      icon: Icons.settings_outlined,
-      selectedIcon: Icons.settings,
-      page: const Settings(),
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final drawerState = ref.watch<DrawerState>(drawerProvider);
     final layout = context.layout;
     // 抽屉两种宽度：收起态 56（只有图标）、展开态 220。
@@ -85,7 +31,7 @@ class _FrameState extends ConsumerState<Frame> {
       body: Animate(target: drawerState.isExpandedAt(layout) ? 1 : 0).custom(
         duration: 200.ms,
         curve: Curves.easeInOutCubic,
-        builder: (context, progress, child) => Stack(
+        builder: (context, progress, _) => Stack(
           children: [
             Padding(
               padding: EdgeInsets.only(
@@ -97,16 +43,7 @@ class _FrameState extends ConsumerState<Frame> {
                                 (largeDrawerWidth - mediumDrawerWidth) *
                                     progress),
               ),
-              child: IndexedStack(
-                index: pageIndex,
-                // TODO: [perf] (1) Animate.custom 的 builder 每帧重跑，这里每
-                //   帧新建一个 List；页面是 const 不会重建，但 Padding.left
-                //   每帧变化 → 桌面端抽屉动画的 200ms 内整个页面（含长列表）
-                //   每帧重新布局。(2) IndexedStack 让六个页面从启动就一直存活
-                //   ，Albums/Artists 的 provider 也一直在算，哪怕从没打开过。
-                //   现在规模无碍；曲库上万后看要不要首次切到才创建。
-                children: pages.map((pageInfo) => pageInfo.page).toList(),
-              ),
+              child: shell,
             ),
             // 遮罩：只在手机布局下有颜色。它始终在树里，靠 IgnorePointer 决定是否拦截点击：
             // 手机且抽屉展开时才拦截（吸收对页面的点击），点击后由下面抽屉上的
@@ -142,17 +79,16 @@ class _FrameState extends ConsumerState<Frame> {
                     .read(drawerProvider.notifier)
                     .switchExtendingAt(layout, target: false),
                 child: AppDrawer(
-                  pageIndex: pageIndex,
-                  pages: pages,
-                  onSelected: onPageSwitched,
+                  currentIndex: shell.currentIndex,
                   layout: layout,
                   mediumDrawerWidth: mediumDrawerWidth,
                   largeDrawerWidth: largeDrawerWidth,
                   extended: drawerState.isExpandedAt(layout),
                   animationProgress: progress,
-                  onTapSwitch: ([bool? value]) => ref
+                  onSwitch: ([bool? value]) => ref
                       .read(drawerProvider.notifier)
                       .switchExtendingAt(layout, target: value),
+                  onSelect: (int index) => shell.goBranch(index),
                 ),
               ),
             ),

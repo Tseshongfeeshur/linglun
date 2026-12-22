@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/core/widgets/show_confirm_dialog.dart';
 import 'package:linglun/core/widgets/show_loading_hinter_dialog.dart';
-import 'package:linglun/core/widgets/show_snack_bar.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,35 +88,41 @@ class SelectButton extends ConsumerWidget {
                 icon: Icons.remove_circle,
                 label: '删除条目',
                 onTap: () async {
-                  final confirm = await showConfirmDialog(
+                  final confirmed = await showConfirmDialog(
                     context,
                     '删除所选条目',
                     '该操作会删除所选曲目的数据，包括歌曲信息、播放次数等，但不会删除曲目文件。下次扫描时，若该曲目仍位于选中的歌曲来源内，则将重新出现。一定要删除吗？',
                   );
 
-                  if (confirm) {
-                    final selected = ref.read(selectProvider).selected;
-                    final repo = ref.read(tracksRepoProvider);
-                    try {
-                      if (context.mounted) {
-                        showLoadingHinterDialog(context);
-                      }
-                      await repo.delete(selected.toList());
-                    } catch (error, stack) {
-                      debugPrintStack(
-                        stackTrace: stack,
-                        label: error.toString(),
+                  if (confirmed) {
+                    if (context.mounted) {
+                      final successed = await showLoadingHinterDialog<bool>(
+                        context,
+                        () async {
+                          // 获取选中项
+                          final selected = ref.read(selectProvider).selected;
+
+                          final repo = ref.read(tracksRepoProvider);
+
+                          try {
+                            // 执行删除
+                            await repo.delete(selected.toList());
+                            // 返回成功状态
+                            return true;
+                          } catch (error, stack) {
+                            debugPrintStack(
+                              stackTrace: stack,
+                              label: error.toString(),
+                            );
+                            // 失败
+                            return false;
+                          }
+                        },
                       );
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                        showSnackBar(context, Icons.error, error.toString());
+                      // 成功则退出多选
+                      if (successed == true) {
+                        ref.read(selectProvider.notifier).exit();
                       }
-                    } finally {
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                      }
-                      // 若成功则退出多选
-                      ref.read(selectProvider.notifier).exit();
                     }
                   }
                 },

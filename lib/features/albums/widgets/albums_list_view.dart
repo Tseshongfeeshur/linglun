@@ -1,10 +1,10 @@
+import 'package:go_router/go_router.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/text/format_track_count.dart';
 import 'package:linglun/core/tracks_repo/album_info.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
-import 'package:linglun/features/album_page/album_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AlbumsListView extends StatelessWidget {
@@ -47,12 +47,9 @@ class AlbumsListView extends StatelessWidget {
               ),
             ],
           ),
-          // TODO: [design] 直接传整个 AlbumInfo（见 album_info.dart）。
-          // TODO: 在 Frame 内部 push 会整页覆盖抽屉（桌面端常驻的抽屉也会消失），接
-          // go_router 时改成 ShellRoute/嵌套导航。
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => AlbumPage(album: album)),
+          onTap: () => context.goNamed(
+            'album-info',
+            queryParameters: {'albumKey': album.albumKey},
           ),
         );
       }),

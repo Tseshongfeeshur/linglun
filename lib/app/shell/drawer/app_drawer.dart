@@ -1,37 +1,71 @@
+import 'package:linglun/app/shell/drawer/drawer_item_info.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:linglun/app/frame/page_info.dart';
-
 import 'package:linglun/core/drawer/reveal_icon.dart';
+
+final List<DrawerItemInfo> _items = [
+  DrawerItemInfo(
+    name: 'tracks',
+    title: '曲库',
+    icon: Icons.library_music_outlined,
+    selectedIcon: Icons.library_music,
+  ),
+  DrawerItemInfo(
+    name: 'albums',
+    title: '专辑',
+    icon: Icons.album_outlined,
+    selectedIcon: Icons.album,
+  ),
+  DrawerItemInfo(
+    name: 'artists',
+    title: '艺术家',
+    icon: Icons.person_outline,
+    selectedIcon: Icons.person,
+  ),
+  DrawerItemInfo(
+    name: 'playlists',
+    title: '歌单',
+    icon: Icons.queue_music_outlined,
+    selectedIcon: Icons.queue_music,
+  ),
+  DrawerItemInfo(
+    name: 'sources',
+    title: '歌曲来源',
+    icon: Icons.folder_special_outlined,
+    selectedIcon: Icons.folder_special,
+  ),
+  DrawerItemInfo(
+    name: 'settings',
+    title: '设置',
+    icon: Icons.settings_outlined,
+    selectedIcon: Icons.settings,
+  ),
+];
 
 /// 侧边抽屉。宽度、阴影、圆角都由布局和动画进度 animationProgress 决定
 /// （进度由 Frame 的动画给出）。
 class AppDrawer extends StatelessWidget {
-  final int pageIndex;
-  final List<PageInfo> pages;
-  final ValueChanged<int> onSelected;
-
+  final int currentIndex;
   final WindowLayout layout;
   final double mediumDrawerWidth;
   final double largeDrawerWidth;
   final bool extended;
   final double animationProgress;
   // 无参调用表示"切换"，传 true/false 表示指定目标。
-  final void Function([bool?]) onTapSwitch;
+  final void Function([bool?]) onSwitch;
+  final void Function(int) onSelect;
 
   const new({
     super.key,
-    required this.pageIndex,
-    required this.pages,
-    required this.onSelected,
-
+    required this.currentIndex,
     required this.layout,
     required this.mediumDrawerWidth,
     required this.largeDrawerWidth,
     required this.extended,
     required this.animationProgress,
-    required this.onTapSwitch,
+    required this.onSwitch,
+    required this.onSelect,
   });
 
   @override
@@ -73,7 +107,7 @@ class AppDrawer extends StatelessWidget {
                   width: 56,
                   child: Center(
                     child: IconButton(
-                      onPressed: () => onTapSwitch(),
+                      onPressed: () => onSwitch(),
                       icon: RevealIcon(
                         isFilled: extended,
                         outlineIcon: Icons.menu,
@@ -91,36 +125,35 @@ class AppDrawer extends StatelessWidget {
               ),
               Expanded(
                 child: ListView(
-                  children: List.generate(
-                    pages.length,
-                    (currentIndex) => ListTile(
+                  children: List.generate(_items.length, (i) {
+                    final currentPage = _items[i];
+                    final isSelected = currentIndex == i;
+                    return ListTile(
                       leading: RevealIcon(
-                        isFilled: pageIndex == currentIndex,
-                        outlineIcon: pages[currentIndex].icon,
-                        filledIcon: pages[currentIndex].selectedIcon,
+                        isFilled: isSelected,
+                        outlineIcon: currentPage.icon,
+                        filledIcon: currentPage.selectedIcon,
                       ),
                       title: Padding(
                         padding: const EdgeInsets.only(left: 4),
                         child: Text(
-                          pages[currentIndex].title,
+                          currentPage.title,
                           overflow: TextOverflow.clip,
                           maxLines: 1,
                         ),
                       ),
-                      // 非桌面布局下，选了页面后自动收起抽屉。
                       onTap: () {
-                        if (layout != WindowLayout.desktop) {
-                          onTapSwitch(false);
-                        }
-                        onSelected(currentIndex);
+                        // 非桌面布局下，选了页面后自动收起抽屉。
+                        if (layout != WindowLayout.desktop) onSwitch(false);
+                        onSelect(i);
                       },
-                      selected: pageIndex == currentIndex,
+                      selected: isSelected,
                       selectedTileColor: Theme.of(context)
                           .colorScheme
                           .surfaceContainerHigh,
                       contentPadding: const EdgeInsets.only(left: 16),
-                    ),
-                  ),
+                    );
+                  }),
                 ),
               ),
             ],
