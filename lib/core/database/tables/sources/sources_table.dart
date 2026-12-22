@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-class Sources extends Table {
+class SourcesTable extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   // 用于读写

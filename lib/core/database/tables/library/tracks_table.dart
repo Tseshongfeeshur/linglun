@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:linglun/core/database/tables/library/albums.dart';
+import 'package:linglun/core/database/tables/library/albums_table.dart';
 
 @TableIndex(name: 'tracks_album_id', columns: {#albumId})
-class Tracks extends Table {
+class TracksTable extends Table {
   // ====== 标识 ======
   IntColumn get id => integer().autoIncrement()();
 
@@ -23,7 +23,7 @@ class Tracks extends Table {
   TextColumn get titleSort => text()();
 
   // ====== 专辑 ======
-  IntColumn get albumId => integer().nullable().references(Albums, #id)();
+  IntColumn get albumId => integer().nullable().references(AlbumsTable, #id)();
 
   // ====== 详细信息 ======
   /// 文件尺寸

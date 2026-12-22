@@ -1,24 +1,24 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:linglun/core/database/tables/library/albums.dart';
-import 'package:linglun/core/database/tables/library/artists.dart';
-import 'package:linglun/core/database/tables/library/playlist_tracks.dart';
-import 'package:linglun/core/database/tables/library/playlists.dart';
-import 'package:linglun/core/database/tables/library/track_artists.dart';
-import 'package:linglun/core/database/tables/library/tracks.dart';
-import 'package:linglun/core/database/tables/sources/sources.dart';
+import 'package:linglun/core/database/tables/library/albums_table.dart';
+import 'package:linglun/core/database/tables/library/artists_table.dart';
+import 'package:linglun/core/database/tables/library/playlist_tracks_table.dart';
+import 'package:linglun/core/database/tables/library/playlists_table.dart';
+import 'package:linglun/core/database/tables/library/track_artists_table.dart';
+import 'package:linglun/core/database/tables/library/tracks_table.dart';
+import 'package:linglun/core/database/tables/sources/sources_table.dart';
 
 part 'database.g.dart';
 
 @DriftDatabase(
   tables: [
-    Tracks,
-    Albums,
-    Artists,
-    TrackArtists,
-    Playlists,
-    PlaylistTracks,
-    Sources,
+    TracksTable,
+    AlbumsTable,
+    ArtistsTable,
+    TrackArtistsTable,
+    PlaylistsTable,
+    PlaylistTracksTable,
+    SourcesTable,
   ],
 )
 class LinglunDatabase extends _$LinglunDatabase {
