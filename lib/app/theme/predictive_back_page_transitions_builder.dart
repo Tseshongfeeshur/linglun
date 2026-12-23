@@ -96,7 +96,7 @@ class const PredictiveBackPageTransitionsBuilder({
             // pop gesture. Otherwise, for things like button presses or other
             // programmatic navigation, fall back to
             // FadeForwardsPageTransitionsBuilder.
-            final _BackGesture? gesture = _BackGesture.of(route);
+            final gesture = _BackGesture.of(route);
             if (route.popGestureInProgress && gesture != null) {
               return _PredictiveBackSharedElementPageTransition(
                 gesture: gesture,
@@ -281,7 +281,7 @@ class _PredictiveBackGestureDetectorState()
   @override
   bool handleStartBackGesture(PredictiveBackEvent backEvent) {
     phase = _PredictiveBackPhase.start;
-    final bool gestureInProgress = !backEvent.isButtonEvent && _isEnabled;
+    final gestureInProgress = !backEvent.isButtonEvent && _isEnabled;
     if (!gestureInProgress) {
       return false;
     }
@@ -337,8 +337,9 @@ class _PredictiveBackGestureDetectorState()
 
   @override
   Widget build(BuildContext context) {
-    final _PredictiveBackPhase effectivePhase =
-        widget.route.popGestureInProgress ? phase : _PredictiveBackPhase.idle;
+    final effectivePhase = widget.route.popGestureInProgress
+        ? phase
+        : _PredictiveBackPhase.idle;
     return widget.builder(
       context,
       effectivePhase,
@@ -370,20 +371,19 @@ class _BackGesture._(final PageRoute<dynamic> route, PredictiveBackEvent event)
   static final _closing = Expando<_BackGesture>();
 
   static _BackGesture? of(PageRoute<dynamic> route) {
-    final NavigatorState? navigator = route.navigator;
+    final navigator = route.navigator;
     return _closing[route] ?? (navigator == null ? null : _latest[navigator]);
   }
 
   static void start(PageRoute<dynamic> route, PredictiveBackEvent event) {
-    final NavigatorState navigator = route.navigator!;
+    final navigator = route.navigator!;
     final gesture = _BackGesture._(route, event);
     _latest[navigator] = gesture;
     _closing[route] = gesture;
 
     // Forget the gesture once the navigator is done with it, including the
     // commit or cancel animation.
-    final ValueNotifier<bool> inProgress =
-        navigator.userGestureInProgressNotifier;
+    final inProgress = navigator.userGestureInProgressNotifier;
     void handleChange() {
       if (!inProgress.value) {
         inProgress.removeListener(handleChange);
@@ -414,8 +414,8 @@ class _BackGesture._(final PageRoute<dynamic> route, PredictiveBackEvent event)
   Duration _timeStamp = SchedulerBinding.instance.currentSystemFrameTimeStamp;
 
   void update(PredictiveBackEvent event) {
-    final Duration now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
-    final double seconds =
+    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
+    final seconds =
         (now - _timeStamp).inMicroseconds / Duration.microsecondsPerSecond;
     if (seconds > 0.0) {
       _velocity =
@@ -476,7 +476,7 @@ class const _PredictiveBackSharedElementPageTransition({
   // The extra shrink and bounce back that a fling gives both routes after
   // commit.
   double _flingScale(double gestureValue, double commit) {
-    double startVelocity = gesture._velocity * 100.0 * (1.0 - _kMinScale) * 2.0;
+    var startVelocity = gesture._velocity * 100.0 * (1.0 - _kMinScale) * 2.0;
     if (gestureValue < 0.1) {
       startVelocity = math.max(startVelocity, 120.0);
     }
@@ -490,7 +490,7 @@ class const _PredictiveBackSharedElementPageTransition({
       100.0,
       -clampDouble(startVelocity, 0.0, 1000.0),
     );
-    final double seconds =
+    final seconds =
         commit *
         FadeForwardsPageTransitionsBuilder.kTransitionMilliseconds /
         1000.0;
@@ -500,14 +500,14 @@ class const _PredictiveBackSharedElementPageTransition({
   // The vertical shift that follows the finger. It never brings a shrunk page
   // closer than _kMargin to the top or bottom of the screen.
   double _yShift(double height, double scale, double devicePixelRatio) {
-    final double? start = gesture.startTouchY;
-    final double? current = gesture.currentTouchY;
+    final start = gesture.startTouchY;
+    final current = gesture.currentTouchY;
     if (start == null || current == null) {
       return 0.0;
     }
-    final double delta = (current - start) / devicePixelRatio;
-    final double halfHeight = height / 2.0;
-    final double ratio = math.min(delta.abs(), halfHeight) / halfHeight;
+    final delta = (current - start) / devicePixelRatio;
+    final halfHeight = height / 2.0;
+    final ratio = math.min(delta.abs(), halfHeight) / halfHeight;
     final double maxShift = math.max(
       0.0,
       (height - height * scale) / 2.0 - _kMargin,
@@ -517,11 +517,11 @@ class const _PredictiveBackSharedElementPageTransition({
 
   @override
   Widget build(BuildContext context) {
-    final Size size = MediaQuery.sizeOf(context);
-    final double devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final BorderRadius? displayRadii = MediaQuery.displayCornerRadiiOf(context);
+    final size = MediaQuery.sizeOf(context);
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+    final displayRadii = MediaQuery.displayCornerRadiiOf(context);
     final isDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    final Color backgroundColor = Theme.of(context).scaffoldBackgroundColor;
+    final backgroundColor = Theme.of(context).scaffoldBackgroundColor;
 
     return AnimatedBuilder(
       animation: Listenable.merge(<Listenable>[
@@ -532,12 +532,10 @@ class const _PredictiveBackSharedElementPageTransition({
       child: child,
       builder: (BuildContext context, Widget? child) {
         // The value of the popped route's controller, 1.0 being fully shown.
-        final double value = isClosing
-            ? animation.value
-            : secondaryAnimation.value;
+        final value = isClosing ? animation.value : secondaryAnimation.value;
         // The underneath route's part is over once the popped route is gone.
         // The value is also 0.0 while a gesture is dragged all the way.
-        final bool isFinished =
+        final isFinished =
             !isClosing &&
             value == 0.0 &&
             (gesture.phase == _PredictiveBackPhase.commit ||
@@ -545,7 +543,7 @@ class const _PredictiveBackSharedElementPageTransition({
 
         // The raw gesture progress to lay out for, and how far along the commit
         // animation is.
-        double raw = 1.0 - value;
+        var raw = 1.0 - value;
         var commit = 0.0;
         switch (gesture.phase) {
           case _PredictiveBackPhase.commit:
@@ -555,7 +553,7 @@ class const _PredictiveBackSharedElementPageTransition({
             // The route's controller returns linearly. Decelerate instead, like
             // the system's spring, and do so before applying the gesture curve.
             if (gesture.progress > 0.0) {
-              final double returned = clampDouble(
+              final returned = clampDouble(
                 1.0 - raw / gesture.progress,
                 0.0,
                 1.0,
@@ -570,20 +568,13 @@ class const _PredictiveBackSharedElementPageTransition({
             break;
         }
 
-        final double progress = _kGestureCurve.transform(
-          clampDouble(raw, 0.0, 1.0),
-        );
-        final double gestureScale = lerpDouble(1.0, _kMinScale, progress)!;
-        final double yShift = _yShift(
-          size.height,
-          gestureScale,
-          devicePixelRatio,
-        );
+        final progress = _kGestureCurve.transform(clampDouble(raw, 0.0, 1.0));
+        final gestureScale = lerpDouble(1.0, _kMinScale, progress)!;
+        final yShift = _yShift(size.height, gestureScale, devicePixelRatio);
 
         // The route underneath starts smaller, so that its own rounded corners
         // stay inside of the screen's.
-        final double cornerRadius =
-            displayRadii?.topLeft.y ?? _kDeviceBorderRadius;
+        final cornerRadius = displayRadii?.topLeft.y ?? _kDeviceBorderRadius;
         final double enteringScale = math.min(
           _kEnteringStartScale,
           (size.height - 2.0 * cornerRadius) / size.height,
@@ -602,14 +593,12 @@ class const _PredictiveBackSharedElementPageTransition({
           // Shrink into the middle.
           (true, SwipeEdge.right) => 0.0,
         }, yShift);
-        double scale = isClosing ? gestureScale : enteringScale * gestureScale;
+        var scale = isClosing ? gestureScale : enteringScale * gestureScale;
         var opacity = 1.0;
 
         if (commit > 0.0) {
-          final double eased = Curves.easeInOutCubicEmphasized.transform(
-            commit,
-          );
-          final double endX = isClosing
+          final eased = Curves.easeInOutCubicEmphasized.transform(commit);
+          final endX = isClosing
               ? offset.dx +
                     size.width * (1.0 - gestureScale) / 2.0 +
                     _kEnteringStartOffset
@@ -647,9 +636,7 @@ class const _PredictiveBackSharedElementPageTransition({
 
         // Painted below the popped route: a background, this page, then the
         // scrim that dims both.
-        final double scrimOpacity = isDark
-            ? _kScrimOpacityDark
-            : _kScrimOpacityLight;
+        final scrimOpacity = isDark ? _kScrimOpacityDark : _kScrimOpacityLight;
         return Stack(
           fit: StackFit.passthrough,
           children: <Widget>[
@@ -773,8 +760,8 @@ class _PredictiveBackFullscreenPageTransitionState()
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final double screenWidth = MediaQuery.widthOf(context);
-    final double xShift =
+    final screenWidth = MediaQuery.widthOf(context);
+    final xShift =
         (screenWidth / _kScreenWidthDivisionFactor) - _kXShiftAdjustment;
     _primaryPositionTween = TweenSequence<Offset>(<TweenSequenceItem<Offset>>[
       TweenSequenceItem<Offset>(
@@ -795,7 +782,7 @@ class _PredictiveBackFullscreenPageTransitionState()
   }
 
   Widget _secondaryAnimatedBuilder(BuildContext context, Widget? child) {
-    final bool isCurrent = widget.getIsCurrent();
+    final isCurrent = widget.getIsCurrent();
 
     return Transform.translate(
       offset: isCurrent
