@@ -242,15 +242,13 @@ class _TrackListItem extends ConsumerWidget {
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
+        spacing: 20,
         children: [
           if (!isDense)
-            Padding(
-              padding: const EdgeInsets.only(right: 20),
-              child: Text(
-                track.duration.toClockString(),
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant.withAlpha(removed ? 120 : 255),
-                ),
+            Text(
+              track.duration.toClockString(),
+              style: TextStyle(
+                color: scheme.onSurfaceVariant.withAlpha(removed ? 120 : 255),
               ),
             ),
           IconButton(
