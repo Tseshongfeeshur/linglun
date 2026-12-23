@@ -12,6 +12,12 @@ class NewTrackInfo {
   final String? album;
   final String? albumArtist;
 
+  /// 碟片号
+  final int? discNumber;
+
+  /// 音轨号
+  final int? trackNumber;
+
   /// 读取/播放用的地址：Linux 是文件路径，Android 是 content:// URI。
   final String uri;
   final String fileName;
@@ -27,6 +33,8 @@ class NewTrackInfo {
     required this.artists,
     this.album,
     this.albumArtist,
+    this.discNumber,
+    this.trackNumber,
     required this.uri,
     required this.fileName,
     required this.sizeBytes,

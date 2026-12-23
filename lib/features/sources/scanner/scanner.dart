@@ -129,6 +129,8 @@ class Scanner {
           artists: tag.artists,
           album: tag.album,
           albumArtist: tag.albumArtist,
+          discNumber: tag.discNumber,
+          trackNumber: tag.trackNumber,
           uri: item.uri,
           fileName: item.name,
           sizeBytes: item.sizeBytes,

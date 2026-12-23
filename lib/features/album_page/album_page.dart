@@ -22,6 +22,20 @@ class AlbumPage extends ConsumerWidget {
         data: (data) {
           // TODO: 容错
           final album = data.firstWhere((i) => i.albumKey == albumKey);
+          final tracks = List.from(album.tracks)
+            ..sort((a, b) {
+              if (a.discNumber != null &&
+                  b.discNumber != null &&
+                  a.discNumber != b.discNumber) {
+                return a.discNumber!.compareTo(b.discNumber!);
+              }
+              if (a.trackNumber != null &&
+                  b.trackNumber != null &&
+                  a.trackNumber != b.trackNumber) {
+                return a.trackNumber!.compareTo(b.trackNumber!);
+              }
+              return 0;
+            });
 
           return ListView(
             children: [
@@ -50,12 +64,9 @@ class AlbumPage extends ConsumerWidget {
                   ],
                 ),
               ),
-              // TODO: [design] 曲目顺序是扫描入库顺序，不是碟号/音轨号（你已记了
-              //   缺 trackNumber/discNumber：Tracks 加列 + SimpleTag/NewTrackInfo
-              //   带上 + onUpgrade 迁移，见 database.dart）。另外
-              //   ListView(children:) 一次性构建所有曲目，专辑小没问题，规范写法
+              // TODO: ListView(children:) 一次性构建所有曲目，专辑小没问题，规范写法
               //   是 ListView.builder / Sliver。
-              ...album.tracks.map((track) => _TrackListItem(track: track)),
+              ...tracks.map((track) => _TrackListItem(track: track)),
             ],
           );
         },
@@ -89,7 +100,14 @@ class _TrackListItem extends StatelessWidget {
         style: const TextStyle(overflow: TextOverflow.ellipsis),
       ),
       subtitle: ArtistsText(artists: track.artists, removed: track.removed),
-      trailing: Text(track.duration.toClockString()),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 20,
+        children: [
+          Text(track.duration.toClockString()),
+          Text(track.trackNumber.toString()),
+        ],
+      ),
     );
   }
 }

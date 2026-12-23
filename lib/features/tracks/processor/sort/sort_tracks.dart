@@ -59,11 +59,23 @@ List<TrackInfo> sortTracks(
 ) {
   final result = [...list];
 
+  int discNumberComparator(TrackInfo a, TrackInfo b) {
+    if (a.discNumber == null || b.discNumber == null) return 0;
+    return a.discNumber!.compareTo(b.discNumber!);
+  }
+
+  int trackNumberComparator(TrackInfo a, TrackInfo b) {
+    if (a.trackNumber == null || b.trackNumber == null) return 0;
+    return a.trackNumber!.compareTo(b.trackNumber!);
+  }
+
   switch (sortState.method) {
     case TracksSort.title:
       final comparators = [
         TracksSort.title.comparator,
         TracksSort.album.comparator,
+        discNumberComparator,
+        trackNumberComparator,
         TracksSort.artists.comparator,
         TracksSort.sourceKey.comparator,
       ];
@@ -76,6 +88,8 @@ List<TrackInfo> sortTracks(
         TracksSort.artists.comparator,
         TracksSort.title.comparator,
         TracksSort.album.comparator,
+        discNumberComparator,
+        trackNumberComparator,
         TracksSort.sourceKey.comparator,
       ];
       result.sort(
@@ -85,6 +99,8 @@ List<TrackInfo> sortTracks(
     case TracksSort.album:
       final comparators = [
         TracksSort.album.comparator,
+        discNumberComparator,
+        trackNumberComparator,
         TracksSort.title.comparator,
         TracksSort.artists.comparator,
         TracksSort.sourceKey.comparator,
@@ -106,6 +122,8 @@ List<TrackInfo> sortTracks(
         TracksSort.sizeBytes.comparator,
         TracksSort.title.comparator,
         TracksSort.album.comparator,
+        discNumberComparator,
+        trackNumberComparator,
         TracksSort.artists.comparator,
         TracksSort.sourceKey.comparator,
       ];
@@ -118,6 +136,8 @@ List<TrackInfo> sortTracks(
         TracksSort.duration.comparator,
         TracksSort.title.comparator,
         TracksSort.album.comparator,
+        discNumberComparator,
+        trackNumberComparator,
         TracksSort.artists.comparator,
         TracksSort.sourceKey.comparator,
       ];
@@ -130,6 +150,8 @@ List<TrackInfo> sortTracks(
         TracksSort.playCount.comparator,
         TracksSort.title.comparator,
         TracksSort.album.comparator,
+        discNumberComparator,
+        trackNumberComparator,
         TracksSort.artists.comparator,
         TracksSort.sourceKey.comparator,
       ];
@@ -142,6 +164,8 @@ List<TrackInfo> sortTracks(
         TracksSort.addTime.comparator,
         TracksSort.title.comparator,
         TracksSort.album.comparator,
+        discNumberComparator,
+        trackNumberComparator,
         TracksSort.artists.comparator,
         TracksSort.sourceKey.comparator,
       ];
@@ -154,6 +178,8 @@ List<TrackInfo> sortTracks(
         TracksSort.editTime.comparator,
         TracksSort.title.comparator,
         TracksSort.album.comparator,
+        discNumberComparator,
+        trackNumberComparator,
         TracksSort.artists.comparator,
         TracksSort.sourceKey.comparator,
       ];

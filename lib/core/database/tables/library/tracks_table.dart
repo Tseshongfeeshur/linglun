@@ -25,6 +25,12 @@ class TracksTable extends Table {
   // ====== 专辑 ======
   IntColumn get albumId => integer().nullable().references(AlbumsTable, #id)();
 
+  /// 碟片号
+  IntColumn get discNumber => integer().nullable()();
+
+  /// 音轨号
+  IntColumn get trackNumber => integer().nullable()();
+
   // ====== 详细信息 ======
   /// 文件尺寸
   IntColumn get sizeBytes => integer()();

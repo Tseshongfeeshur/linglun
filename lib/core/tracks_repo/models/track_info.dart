@@ -26,6 +26,12 @@ class TrackInfo {
   // 便于组装专辑列表
   final String? albumKey;
 
+  /// 碟片号
+  final int? discNumber;
+
+  /// 音轨号
+  final int? trackNumber;
+
   /// 读取/播放用的地址：Linux 是文件路径，Android 是 content:// URI。
   final String uri;
   final String fileName;
@@ -60,6 +66,8 @@ class TrackInfo {
     this.albumArtist,
     required this.albumArtistCollation,
     this.albumKey,
+    this.discNumber,
+    this.trackNumber,
     required this.uri,
     required this.fileName,
     required this.searchKey,

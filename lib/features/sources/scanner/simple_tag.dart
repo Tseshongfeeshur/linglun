@@ -6,6 +6,13 @@ class SimpleTag {
   final List<String> artists;
   final String? album;
   final String? albumArtist;
+
+  /// 碟片号
+  final int? discNumber;
+
+  /// 音轨号
+  final int? trackNumber;
+
   // 音频文件的时长。部分格式或损坏文件可能无法准确获取。
   final Duration duration;
 
@@ -14,6 +21,8 @@ class SimpleTag {
     required this.artists,
     this.album,
     this.albumArtist,
+    this.discNumber,
+    this.trackNumber,
     required this.duration,
   });
 }
