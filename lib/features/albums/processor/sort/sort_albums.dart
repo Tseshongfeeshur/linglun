@@ -43,12 +43,15 @@ List<AlbumInfo> sortAlbums(
   // 不修改入参
   final result = [...list];
 
+  int albumKeyComparator(AlbumInfo a, AlbumInfo b) =>
+      a.albumKey.compareTo(b.albumKey);
+
   switch (sortState.method) {
     case AlbumsSort.title:
       final comparators = [
         AlbumsSort.title.comparator,
         AlbumsSort.artist.comparator,
-        (AlbumInfo a, AlbumInfo b) => a.albumKey.compareTo(b.albumKey),
+        albumKeyComparator,
       ];
       result.sort(
         (a, b) =>
@@ -58,7 +61,7 @@ List<AlbumInfo> sortAlbums(
       final comparators = [
         AlbumsSort.artist.comparator,
         AlbumsSort.title.comparator,
-        (AlbumInfo a, AlbumInfo b) => a.albumKey.compareTo(b.albumKey),
+        albumKeyComparator,
       ];
       result.sort(
         (a, b) =>
@@ -69,7 +72,7 @@ List<AlbumInfo> sortAlbums(
         AlbumsSort.trackCount.comparator,
         AlbumsSort.title.comparator,
         AlbumsSort.artist.comparator,
-        (AlbumInfo a, AlbumInfo b) => a.albumKey.compareTo(b.albumKey),
+        albumKeyComparator,
       ];
       result.sort(
         (a, b) =>
@@ -80,7 +83,7 @@ List<AlbumInfo> sortAlbums(
         AlbumsSort.duration.comparator,
         AlbumsSort.title.comparator,
         AlbumsSort.artist.comparator,
-        (AlbumInfo a, AlbumInfo b) => a.albumKey.compareTo(b.albumKey),
+        albumKeyComparator,
       ];
       result.sort(
         (a, b) =>

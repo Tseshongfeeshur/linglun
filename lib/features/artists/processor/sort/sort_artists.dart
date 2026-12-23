@@ -38,12 +38,11 @@ List<ArtistInfo> sortArtists(
   // 不修改入参
   final result = [...list];
 
+  int idComparator(ArtistInfo a, ArtistInfo b) => a.id.compareTo(b.id);
+
   switch (sortState.method) {
     case ArtistsSort.name:
-      final keys = [
-        ArtistsSort.name.comparator,
-        (ArtistInfo a, ArtistInfo b) => a.id.compareTo(b.id),
-      ];
+      final keys = [ArtistsSort.name.comparator, idComparator];
       result.sort((a, b) {
         return compareChain<ArtistInfo>(a, b, keys, sortState.descending);
       });
@@ -51,7 +50,7 @@ List<ArtistInfo> sortArtists(
       final keys = [
         ArtistsSort.trackCount.comparator,
         ArtistsSort.name.comparator,
-        (ArtistInfo a, ArtistInfo b) => a.id.compareTo(b.id),
+        idComparator,
       ];
       result.sort((a, b) {
         return compareChain<ArtistInfo>(a, b, keys, sortState.descending);
