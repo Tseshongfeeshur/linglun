@@ -34,13 +34,4 @@ class TracksTable extends Table {
 
   /// 文件上次编辑时间
   DateTimeColumn get editTime => dateTime()();
-
-  // ====== 用户数据 ======
-  /// 该歌曲是否已把增益写回文件标签，重新解析会置 false。
-  BoolColumn get trackGainUpdated => boolean()();
-  IntColumn get playCount => integer()();
-
-  /// 用户将歌曲添加进表的时间
-  DateTimeColumn get addTime => dateTime()();
-  BoolColumn get removed => boolean()();
 }

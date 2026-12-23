@@ -233,6 +233,15 @@ class TracksRepo {
                   sizeBytes: parsedTrack.sizeBytes,
                   durationMs: parsedTrack.duration.inMilliseconds,
                   editTime: parsedTrack.editTime,
+                ),
+              );
+          // 初始化曲目的数据
+          await _db
+              .into(_db.tracksUserdataTable)
+              .insert(
+                TracksUserdataTableCompanion.insert(
+                  trackId: trackId,
+
                   trackGainUpdated: false,
                   playCount: 0,
                   addTime: DateTime.now(),
@@ -240,7 +249,7 @@ class TracksRepo {
                 ),
               );
         } else {
-          // 重新解析后更新曲目元数据，但保留播放次数和首次入库时间。
+          // 重新解析后更新曲目元数据
           await (_db.update(
             _db.tracksTable,
           )..where((tbl) => tbl.id.equals(existingTrack.id))).write(
@@ -255,9 +264,18 @@ class TracksRepo {
               sizeBytes: Value(parsedTrack.sizeBytes),
               durationMs: Value(parsedTrack.duration.inMilliseconds),
               editTime: Value(parsedTrack.editTime),
-              trackGainUpdated: const Value(false),
-              removed: const Value(false),
             ),
+          );
+          // 处理曲目数据
+          await (_db.update(
+            _db.tracksUserdataTable,
+          )..where((tbl) => tbl.trackId.equals(existingTrack.id))).write(
+            const TracksUserdataTableCompanion(
+              // 丢弃增益计算状态和移除状态
+              trackGainUpdated: Value(false),
+              removed: Value(false),
+            ),
+            // 保留播放次数和首次入库时间不变
           );
 
           trackId = existingTrack.id;
@@ -316,10 +334,17 @@ class TracksRepo {
         )..where((tbl) => tbl.sourceKey.equals(sourceKey))).getSingleOrNull();
 
         if (old != null) {
+          // 更新曲目 uri
+          await (_db.update(_db.tracksTable)
+                ..where((tbl) => tbl.id.equals(old.id)))
+              .write(TracksTableCompanion(uri: Value(uri)));
+
+          // 更新用户数据
           await (_db.update(
-            _db.tracksTable,
-          )..where((tbl) => tbl.id.equals(old.id))).write(
-            TracksTableCompanion(uri: Value(uri), removed: const Value(false)),
+            _db.tracksUserdataTable,
+          )..where((tbl) => tbl.trackId.equals(old.id))).write(
+            // 重置移除状态，因为的确扫描到了
+            const TracksUserdataTableCompanion(removed: Value(false)),
           );
         }
       }
@@ -332,9 +357,9 @@ class TracksRepo {
         )..where((tbl) => tbl.sourceKey.equals(sourceKey))).getSingleOrNull();
 
         if (old != null) {
-          await (_db.update(_db.tracksTable)
-                ..where((tbl) => tbl.id.equals(old.id)))
-              .write(const TracksTableCompanion(removed: Value(true)));
+          await (_db.update(_db.tracksUserdataTable)
+                ..where((tbl) => tbl.trackId.equals(old.id)))
+              .write(const TracksUserdataTableCompanion(removed: Value(true)));
         }
       }
 
@@ -408,6 +433,11 @@ class TracksRepo {
         artistIdsByTrackId.putIfAbsent(i.trackId, () => []).add(i.artistId);
       }
 
+      final userdataRows = await _db.select(_db.tracksUserdataTable).get();
+      final userdataByTrackId = Map.fromEntries(
+        userdataRows.map((i) => MapEntry(i.trackId, i)),
+      );
+
       // 将数据库行转换为领域模型，并在这里计算搜索键和 Collation。
       final result = trackRows.map((row) {
         var artistIds = artistIdsByTrackId[row.id] ?? [];
@@ -441,6 +471,8 @@ class TracksRepo {
             SearchKeyClip(text: album.title, sort: album.titleSort),
           );
         }
+
+        final userdata = userdataByTrackId[row.id];
 
         return TrackInfo(
           sourceKey: row.sourceKey,
@@ -478,11 +510,11 @@ class TracksRepo {
           sizeBytes: row.sizeBytes,
           duration: Duration(milliseconds: row.durationMs),
           editTime: row.editTime,
-          trackGainUpdated: row.trackGainUpdated,
 
-          playCount: row.playCount,
-          addTime: row.addTime,
-          removed: row.removed,
+          trackGainUpdated: userdata?.trackGainUpdated ?? false,
+          playCount: userdata?.playCount ?? 0,
+          addTime: userdata?.addTime ?? DateTime.fromMillisecondsSinceEpoch(0),
+          removed: userdata?.removed ?? false,
         );
       }).toList();
 
@@ -523,6 +555,7 @@ class TracksRepo {
       // 先订阅，避免漏掉首次加载期间的修改
       subscription = _db
           .tableUpdates(
+            // TODO: 没有监听曲目用户数据表
             TableUpdateQuery.onAllTables([
               _db.tracksTable,
               _db.artistsTable,
