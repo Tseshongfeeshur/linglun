@@ -77,17 +77,17 @@ class Scanner {
   ) async* {
     // 以 sourceKey 建索引。处理过的会从 map 里移走，循环结束后剩下的
     // 就是"库里有、这次没发现"的曲目。
-    var existingMap = <String, TrackInfo>{
+    var existingBySourceKey = <String, TrackInfo>{
       for (final TrackInfo element in existing) element.sourceKey: element,
     };
 
     for (final item in files) {
       SimpleTag tag;
-      final existingTrack = existingMap[item.sourceKey];
+      final existingTrack = existingBySourceKey[item.sourceKey];
       try {
         if (existingTrack != null) {
           // 若曲库数据版本过时，不管文件是否被修改都重新解析。
-          existingMap.remove(item.sourceKey);
+          existingBySourceKey.remove(item.sourceKey);
 
           // 路径身份(sourceKey)、修改时间、大小都相同 → 认为文件没变，跳过解析。
           // editTime 为 0 或 sizeBytes 为 -1 说明平台没给出可靠信息，不能据此判断
@@ -139,7 +139,7 @@ class Scanner {
         ),
       );
     }
-    for (var item in existingMap.values) {
+    for (final item in existingBySourceKey.values) {
       yield TrackMissed(sourceKey: item.sourceKey, fileName: item.fileName);
     }
     yield TrackParsedFinish();
