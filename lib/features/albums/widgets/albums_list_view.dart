@@ -42,7 +42,7 @@ class AlbumsListView extends StatelessWidget {
                 width: 56,
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: Text('${formatTrackCount(album.tracks.length)} 首'),
+                  child: Text('${formatCount(album.tracks.length, 999)} 首'),
                 ),
               ),
             ],

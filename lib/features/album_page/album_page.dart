@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/cover/raw/cover.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
+import 'package:linglun/core/text/format_track_count.dart';
 import 'package:linglun/core/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:linglun/features/albums/processor/processed_albums_provider.dart';
@@ -89,10 +90,26 @@ class _TrackListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: SizedBox(
-        width: coverSize,
-        height: coverSize,
-        child: CoverThumbnail(track: track, size: coverSize, circular: true),
+      leading: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 30,
+            child: Text(
+              formatCount(track.trackNumber ?? 0, 99),
+              style: const TextStyle(fontSize: 14),
+            ),
+          ),
+          SizedBox(
+            width: coverSize,
+            height: coverSize,
+            child: CoverThumbnail(
+              track: track,
+              size: coverSize,
+              circular: true,
+            ),
+          ),
+        ],
       ),
       title: Text(
         track.title,
@@ -100,14 +117,7 @@ class _TrackListItem extends StatelessWidget {
         style: const TextStyle(overflow: TextOverflow.ellipsis),
       ),
       subtitle: ArtistsText(artists: track.artists, removed: track.removed),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 20,
-        children: [
-          Text(track.duration.toClockString()),
-          Text(track.trackNumber.toString()),
-        ],
-      ),
+      trailing: Text(track.duration.toClockString()),
     );
   }
 }

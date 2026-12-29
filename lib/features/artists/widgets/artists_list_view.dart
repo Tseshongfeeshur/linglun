@@ -33,7 +33,7 @@ class ArtistsListView extends StatelessWidget {
             width: 56,
             child: Align(
               alignment: Alignment.centerRight,
-              child: Text('${formatTrackCount(artist.tracks.length)} 首'),
+              child: Text('${formatCount(artist.tracks.length, 999)} 首'),
             ),
           ),
         );

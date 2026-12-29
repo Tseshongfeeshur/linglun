@@ -1,1 +1,1 @@
-String formatTrackCount(int c) => c > 999 ? '999+' : c.toString();
+String formatCount(int c, int limit) => c > limit ? '$limit+' : c.toString();
