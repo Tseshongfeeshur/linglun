@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/processor/search/search_in_keys.dart';
+import 'package:linglun/core/track_stats_repo/track_stats_provider.dart';
 import 'package:linglun/core/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
@@ -13,7 +14,13 @@ final sortedTracksProvider = Provider.autoDispose<AsyncValue<List<TrackInfo>>>((
 ) {
   final sortState = ref.watch(tracksSortProvider);
   final tracks = ref.watch(tracksProvider);
-  return tracks.whenData((data) => sortTracks(data, sortState));
+  final statsBySourceKey = sortState.method == TracksSort.playCount
+      ? ref.watch(tracksStatsProvider).value
+      : null;
+
+  return tracks.whenData(
+    (data) => sortTracks(data, sortState, statsBySourceKey),
+  );
 });
 
 // 过滤 + 分组（过滤不改变相对顺序，因此先排序）

@@ -60,7 +60,7 @@ void showTrackInfoBottomSheet(
               TextSpan(text: '\n时长：', style: _headStyle()),
               TextSpan(text: track.duration.toClockString()),
               TextSpan(text: '\n播放次数：', style: _headStyle()),
-              TextSpan(text: '${track.playCount.toString()} 次'),
+              // TextSpan(text: '${track.playCount.toString()} 次'),
               TextSpan(text: '\n扫描时间：', style: _headStyle()),
               TextSpan(text: track.addTime.toString()),
               TextSpan(text: '\n编辑时间：', style: _headStyle()),

@@ -42,11 +42,6 @@ class TrackInfo {
   final int sizeBytes;
   final Duration duration;
   final DateTime editTime;
-  // 是否已把播放增益写回文件标签（库里只存这个标志，不存增益值）。
-  final bool trackGainUpdated;
-
-  // 完整播放结束才 +1；文件变化重新解析时沿用旧值。
-  final int playCount;
   // 首次扫描入库的时间；重新解析时沿用旧值。
   final DateTime addTime;
   // 库里有、但磁盘上这次没找到：保留记录（以免丢掉 playCount 等数据）并标记。
@@ -74,8 +69,6 @@ class TrackInfo {
     required this.sizeBytes,
     required this.duration,
     required this.editTime,
-    required this.trackGainUpdated,
-    required this.playCount,
     required this.addTime,
     required this.removed,
   }) : artists = List.unmodifiable(artists),

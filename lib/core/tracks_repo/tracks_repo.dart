@@ -286,21 +286,22 @@ class TracksRepo {
                   sizeBytes: parsedTrack.sizeBytes,
                   durationMs: parsedTrack.duration.inMilliseconds,
                   editTime: parsedTrack.editTime,
+
+                  addTime: DateTime.now(),
+                  removed: false,
                 ),
               );
 
           // 初始化曲目的数据行
           await _db
-              .into(_db.tracksUserdataTable)
+              .into(_db.tracksStatsTable)
               .insert(
-                TracksUserdataTableCompanion.insert(
-                  trackId: trackId,
+                TracksStatsTableCompanion.insert(
+                  sourceKey: parsedTrack.sourceKey,
 
                   // 新曲目，所有数据为初始状态
                   trackGainUpdated: false,
                   playCount: 0,
-                  addTime: DateTime.now(),
-                  removed: false,
                 ),
               );
         } else {
@@ -323,21 +324,22 @@ class TracksRepo {
               sizeBytes: Value(parsedTrack.sizeBytes),
               durationMs: Value(parsedTrack.duration.inMilliseconds),
               editTime: Value(parsedTrack.editTime),
+
+              // 扫描到了，说明曲目存在，移除状态置假
+              removed: const Value(false),
             ),
           );
 
           // 处理曲目数据行
-          await (_db.update(
-            _db.tracksUserdataTable,
-          )..where((tbl) => tbl.trackId.equals(existingTrack.id))).write(
-            const TracksUserdataTableCompanion(
-              // 已写入的增益标签和曲目响度都可能变化，因此丢弃增益计算状态和移除状态
-              trackGainUpdated: Value(false),
-              // 扫描到了，说明曲目存在，移除状态置假
-              removed: Value(false),
-            ),
-            // 保留播放次数和首次入库时间不变，此二者属于用户数据
-          );
+          await (_db.update(_db.tracksStatsTable)
+                ..where((tbl) => tbl.sourceKey.equals(existingTrack.sourceKey)))
+              .write(
+                const TracksStatsTableCompanion(
+                  // 已写入的增益标签和曲目响度都可能变化，因此丢弃增益计算状态和移除状态
+                  trackGainUpdated: Value(false),
+                ),
+                // 保留播放次数和首次入库时间不变，此二者属于用户数据
+              );
 
           trackId = existingTrack.id;
 
@@ -409,16 +411,8 @@ class TracksRepo {
             // 更新 uri，因为 Android 可能出现这样的情况：
             // 文件相同，发起扫描的父目录不同，导致 uri 不同
             uri: Value(uri),
-          ),
-        );
-
-        // 更新用户数据
-        await (_db.update(
-          _db.tracksUserdataTable,
-        )..where((tbl) => tbl.trackId.equals(existing.id))).write(
-          const TracksUserdataTableCompanion(
             // 扫描到了，因此移除状态置假
-            removed: Value(false),
+            removed: const Value(false),
           ),
         );
       }
@@ -435,9 +429,9 @@ class TracksRepo {
 
         // 更新用户数据
         await (_db.update(
-          _db.tracksUserdataTable,
-        )..where((tbl) => tbl.trackId.equals(old.id))).write(
-          const TracksUserdataTableCompanion(
+          _db.tracksTable,
+        )..where((tbl) => tbl.id.equals(old.id))).write(
+          const TracksTableCompanion(
             // 此次扫描丢失，因此移除状态置真
             removed: Value(true),
           ),
@@ -483,13 +477,12 @@ class TracksRepo {
     });
   }
 
-  /// 从数据库读取全部表并组装，供 UI 读取
+  /// 从数据库读取全部表并组装，供 UI 读取（易变状态除外）
   Future<List<TrackInfo>> _loadTracks() async {
     // 创建事务，保证读取过程中数据一致
     return await _db.transaction(() async {
       // 先读出四张表
       final trackRows = await _db.select(_db.tracksTable).get();
-      final userdataRows = await _db.select(_db.tracksUserdataTable).get();
       final artistRows = await _db.select(_db.artistsTable).get();
       final trackArtistRows = await (_db.select(
         _db.trackArtistsTable,
@@ -509,8 +502,6 @@ class TracksRepo {
       for (final i in trackArtistRows) {
         artistIdsByTrackId.putIfAbsent(i.trackId, () => []).add(i.artistId);
       }
-      // 通过曲目 ID 取曲目用户数据
-      final userdataByTrackId = {for (final i in userdataRows) i.trackId: i};
 
       // 将数据库行转换为领域模型，并在这里计算搜索键和 Collation。
       final result = trackRows.map((row) {
@@ -544,8 +535,6 @@ class TracksRepo {
           if (album != null)
             SearchKeyClip(text: album.title, sort: album.titleSort),
         ]);
-        // 用户数据
-        final userdata = userdataByTrackId[row.id];
 
         // 组装
         return TrackInfo(
@@ -587,10 +576,8 @@ class TracksRepo {
           duration: Duration(milliseconds: row.durationMs),
           editTime: row.editTime,
 
-          trackGainUpdated: userdata?.trackGainUpdated ?? false,
-          playCount: userdata?.playCount ?? 0,
-          addTime: userdata?.addTime ?? DateTime.fromMillisecondsSinceEpoch(0),
-          removed: userdata?.removed ?? false,
+          addTime: row.addTime,
+          removed: row.removed,
         );
       }).toList();
 

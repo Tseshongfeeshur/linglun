@@ -1,6 +1,7 @@
 import 'package:linglun/core/processor/sort/compare_chain.dart';
 import 'package:linglun/core/processor/sort/sort_option.dart';
 import 'package:linglun/core/processor/sort/sort_state.dart';
+import 'package:linglun/core/track_stats_repo/models/track_stats.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:linglun/core/tracks_repo/models/track_info.dart';
 
@@ -37,9 +38,9 @@ enum TracksSort implements SortOption<TrackInfo> {
     sourceKey => (a, b) => a.sourceKey.compareTo(b.sourceKey),
     sizeBytes => (a, b) => a.sizeBytes.compareTo(b.sizeBytes),
     duration => (a, b) => a.duration.compareTo(b.duration),
-    playCount => (a, b) => a.playCount.compareTo(b.playCount),
     addTime => (a, b) => a.addTime.compareTo(b.addTime),
     editTime => (a, b) => a.editTime.compareTo(b.editTime),
+    _ => (_, _) => 0,
   };
 
   /// 返回该曲目在当前排序依据下的分组键（Collation.group），歌手只取第一位。
@@ -56,6 +57,7 @@ enum TracksSort implements SortOption<TrackInfo> {
 List<TrackInfo> sortTracks(
   List<TrackInfo> list,
   SortState<TracksSort> sortState,
+  Map<String, TrackStats>? statsBySourceKey,
 ) {
   final result = [...list];
 
@@ -146,19 +148,25 @@ List<TrackInfo> sortTracks(
             compareChain<TrackInfo>(a, b, comparators, sortState.descending),
       );
     case TracksSort.playCount:
-      final comparators = [
-        TracksSort.playCount.comparator,
-        TracksSort.title.comparator,
-        TracksSort.album.comparator,
-        discNumberComparator,
-        trackNumberComparator,
-        TracksSort.artists.comparator,
-        TracksSort.sourceKey.comparator,
-      ];
-      result.sort(
-        (a, b) =>
-            compareChain<TrackInfo>(a, b, comparators, sortState.descending),
-      );
+      if (statsBySourceKey != null) {
+        final comparators = [
+          (TrackInfo a, TrackInfo b) {
+            final aCount = statsBySourceKey[a.sourceKey]?.playCount ?? 0;
+            final bCount = statsBySourceKey[b.sourceKey]?.playCount ?? 0;
+            return aCount.compareTo(bCount);
+          },
+          TracksSort.title.comparator,
+          TracksSort.album.comparator,
+          discNumberComparator,
+          trackNumberComparator,
+          TracksSort.artists.comparator,
+          TracksSort.sourceKey.comparator,
+        ];
+        result.sort(
+          (a, b) =>
+              compareChain<TrackInfo>(a, b, comparators, sortState.descending),
+        );
+      }
     case TracksSort.addTime:
       final comparators = [
         TracksSort.addTime.comparator,

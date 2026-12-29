@@ -40,4 +40,10 @@ class TracksTable extends Table {
 
   /// 文件上次编辑时间
   DateTimeColumn get editTime => dateTime()();
+
+  /// 用户将歌曲添加进表的时间
+  DateTimeColumn get addTime => dateTime()();
+
+  /// 移除情况
+  BoolColumn get removed => boolean()();
 }

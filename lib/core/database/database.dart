@@ -6,7 +6,7 @@ import 'package:linglun/core/database/tables/library/playlist_tracks_table.dart'
 import 'package:linglun/core/database/tables/library/playlists_table.dart';
 import 'package:linglun/core/database/tables/library/track_artists_table.dart';
 import 'package:linglun/core/database/tables/library/tracks_table.dart';
-import 'package:linglun/core/database/tables/library/tracks_userdata_table.dart';
+import 'package:linglun/core/database/tables/library/tracks_stats_table.dart';
 import 'package:linglun/core/database/tables/sources/sources_table.dart';
 
 part 'database.g.dart';
@@ -14,7 +14,7 @@ part 'database.g.dart';
 @DriftDatabase(
   tables: [
     TracksTable,
-    TracksUserdataTable,
+    TracksStatsTable,
     AlbumsTable,
     ArtistsTable,
     TrackArtistsTable,
