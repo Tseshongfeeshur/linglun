@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
+import 'package:linglun/core/text/format_file_size.dart';
+import 'package:linglun/core/track_stats_repo/track_stats_provider.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
+import 'package:linglun/features/tracks/processor/sort/sort_tracks.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
 import 'package:linglun/features/tracks/processor/sort/tracks_sort_provider.dart';
@@ -142,6 +145,22 @@ class _TrackListItem extends ConsumerWidget {
         (i) => i.selecting && i.selected.contains(track.sourceKey),
       ),
     );
+    final sortState = ref.watch(tracksSortProvider);
+    final playCount = sortState.method == TracksSort.playCount
+        ? ref.watch(
+            tracksStatsProvider.select(
+              (stats) => stats.value?[track.sourceKey]?.playCount,
+            ),
+          )
+        : null;
+    String getTrailingText(TrackInfo track) => switch (sortState.method) {
+      TracksSort.sizeBytes => formatFileSize(track.sizeBytes),
+      TracksSort.playCount => playCount?.toString() ?? '',
+      TracksSort.addTime => track.addTime.toString(),
+      TracksSort.editTime => track.editTime.toString(),
+      _ => track.duration.toClockString(),
+    };
+
     final removed = track.removed;
 
     final scheme = Theme.of(context).colorScheme;
@@ -246,7 +265,7 @@ class _TrackListItem extends ConsumerWidget {
         children: [
           if (!isDense)
             Text(
-              track.duration.toClockString(),
+              getTrailingText(track),
               style: TextStyle(
                 color: scheme.onSurfaceVariant.withAlpha(removed ? 120 : 255),
               ),
@@ -267,7 +286,11 @@ class _TrackListItem extends ConsumerWidget {
                 ref.read(selectProvider.notifier).select([track.sourceKey]);
               }
             }
-          : null,
+          : () {
+              ref
+                  .read(tracksStatsRepoProvider)
+                  .incrementPlayCount(track.sourceKey);
+            },
       // 长按进入多选模式并选中
       onLongPress: () {
         // 当前非多选模式才执行

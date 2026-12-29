@@ -1,4 +1,5 @@
 import 'package:linglun/core/text/duration_formatting.dart';
+import 'package:linglun/core/text/format_file_size.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:linglun/core/tracks_repo/models/track_info.dart';
 
@@ -49,10 +50,7 @@ void showTrackInfoBottomSheet(
               TextSpan(text: '\n路径：', style: _headStyle()),
               TextSpan(text: track.uri),
               TextSpan(text: '\n文件体积：', style: _headStyle()),
-              TextSpan(
-                text:
-                    '${(track.sizeBytes / 1024 / 1024).toStringAsFixed(2)} MiB',
-              ),
+              TextSpan(text: formatFileSize(track.sizeBytes)),
               TextSpan(
                 text: '（${track.sizeBytes.toString()} B）',
                 style: _descStyle(context),
