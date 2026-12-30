@@ -506,9 +506,6 @@ class TracksRepo {
       )..orderBy([(tbl) => OrderingTerm.asc(tbl.position)])).get();
       final albumRows = await _db.select(_db.albumsTable).get();
 
-      // TODO: [perf] artistsById[x]! 每个艺术家查了 3–4 次（name/collation/searchKey），
-      //   album.albumArtistId 也查了 4 次，先取出局部变量。
-
       // 建立映射，便于：
       // 通过 ID 取艺术家
       final artistsById = {for (final i in artistRows) i.id: i};
@@ -538,6 +535,12 @@ class TracksRepo {
             .toList();
         // 专辑
         final album = albumsById[row.albumId];
+        // 专辑艺术家 ID
+        final albumArtistId = album?.albumArtistId;
+        // 专辑艺术家
+        final albumArtist = albumArtistId == null
+            ? null
+            : artistsById[albumArtistId];
         // 搜索键
         final searchKey = searchKeyOf([
           // 对标题
@@ -552,6 +555,8 @@ class TracksRepo {
           if (album != null)
             SearchKeyClip(text: album.title, sort: album.titleSort),
         ]);
+        // 空排序规则
+        final nullCollation = collationOfNullable(null);
 
         // 组装
         return TrackInfo(
@@ -564,22 +569,19 @@ class TracksRepo {
           artistCollations: artistCollations,
           artistIds: artistIds,
           primaryArtistCollation: artistCollations.isEmpty
-              ? collationOfNullable(null)
+              ? nullCollation
               : artistCollations.first,
 
           album: album?.title,
           albumCollation: album == null
-              ? collationOfNullable(null)
+              ? nullCollation
               : Collation(group: album.titleGroup, sort: album.titleSort),
-          albumArtist: album == null
-              ? null
-              : artistsById[album.albumArtistId]?.name,
-          albumArtistCollation:
-              (album == null || artistsById[album.albumArtistId] == null)
-              ? collationOfNullable(null)
+          albumArtist: album == null ? null : albumArtist?.name,
+          albumArtistCollation: (album == null || albumArtist == null)
+              ? nullCollation
               : Collation(
-                  group: artistsById[album.albumArtistId]!.nameGroup,
-                  sort: artistsById[album.albumArtistId]!.nameSort,
+                  group: albumArtist.nameGroup,
+                  sort: albumArtist.nameSort,
                 ),
           albumKey: album?.albumKey,
           discNumber: row.discNumber,
