@@ -506,7 +506,7 @@ class TracksRepo {
       )..orderBy([(tbl) => OrderingTerm.asc(tbl.position)])).get();
       final albumRows = await _db.select(_db.albumsTable).get();
 
-      // 建立映射，便于：
+      // 建立字典，便于之后：
       // 通过 ID 取艺术家
       final artistsById = {for (final i in artistRows) i.id: i};
       // 通过 ID 取专辑
