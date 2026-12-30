@@ -165,9 +165,9 @@ class TracksRepo {
             ..addColumns([_db.trackArtistsTable.artistId])
             ..where(_db.trackArtistsTable.artistId.isIn(artistIdsToCheck));
       // 执行查询
-      final stillUsedArtistIdsRows = (await stillUsedArtistIdsQuery.get());
+      final stillUsedArtistIdRows = (await stillUsedArtistIdsQuery.get());
       // 提取仍被曲目引用的艺术家 ID
-      final stillUsedArtistIds = stillUsedArtistIdsRows
+      final stillUsedArtistIds = stillUsedArtistIdRows
           .map((i) => i.read(_db.trackArtistsTable.artistId))
           .whereType<int>()
           .toSet();
@@ -180,10 +180,10 @@ class TracksRepo {
             ..addColumns([_db.albumsTable.albumArtistId])
             ..where(_db.albumsTable.albumArtistId.isIn(artistIdsToCheck));
       // 执行查询
-      final stillUsedAlbumArtistIdsRows = (await stillUsedAlbumArtistIdsQuery
+      final stillUsedAlbumArtistIdRows = (await stillUsedAlbumArtistIdsQuery
           .get());
       // 提取仍被曲目引用的专辑艺术家 ID
-      final stillUsedAlbumArtistIds = stillUsedAlbumArtistIdsRows
+      final stillUsedAlbumArtistIds = stillUsedAlbumArtistIdRows
           .map((i) => i.read(_db.albumsTable.albumArtistId))
           .whereType<int>()
           .toSet();
@@ -203,11 +203,11 @@ class TracksRepo {
 
   /// 将一次扫描产生的三类结果写回曲库。
   /// [parsed] 是新解析或重新解析成功的曲目。
-  /// [skippedUrisBySourceKey] 是文件未变化、只需更新 URI 的曲目。
+  /// [skippedUriBySourceKey] 是文件未变化、只需更新 URI 的曲目。
   /// [missedSourceKeys] 是本次扫描没有发现、需要标记为 removed 的曲目。
   Future<void> update({
     required List<NewTrackInfo> parsed,
-    required Map<String, String> skippedUrisBySourceKey,
+    required Map<String, String> skippedUriBySourceKey,
     required List<String> missedSourceKeys,
   }) async {
     // 创建事务
@@ -408,7 +408,7 @@ class TracksRepo {
       }
 
       // ====== 处理文件未变化的曲目 ======
-      for (final pair in skippedUrisBySourceKey.entries) {
+      for (final pair in skippedUriBySourceKey.entries) {
         final sourceKey = pair.key;
         final uri = pair.value;
 
@@ -508,39 +508,39 @@ class TracksRepo {
 
       // 建立字典，便于之后：
       // 通过 ID 取艺术家
-      final artistsById = {for (final i in artistRows) i.id: i};
+      final artistById = {for (final i in artistRows) i.id: i};
       // 通过 ID 取专辑
-      final albumsById = {for (final i in albumRows) i.id: i};
+      final albumById = {for (final i in albumRows) i.id: i};
       // 通过曲目 ID 取有序的艺术家 ID 列表
-      var artistIdsByTrackId = <int, List<int>>{};
+      var artistIdByTrackId = <int, List<int>>{};
       for (final i in trackArtistRows) {
-        artistIdsByTrackId.putIfAbsent(i.trackId, () => []).add(i.artistId);
+        artistIdByTrackId.putIfAbsent(i.trackId, () => []).add(i.artistId);
       }
 
       // 将数据库行转换为领域模型，并在这里计算搜索键和 Collation。
       final result = trackRows.map((row) {
         // 当前曲目的：
         // 艺术家 ID 列表
-        final artistIds = artistIdsByTrackId[row.id] ?? [];
+        final artistIds = artistIdByTrackId[row.id] ?? [];
         // 艺术家列表
-        final artists = artistIds.map((e) => artistsById[e]!.name).toList();
+        final artists = artistIds.map((e) => artistById[e]!.name).toList();
         // 艺术家排序规则列表
         final artistCollations = artistIds
             .map(
               (i) => Collation(
-                group: artistsById[i]!.nameGroup,
-                sort: artistsById[i]!.nameSort,
+                group: artistById[i]!.nameGroup,
+                sort: artistById[i]!.nameSort,
               ),
             )
             .toList();
         // 专辑
-        final album = albumsById[row.albumId];
+        final album = albumById[row.albumId];
         // 专辑艺术家 ID
         final albumArtistId = album?.albumArtistId;
         // 专辑艺术家
         final albumArtist = albumArtistId == null
             ? null
-            : artistsById[albumArtistId];
+            : artistById[albumArtistId];
         // 搜索键
         final searchKey = searchKeyOf([
           // 对标题
@@ -548,8 +548,8 @@ class TracksRepo {
           // 对艺术家
           for (final i in artistIds)
             SearchKeyClip(
-              text: artistsById[i]!.name,
-              sort: artistsById[i]!.nameSort,
+              text: artistById[i]!.name,
+              sort: artistById[i]!.nameSort,
             ),
           // 对专辑
           if (album != null)

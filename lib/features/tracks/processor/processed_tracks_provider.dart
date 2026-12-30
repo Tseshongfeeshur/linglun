@@ -14,12 +14,12 @@ final sortedTracksProvider = Provider.autoDispose<AsyncValue<List<TrackInfo>>>((
 ) {
   final sortState = ref.watch(tracksSortProvider);
   final tracks = ref.watch(tracksProvider);
-  final statsBySourceKey = sortState.method == TracksSort.playCount
+  final statBySourceKey = sortState.method == TracksSort.playCount
       ? ref.watch(tracksStatsProvider).value
       : null;
 
   return tracks.whenData(
-    (data) => sortTracks(data, sortState, statsBySourceKey),
+    (data) => sortTracks(data, sortState, statBySourceKey),
   );
 });
 

@@ -57,7 +57,7 @@ enum TracksSort implements SortOption<TrackInfo> {
 List<TrackInfo> sortTracks(
   List<TrackInfo> list,
   SortState<TracksSort> sortState,
-  Map<String, TrackStats>? statsBySourceKey,
+  Map<String, TrackStats>? statBySourceKey,
 ) {
   final result = [...list];
 
@@ -148,11 +148,11 @@ List<TrackInfo> sortTracks(
             compareChain<TrackInfo>(a, b, comparators, sortState.descending),
       );
     case TracksSort.playCount:
-      if (statsBySourceKey != null) {
+      if (statBySourceKey != null) {
         final comparators = [
           (TrackInfo a, TrackInfo b) {
-            final aCount = statsBySourceKey[a.sourceKey]?.playCount ?? 0;
-            final bCount = statsBySourceKey[b.sourceKey]?.playCount ?? 0;
+            final aCount = statBySourceKey[a.sourceKey]?.playCount ?? 0;
+            final bCount = statBySourceKey[b.sourceKey]?.playCount ?? 0;
             return aCount.compareTo(bCount);
           },
           TracksSort.title.comparator,

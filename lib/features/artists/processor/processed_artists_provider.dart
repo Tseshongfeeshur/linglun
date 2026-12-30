@@ -13,7 +13,7 @@ final artistsProvider = Provider.autoDispose<AsyncValue<List<ArtistInfo>>>((
   ref,
 ) {
   return ref.watch(libraryTracksProvider).whenData((data) {
-    final artistsById =
+    final artistById =
         <
           int,
           // 不能丢失 id 和信息的对应关系
@@ -24,7 +24,7 @@ final artistsProvider = Provider.autoDispose<AsyncValue<List<ArtistInfo>>>((
         final id = track.artistIds[i];
         final name = track.artists[i];
         final nameCollation = track.artistCollations[i];
-        (artistsById[id] ??= (
+        (artistById[id] ??= (
           name: name,
           nameCollation: nameCollation,
           tracks: [],
@@ -32,7 +32,7 @@ final artistsProvider = Provider.autoDispose<AsyncValue<List<ArtistInfo>>>((
       }
     }
 
-    final result = artistsById.entries
+    final result = artistById.entries
         .map(
           (i) => ArtistInfo(
             id: i.key,

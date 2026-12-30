@@ -60,7 +60,7 @@ class _ScanNotifier extends Notifier<ScanState> {
         .read(tracksRepoProvider)
         .update(
           parsed: state.parseUpdates.map((e) => e.track).toList(),
-          skippedUrisBySourceKey: {
+          skippedUriBySourceKey: {
             for (final i in state.parseSkips) i.sourceKey: i.uri,
           },
           missedSourceKeys: state.parseMissings
