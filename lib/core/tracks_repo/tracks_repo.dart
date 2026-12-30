@@ -20,17 +20,14 @@ class TracksRepo {
 
   /// 按姓名查找艺术家，返回 ID，不存在时创建。
   /// 目前同名艺术家视为同一艺术家。
-  Future<int> _findOrCreateArtist(String name) async {
-    // 从艺术家表中按姓名 select 出结果
-    // 由于 name 有 unique，结果只有一行
-    final artist = await (_db.select(
-      _db.artistsTable,
-    )..where((tbl) => tbl.name.equals(name))).getSingleOrNull();
+  Future<int> _findOrCreateArtist(
+    String name,
+    Map<String, int> artistIdByName,
+  ) async {
+    // 从缓存字典中找，如果找到直接返回
+    if (artistIdByName.containsKey(name)) return artistIdByName[name]!;
 
-    // 如果 select 操作命中了（获取到了），就返回 select 结果行的 ID
-    if (artist != null) return artist.id;
-
-    // 看来要寻找的艺术家不在表中，因此现在创建该条目
+    // 如果没找到，创建该条目并更新缓存字典
 
     // 计算排序规则
     final collation = collationOf(name);
@@ -46,6 +43,9 @@ class TracksRepo {
           ),
         );
 
+    // 更新字典
+    artistIdByName[name] = newArtist;
+
     // 返回新行 ID
     return newArtist;
   }
@@ -55,20 +55,15 @@ class TracksRepo {
     String title,
     String artist,
     int? artistId,
+    Map<String, int> albumIdByKey,
   ) async {
     // 计算 albumKey
     final albumKey = albumKeyOf(title, artist);
 
-    // 从专辑表中按 albumKey select 出结果
-    // 由于 albumKey 有 unique，结果只有一行
-    final album = await (_db.select(
-      _db.albumsTable,
-    )..where((tbl) => tbl.albumKey.equals(albumKey))).getSingleOrNull();
+    // 从缓存字典中找，如果找到直接返回
+    if (albumIdByKey.containsKey(albumKey)) return albumIdByKey[albumKey]!;
 
-    // 如果 select 操作命中了（获取到了），就返回 select 结果行的 ID
-    if (album != null) return album.id;
-
-    // 看来要寻找的艺术家不在表中，因此现在创建该条目
+    // 如果没找到，创建该条目并更新缓存字典
 
     // 计算排序规则
     final collation = collationOf(title);
@@ -85,6 +80,9 @@ class TracksRepo {
             titleSort: collation.sort,
           ),
         );
+
+    // 更新缓存字典
+    albumIdByKey[albumKey] = newAlbum;
 
     // 返回新行 ID
     return newAlbum;
@@ -203,11 +201,6 @@ class TracksRepo {
     }
   }
 
-  // TODO: [perf] 每首歌每个艺术家一次 select（+insert）、每个专辑、每首曲目、
-  //   每次关联各一次 select：一次全量扫描是 10+ 次查询/首，而同一个艺术家会被
-  //   重复查几千次。在这个方法里放局部缓存 Map<String,int> artistIdByName、
-  //   Map<String,int> albumIdByKey，能省掉大头。
-
   /// 将一次扫描产生的三类结果写回曲库。
   /// [parsed] 是新解析或重新解析成功的曲目。
   /// [skippedUrisBySourceKey] 是文件未变化、只需更新 URI 的曲目。
@@ -219,6 +212,24 @@ class TracksRepo {
   }) async {
     // 创建事务
     await _db.transaction(() async {
+      // 先查询并缓存，避免重复查询，便于后续：
+      // 通过艺术家姓名查找艺术家 ID
+      final artistIdByName = {
+        for (final i
+            in
+            // 查询结果不能复用，因此内联
+            await _db.select(_db.artistsTable).get())
+          i.name: i.id,
+      };
+      // 通过专辑键查找专辑 ID
+      final albumIdByKey = {
+        for (final i
+            in
+            // 查询结果不能复用，因此内联
+            await _db.select(_db.albumsTable).get())
+          i.albumKey: i.id,
+      };
+
       // 记录本次关系变化可能影响到的专辑旧艺术家 ID，供后续检查孤儿项
       final candidateAlbumIds = <int>{};
       final candidateArtistIds = <int>{};
@@ -239,10 +250,15 @@ class TracksRepo {
 
         // 分别确保曲目的每位艺术家和专辑艺术家都已入库，并记录 ID
         for (var i = 0; i < parsedTrack.artists.length; i++) {
-          artistIds.add(await _findOrCreateArtist(parsedTrack.artists[i]));
+          artistIds.add(
+            await _findOrCreateArtist(parsedTrack.artists[i], artistIdByName),
+          );
         }
         if (parsedTrack.albumArtist != null) {
-          albumArtistId = await _findOrCreateArtist(parsedTrack.albumArtist!);
+          albumArtistId = await _findOrCreateArtist(
+            parsedTrack.albumArtist!,
+            artistIdByName,
+          );
         }
 
         // 根据 albumKey 确定曲目专辑已入库，并记录 ID
@@ -251,19 +267,20 @@ class TracksRepo {
             parsedTrack.album!,
             parsedTrack.albumArtist ?? '',
             albumArtistId,
+            albumIdByKey,
           );
         }
 
         // ====== 正式处理曲目 ======
+
+        // 计算排序规则
+        final titleCollation = collationOf(parsedTrack.title);
 
         // 在曲目表中按 sourceKey select 出对应的旧曲目
         final existingTrack =
             await (_db.select(_db.tracksTable)
                   ..where((tbl) => tbl.sourceKey.equals(parsedTrack.sourceKey)))
                 .getSingleOrNull();
-
-        // 计算排序规则
-        final titleCollation = collationOf(parsedTrack.title);
 
         // 旧曲目不存在，说明当前正在处理新曲目
         if (existingTrack == null) {
