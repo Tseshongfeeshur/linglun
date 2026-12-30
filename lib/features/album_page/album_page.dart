@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/cover/raw/cover.dart';
-import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/text/format_track_count.dart';
 import 'package:linglun/core/tracks_repo/models/track_info.dart';
@@ -85,31 +84,23 @@ class _TrackListItem extends StatelessWidget {
   const new({required this.track});
 
   final TrackInfo track;
-  static const double coverSize = 46.0;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 30,
-            child: Text(
-              formatCount(track.trackNumber ?? 0, 99),
-              style: const TextStyle(fontSize: 14),
-            ),
+      leading: SizedBox(
+        width: 24,
+        child: OverflowBox(
+          alignment: Alignment.centerLeft,
+          maxWidth: double.infinity,
+          child: Text(
+            track.trackNumber == null
+                ? '-'
+                : formatCount(track.trackNumber!, 99),
+            style: const TextStyle(fontSize: 14),
+            maxLines: 1,
           ),
-          SizedBox(
-            width: coverSize,
-            height: coverSize,
-            child: CoverThumbnail(
-              track: track,
-              size: coverSize,
-              circular: true,
-            ),
-          ),
-        ],
+        ),
       ),
       title: Text(
         track.title,
