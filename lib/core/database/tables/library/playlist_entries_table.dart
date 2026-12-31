@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:linglun/core/database/tables/library/playlists_table.dart';
 import 'package:linglun/core/database/tables/library/tracks_table.dart';
 
-class PlaylistTracksTable extends Table {
+class PlaylistEntriesTable extends Table {
   IntColumn get playlistId =>
       integer().references(PlaylistsTable, #id, onDelete: KeyAction.cascade)();
   IntColumn get trackId =>

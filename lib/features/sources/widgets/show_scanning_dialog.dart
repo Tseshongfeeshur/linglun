@@ -1,4 +1,4 @@
-import 'package:linglun/core/widgets/show_loading_hinter_dialog.dart';
+import 'package:linglun/core/widgets/show_loading_dialog.dart';
 import 'package:linglun/features/sources/scan_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -196,7 +196,7 @@ class _ContentAtFinish extends ConsumerWidget {
               FilledButton(
                 onPressed: () async {
                   Navigator.pop(context);
-                  await showLoadingHinterDialog<void>(
+                  await showLoadingDialog<void>(
                     context,
                     () => ref.read(scanProvider.notifier).commitToRepo(),
                   );

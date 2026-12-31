@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/processor/search/search_in_keys.dart';
-import 'package:linglun/core/track_stats_repo/track_stats_provider.dart';
+import 'package:linglun/core/tracks_stats_repo/tracks_stats_provider.dart';
 import 'package:linglun/core/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';

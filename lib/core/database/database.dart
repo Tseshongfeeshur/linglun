@@ -2,9 +2,9 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:linglun/core/database/tables/library/albums_table.dart';
 import 'package:linglun/core/database/tables/library/artists_table.dart';
-import 'package:linglun/core/database/tables/library/playlist_tracks_table.dart';
+import 'package:linglun/core/database/tables/library/playlist_entries_table.dart';
 import 'package:linglun/core/database/tables/library/playlists_table.dart';
-import 'package:linglun/core/database/tables/library/track_artists_table.dart';
+import 'package:linglun/core/database/tables/library/track_artist_links_table.dart';
 import 'package:linglun/core/database/tables/library/tracks_table.dart';
 import 'package:linglun/core/database/tables/library/tracks_stats_table.dart';
 import 'package:linglun/core/database/tables/sources/sources_table.dart';
@@ -17,9 +17,9 @@ part 'database.g.dart';
     TracksStatsTable,
     AlbumsTable,
     ArtistsTable,
-    TrackArtistsTable,
+    TrackArtistLinksTable,
     PlaylistsTable,
-    PlaylistTracksTable,
+    PlaylistEntriesTable,
     SourcesTable,
   ],
 )

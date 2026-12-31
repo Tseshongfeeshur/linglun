@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/text/format_file_size.dart';
-import 'package:linglun/core/track_stats_repo/track_stats_provider.dart';
+import 'package:linglun/core/tracks_stats_repo/tracks_stats_provider.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:linglun/features/tracks/processor/sort/sort_tracks.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';

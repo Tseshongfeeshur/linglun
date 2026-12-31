@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 import 'package:linglun/core/database/database.dart';
-import 'package:linglun/core/track_stats_repo/models/track_stats.dart';
+import 'package:linglun/core/tracks_stats_repo/models/track_stats.dart';
 
-class TrackStatsRepo {
+class TracksStatsRepo {
   final LinglunDatabase _db;
   new(this._db);
 

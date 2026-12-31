@@ -48,7 +48,7 @@ class AlbumsListView extends StatelessWidget {
             ],
           ),
           onTap: () => context.goNamed(
-            'album-info',
+            'album-detail',
             queryParameters: {'albumKey': album.albumKey},
           ),
         );

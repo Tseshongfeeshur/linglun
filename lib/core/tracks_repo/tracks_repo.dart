@@ -161,14 +161,14 @@ class TracksRepo {
       // 在曲目艺术家关系表中找出艺术家 ID 位于当前查询块内的曲目行，仅查询行的艺术家 ID 列
       // 目的是过滤出仍然被曲目引用的艺术家的 ID
       final stillUsedArtistIdsQuery =
-          _db.selectOnly(_db.trackArtistsTable, distinct: true)
-            ..addColumns([_db.trackArtistsTable.artistId])
-            ..where(_db.trackArtistsTable.artistId.isIn(artistIdsToCheck));
+          _db.selectOnly(_db.trackArtistLinksTable, distinct: true)
+            ..addColumns([_db.trackArtistLinksTable.artistId])
+            ..where(_db.trackArtistLinksTable.artistId.isIn(artistIdsToCheck));
       // 执行查询
       final stillUsedArtistIdRows = (await stillUsedArtistIdsQuery.get());
       // 提取仍被曲目引用的艺术家 ID
       final stillUsedArtistIds = stillUsedArtistIdRows
-          .map((i) => i.read(_db.trackArtistsTable.artistId))
+          .map((i) => i.read(_db.trackArtistLinksTable.artistId))
           .whereType<int>()
           .toSet();
 
@@ -370,7 +370,7 @@ class TracksRepo {
 
         // 在曲目艺术家关联表中按曲目 ID select 出当前曲目原有的关联行
         final existingArtistRows =
-            await ((_db.select(_db.trackArtistsTable)
+            await ((_db.select(_db.trackArtistLinksTable)
                     ..where((tbl) => tbl.trackId.equals(trackId)))
                   // 艺术家是有序的
                   ..orderBy([(tbl) => OrderingTerm.asc(tbl.position)]))
@@ -389,15 +389,15 @@ class TracksRepo {
         if (!listEquals(existingArtistIds, artistIds)) {
           // 删除旧的曲目艺术家关系
           await (_db.delete(
-            _db.trackArtistsTable,
+            _db.trackArtistLinksTable,
           )..where((tbl) => tbl.trackId.equals(trackId))).go();
 
           // 按当前顺序插入新的曲目艺术家关系
           for (var i = 0; i < artistIds.length; i++) {
             await _db
-                .into(_db.trackArtistsTable)
+                .into(_db.trackArtistLinksTable)
                 .insert(
-                  TrackArtistsTableCompanion.insert(
+                  TrackArtistLinksTableCompanion.insert(
                     trackId: trackId,
                     artistId: artistIds[i],
                     position: i,
@@ -479,7 +479,7 @@ class TracksRepo {
 
       // 在曲目艺术家关系表中按曲目 ID select 出关系行
       final artistRows = await (_db.select(
-        _db.trackArtistsTable,
+        _db.trackArtistLinksTable,
       )..where((tbl) => tbl.trackId.isIn(trackIds))).get();
       // 删除曲目后可能失去引用的艺术家
       final candidateArtistIds = {...artistRows.map((i) => i.artistId)};
@@ -502,7 +502,7 @@ class TracksRepo {
       final trackRows = await _db.select(_db.tracksTable).get();
       final artistRows = await _db.select(_db.artistsTable).get();
       final trackArtistRows = await (_db.select(
-        _db.trackArtistsTable,
+        _db.trackArtistLinksTable,
       )..orderBy([(tbl) => OrderingTerm.asc(tbl.position)])).get();
       final albumRows = await _db.select(_db.albumsTable).get();
 
@@ -642,7 +642,7 @@ class TracksRepo {
               _db.tracksTable,
               _db.artistsTable,
               _db.albumsTable,
-              _db.trackArtistsTable,
+              _db.trackArtistLinksTable,
             ]),
           )
           .listen((_) => reload(), onError: controller.addError);

@@ -2,7 +2,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/tracks_repo/tracks_provider.dart';
 import 'package:linglun/core/widgets/show_confirm_dialog.dart';
-import 'package:linglun/core/widgets/show_loading_hinter_dialog.dart';
+import 'package:linglun/core/widgets/show_loading_dialog.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -96,7 +96,7 @@ class SelectButton extends ConsumerWidget {
 
                   if (confirmed) {
                     if (context.mounted) {
-                      final successed = await showLoadingHinterDialog<bool>(
+                      final successed = await showLoadingDialog<bool>(
                         context,
                         () async {
                           // 获取选中项

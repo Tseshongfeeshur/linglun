@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-Future<T?> showLoadingHinterDialog<T>(
+Future<T?> showLoadingDialog<T>(
   BuildContext context,
   Future<T> Function() task,
 ) async {
@@ -8,20 +8,20 @@ Future<T?> showLoadingHinterDialog<T>(
     context: context,
     useRootNavigator: true,
     barrierDismissible: false,
-    builder: (context) => _LoadingHinter<T>(task: task),
+    builder: (context) => _LoadingDialog<T>(task: task),
   );
 }
 
-class _LoadingHinter<T> extends StatefulWidget {
+class _LoadingDialog<T> extends StatefulWidget {
   final Future<T> Function() task;
 
   const new({required this.task});
 
   @override
-  State<_LoadingHinter<T>> createState() => _LoadingHinterState<T>();
+  State<_LoadingDialog<T>> createState() => _LoadingDialogState<T>();
 }
 
-class _LoadingHinterState<T> extends State<_LoadingHinter<T>> {
+class _LoadingDialogState<T> extends State<_LoadingDialog<T>> {
   Future<void> finishTask() async {
     try {
       final result = await widget.task();

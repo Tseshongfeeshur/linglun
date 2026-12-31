@@ -1,7 +1,7 @@
 import 'package:linglun/core/processor/sort/compare_chain.dart';
 import 'package:linglun/core/processor/sort/sort_option.dart';
 import 'package:linglun/core/processor/sort/sort_state.dart';
-import 'package:linglun/core/track_stats_repo/models/track_stats.dart';
+import 'package:linglun/core/tracks_stats_repo/models/track_stats.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:linglun/core/tracks_repo/models/track_info.dart';
 

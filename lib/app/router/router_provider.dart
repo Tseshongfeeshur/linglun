@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:linglun/app/shell/app_shell.dart';
-import 'package:linglun/features/album_page/album_page.dart';
+import 'package:linglun/features/album_detail/album_detail.dart';
 import 'package:linglun/features/albums/albums.dart';
 import 'package:linglun/features/artists/artists.dart';
 import 'package:linglun/features/now_playing/now_playing.dart';
@@ -39,9 +39,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const Albums(),
                 routes: [
                   GoRoute(
-                    path: 'album-info',
-                    name: 'album-info',
-                    builder: (context, state) => AlbumPage(
+                    path: 'album-detail',
+                    name: 'album-detail',
+                    builder: (context, state) => AlbumDetail(
                       albumKey: state.uri.queryParameters['albumKey'] ?? '',
                     ),
                   ),

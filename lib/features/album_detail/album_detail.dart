@@ -7,7 +7,7 @@ import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:linglun/features/albums/processor/processed_albums_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AlbumPage extends ConsumerWidget {
+class AlbumDetail extends ConsumerWidget {
   final String albumKey;
   const new({super.key, required this.albumKey});
 

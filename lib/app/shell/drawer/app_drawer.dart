@@ -1,41 +1,41 @@
-import 'package:linglun/app/shell/drawer/drawer_item_info.dart';
+import 'package:linglun/app/shell/drawer/drawer_destination.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:linglun/core/drawer/reveal_icon.dart';
 
-final List<DrawerItemInfo> _items = [
-  DrawerItemInfo(
+final List<DrawerDestination> _items = [
+  DrawerDestination(
     name: 'tracks',
     title: '曲库',
     icon: Icons.library_music_outlined,
     selectedIcon: Icons.library_music,
   ),
-  DrawerItemInfo(
+  DrawerDestination(
     name: 'albums',
     title: '专辑',
     icon: Icons.album_outlined,
     selectedIcon: Icons.album,
   ),
-  DrawerItemInfo(
+  DrawerDestination(
     name: 'artists',
     title: '艺术家',
     icon: Icons.person_outline,
     selectedIcon: Icons.person,
   ),
-  DrawerItemInfo(
+  DrawerDestination(
     name: 'playlists',
     title: '歌单',
     icon: Icons.queue_music_outlined,
     selectedIcon: Icons.queue_music,
   ),
-  DrawerItemInfo(
+  DrawerDestination(
     name: 'sources',
     title: '歌曲来源',
     icon: Icons.folder_special_outlined,
     selectedIcon: Icons.folder_special,
   ),
-  DrawerItemInfo(
+  DrawerDestination(
     name: 'settings',
     title: '设置',
     icon: Icons.settings_outlined,
