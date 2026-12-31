@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/cover/thumbnail/cover_thumbnail.dart';
+import 'package:linglun/core/widgets/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/text/format_file_size.dart';
-import 'package:linglun/core/tracks_stats_repo/tracks_stats_provider.dart';
+import 'package:linglun/core/repositories/tracks_stats_repo/tracks_stats_provider.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:linglun/core/processor/sort/tracks_sort/sort_tracks.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
@@ -15,7 +15,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:linglun/features/tracks/widgets/show_track_info_bottom_sheet.dart';
 import 'package:linglun/features/tracks/widgets/show_letter_selecting_dialog.dart';
 
-import 'package:linglun/core/tracks_repo/models/track_info.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 

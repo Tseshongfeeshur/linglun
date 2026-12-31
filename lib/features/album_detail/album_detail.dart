@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/cover/raw/cover.dart';
+import 'package:linglun/core/widgets/cover/raw/cover.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/text/format_track_count.dart';
-import 'package:linglun/core/tracks_repo/models/track_info.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
 import 'package:linglun/features/albums/processor/processed_albums_provider.dart';
 import 'package:material_ui/material_ui.dart';

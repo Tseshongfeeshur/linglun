@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:linglun/core/database/database.dart';
 import 'package:linglun/core/processor/search/search_key_of.dart';
 import 'package:linglun/core/text/collation.dart';
-import 'package:linglun/core/tracks_repo/album_key_of.dart';
-import 'package:linglun/core/tracks_repo/models/new_track_info.dart';
-import 'package:linglun/core/tracks_repo/models/track_info.dart';
+import 'package:linglun/core/repositories/tracks_repo/album_key_of.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/new_track_info.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/text/collation_of.dart';
 
 /// 曲目数据的统一访问入口。负责维护曲目、艺术家、专辑及其关联表之间的一致性。

@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/tracks_repo/tracks_provider.dart';
+import 'package:linglun/core/repositories/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/sources/scanner/events/parse_event.dart';
 import 'package:linglun/features/sources/scan_state.dart';
 import 'package:linglun/features/sources/scanner/scanner.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/tracks_repo/tracks_provider.dart';
+import 'package:linglun/core/repositories/tracks_repo/tracks_provider.dart';
 import 'package:linglun/core/widgets/show_confirm_dialog.dart';
 import 'package:linglun/core/widgets/show_loading_dialog.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/cover/empty_cover.dart';
-import 'package:linglun/core/cover/raw/cover_provider.dart';
-import 'package:linglun/core/tracks_repo/models/track_info.dart';
+import 'package:linglun/core/widgets/cover/empty_cover.dart';
+import 'package:linglun/core/widgets/cover/raw/cover_provider.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Cover extends ConsumerWidget {

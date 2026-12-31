@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/tracks_repo/models/track_info.dart';
-import 'package:linglun/core/tracks_repo/tracks_repo.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
+import 'package:linglun/core/repositories/tracks_repo/tracks_repo.dart';
 import 'package:linglun/core/database/database_provider.dart';
 
 // 与仓库通信

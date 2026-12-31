@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/database/database_provider.dart';
-import 'package:linglun/core/tracks_stats_repo/models/track_stats.dart';
-import 'package:linglun/core/tracks_stats_repo/tracks_stats_repo.dart';
+import 'package:linglun/core/repositories/tracks_stats_repo/models/track_stats.dart';
+import 'package:linglun/core/repositories/tracks_stats_repo/tracks_stats_repo.dart';
 
 // 与仓库通信
 final tracksStatsRepoProvider = Provider<TracksStatsRepo>((ref) {

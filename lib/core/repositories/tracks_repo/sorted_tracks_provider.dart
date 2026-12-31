@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/processor/sort/tracks_sort/sort_tracks.dart';
 import 'package:linglun/core/processor/sort/tracks_sort/tracks_sort_provider.dart';
-import 'package:linglun/core/tracks_repo/models/track_info.dart';
-import 'package:linglun/core/tracks_repo/tracks_provider.dart';
-import 'package:linglun/core/tracks_stats_repo/tracks_stats_provider.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
+import 'package:linglun/core/repositories/tracks_repo/tracks_provider.dart';
+import 'package:linglun/core/repositories/tracks_stats_repo/tracks_stats_provider.dart';
 
 // 数据 + 排序
 final sortedTracksProvider = Provider.autoDispose<AsyncValue<List<TrackInfo>>>((
