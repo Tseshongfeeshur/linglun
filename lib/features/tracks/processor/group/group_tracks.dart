@@ -7,8 +7,9 @@ sealed class TrackListItemType {}
 class TrackListGroupHead extends TrackListItemType {
   final String group;
   final int index;
+  final int count;
 
-  new({required this.group, required this.index});
+  new({required this.group, required this.index, required this.count});
 }
 
 class TrackListItem extends TrackListItemType {
@@ -17,32 +18,38 @@ class TrackListItem extends TrackListItemType {
   new({required this.track});
 }
 
-/// 把已排好序的列表按分组键切成若干组。要求同组元素在 sortedList 里连续
-/// （排序保证了这一点）。返回的 List 保持插入顺序，也就是各组在列表里的先后。
+/// 把已排好序的列表按分组键分成若干组
+/// 同组元素在 sortedList 里要连续（由排序保证）
+/// 返回的 List 保持原列表各组的先后顺序
 List<TrackListItemType> groupTracks(
   List<TrackInfo> sortedList,
   SortState<TracksSort> sortState,
 ) {
-  var result = <TrackListItemType>[
-    for (final t in sortedList) TrackListItem(track: t),
-  ];
+  // 若无须分组则直接组装列表并返回
   if (!sortState.method.shouldBeGrouped) {
-    return result;
+    return sortedList.map((i) => TrackListItem(track: i)).toList();
   }
+
+  // 分组
+  final result = <TrackListItemType>[];
   var lastGroup = '';
-  for (var i = 0; i < result.length; i++) {
-    final current = result[i];
-    if (current is! TrackListItem) continue;
+  var lastGroupCount = 0;
+  for (var i = 0; i < sortedList.length; i++) {
+    final current = sortedList[i];
 
-    final group = sortState.method.groupSource(current.track) ?? '#';
-    if (lastGroup == group) continue;
-
-    // TODO: [perf] 在循环里 insert，每次都搬动后面所有元素，O(组数×n)。一趟扫
-    //   描往新 List 里 add(head)/add(item) 即 O(n)；顺便把组头 (group, index,
-    //   曲目数) 收集起来一起返回，字母栏就不用自己再扫（见
-    //   letter_index_rail_slot.dart）。
-    result.insert(i, TrackListGroupHead(group: group, index: i));
-    i++;
+    final group = sortState.method.groupSource(current) ?? '#';
+    // 如果到了下一组
+    if (lastGroup != group) {
+      // 先加组头
+      result.add(
+        TrackListGroupHead(group: group, index: i, count: lastGroupCount),
+      );
+      // 清空组头计数器
+      lastGroupCount = 0;
+      // 再加条目
+    }
+    result.add(TrackListItem(track: current));
+    lastGroupCount++;
     lastGroup = group;
   }
   return result;

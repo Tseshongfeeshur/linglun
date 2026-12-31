@@ -33,20 +33,11 @@ List<LetterIndexRailSlot> buildRailSlots(
   Script script;
   for (var i = 0; i < processedTracks.length; i++) {
     final item = processedTracks[i];
-    if (item is TrackListGroupHead) {
-      final group = item.group;
-      script = scriptOf(group.runes.first);
+    if (item is! TrackListGroupHead) continue;
 
-      var count = 1;
-      for (
-        ;
-        i + count < processedTracks.length &&
-            processedTracks[i + count] is TrackListItem;
-        count++
-      ) {}
-
-      scriptCounts[script] = (scriptCounts[script] ?? 0) + count;
-    }
+    final group = item.group;
+    script = scriptOf(group.runes.first);
+    scriptCounts[script] = (scriptCounts[script] ?? 0) + item.count;
   }
 
   var expandedScript = Script.latin;
