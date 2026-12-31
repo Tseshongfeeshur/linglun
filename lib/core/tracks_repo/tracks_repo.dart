@@ -390,7 +390,7 @@ class TracksRepo {
           // 删除旧的曲目艺术家关系
           await (_db.delete(
             _db.trackArtistsTable,
-          )..where((tbl) => tbl.artistId.isIn(existingArtistIds))).go();
+          )..where((tbl) => tbl.trackId.equals(trackId))).go();
 
           // 按当前顺序插入新的曲目艺术家关系
           for (var i = 0; i < artistIds.length; i++) {
