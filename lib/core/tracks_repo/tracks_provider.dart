@@ -13,9 +13,3 @@ final tracksRepoProvider = Provider<TracksRepo>((ref) {
 final tracksProvider = StreamProvider<List<TrackInfo>>(
   (ref) => ref.watch(tracksRepoProvider).watchTracks(),
 );
-
-// 过滤 removed，供专辑页和艺术家页使用
-final libraryTracksProvider = Provider<AsyncValue<List<TrackInfo>>>((ref) {
-  final tracks = ref.watch(tracksProvider);
-  return tracks.whenData((data) => data.where((i) => !i.removed).toList());
-});

@@ -22,21 +22,6 @@ class AlbumDetail extends ConsumerWidget {
         data: (data) {
           // TODO: 容错
           final album = data.firstWhere((i) => i.albumKey == albumKey);
-          final tracks = List.from(album.tracks)
-            ..sort((a, b) {
-              if (a.discNumber != null &&
-                  b.discNumber != null &&
-                  a.discNumber != b.discNumber) {
-                return a.discNumber!.compareTo(b.discNumber!);
-              }
-              if (a.trackNumber != null &&
-                  b.trackNumber != null &&
-                  a.trackNumber != b.trackNumber) {
-                return a.trackNumber!.compareTo(b.trackNumber!);
-              }
-              return 0;
-            });
-
           return ListView(
             children: [
               // TODO: 响应式
@@ -66,7 +51,7 @@ class AlbumDetail extends ConsumerWidget {
               ),
               // TODO: ListView(children:) 一次性构建所有曲目，专辑小没问题，规范写法
               //   是 ListView.builder / Sliver。
-              ...tracks.map((track) => _TrackListItem(track: track)),
+              ...album.tracks.map((track) => _TrackListItem(track: track)),
             ],
           );
         },

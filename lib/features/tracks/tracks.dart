@@ -5,7 +5,7 @@ import 'package:linglun/core/widgets/list_actions.dart';
 import 'package:linglun/core/widgets/show_confirm_dialog.dart';
 import 'package:linglun/features/tracks/processor/search/tracks_keyword_provider.dart';
 import 'package:linglun/features/tracks/processor/processed_tracks_provider.dart';
-import 'package:linglun/features/tracks/processor/sort/tracks_sort_provider.dart';
+import 'package:linglun/core/processor/sort/tracks_sort/tracks_sort_provider.dart';
 import 'package:linglun/features/tracks/selector/select_button.dart';
 import 'package:linglun/features/tracks/selector/select_provider.dart';
 import 'package:linglun/core/drawer/drawer_menu_button.dart';
