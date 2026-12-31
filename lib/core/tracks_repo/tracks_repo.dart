@@ -609,10 +609,10 @@ class TracksRepo {
     final controller = StreamController<List<TrackInfo>>();
     StreamSubscription<Set<TableUpdate>>? subscription;
 
-    /// 标记当前正在加载
+    // 标记当前正在加载
     var loading = false;
 
-    /// 标记当前结果已过期，需要重新加载
+    // 标记当前结果已过期，需要重新加载
     var dirty = false;
 
     var cancelled = false;
