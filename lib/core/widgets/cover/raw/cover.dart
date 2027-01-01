@@ -29,16 +29,17 @@ class Cover extends ConsumerWidget {
                       : null,
                   frameBuilder: (context, child, frame, sync) {
                     if (sync) return child;
+                    final loaded = sync || frame != null;
                     return Stack(
                       fit: StackFit.expand,
                       children: [
                         const EmptyCover(loading: true),
-                        child
-                            .animate(target: frame != null ? 1 : 0)
-                            .fadeIn(
-                              duration: 500.ms,
-                              curve: Curves.easeInOutCubic,
-                            ),
+                        AnimatedOpacity(
+                          opacity: loaded ? 1.0 : 0.0,
+                          duration: 500.ms,
+                          curve: Curves.easeInOutCubic,
+                          child: child,
+                        ),
                       ],
                     );
                   },
