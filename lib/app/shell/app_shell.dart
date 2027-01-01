@@ -58,7 +58,7 @@ class AppShell extends ConsumerWidget {
                           bottom: 12 * value,
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20 * value),
+                          borderRadius: BorderRadius.circular(24 * value),
                           child: shell,
                         ),
                       ),
