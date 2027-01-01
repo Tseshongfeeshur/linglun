@@ -201,7 +201,7 @@ class ThumbnailCache {
       _addFailingCount(key);
       return ThumbnailFailed();
     } finally {
-      await _tasks.remove(key);
+      unawaited(_tasks.remove(key));
     }
   }
 
