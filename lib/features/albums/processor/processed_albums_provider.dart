@@ -3,7 +3,7 @@ import 'package:linglun/core/processor/search/search_in_keys.dart';
 import 'package:linglun/core/processor/search/search_key_of.dart';
 import 'package:linglun/core/repositories/tracks_repo/models/album_info.dart';
 import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
-import 'package:linglun/core/repositories/tracks_repo/sorted_tracks_provider.dart';
+import 'package:linglun/core/repositories/tracks_repo/tracks_provider.dart';
 import 'package:linglun/features/albums/processor/search/albums_keyword_provider.dart';
 import 'package:linglun/features/albums/processor/sort/albums_sort_provider.dart';
 import 'package:linglun/features/albums/processor/sort/sort_albums.dart';
@@ -22,7 +22,25 @@ final albumsProvider = Provider.autoDispose<AsyncValue<List<AlbumInfo>>>((ref) {
     final result = <AlbumInfo>[];
     for (final e in byKey.entries) {
       final key = e.key;
-      final tracks = e.value;
+      final tracks = e.value
+        ..sort((a, b) {
+          final aDisc = a.discNumber;
+          final bDisc = b.discNumber;
+          // 缺失碟片号排在末尾
+          if (aDisc != bDisc) {
+            if (aDisc == null) return 1;
+            if (bDisc == null) return -1;
+            return aDisc.compareTo(bDisc);
+          }
+
+          final aTrnum = a.trackNumber;
+          final bTrnum = b.trackNumber;
+          // 缺失音轨号排在末尾
+          if (aTrnum == null) return bTrnum == null ? 0 : 1;
+          if (bTrnum == null) return -1;
+
+          return aTrnum.compareTo(bTrnum);
+        });
 
       var duration = Duration.zero;
       for (final t in tracks) {
