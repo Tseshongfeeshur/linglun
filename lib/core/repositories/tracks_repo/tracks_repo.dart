@@ -99,7 +99,7 @@ class TracksRepo {
     final albumIdsToCheck = Set<int>.from(candidateAlbumIds);
     final artistIdsToCheck = Set<int>.from(candidateArtistIds);
 
-    // ====== 清孤儿专辑 ======
+    // --- 清孤儿专辑 ---
     // 即在候选 albumIdsToCheck 中找到不再被任何曲目引用者，删除对应行。
 
     // 先判断非空避免做无用功
@@ -150,7 +150,7 @@ class TracksRepo {
       )..where((tbl) => tbl.id.isIn(albumsIdsToDel))).go();
     }
 
-    // ====== 清孤儿艺术家 ======
+    // --- 清孤儿艺术家 ---
     // 即在候选 artistId 中找到
     // 既不在曲目艺术家关系表中
     // 也不是任何专辑的 albumArtistId 者，删除对应行。
@@ -234,7 +234,7 @@ class TracksRepo {
       final candidateAlbumIds = <int>{};
       final candidateArtistIds = <int>{};
 
-      // ====== 处理本次重新解析成功的曲目 ======
+      // --- 处理本次重新解析成功的曲目 ---
       for (final parsedTrack in parsed) {
         // 供记录艺术家 ID
         final artistIds = <int>[];
@@ -246,7 +246,7 @@ class TracksRepo {
         // 供记录曲目 ID
         int trackId;
 
-        // ====== 事前准备：确保曲目的艺术家和专辑存在 ======
+        // --- 事前准备：确保曲目的艺术家和专辑存在 ---
 
         // 分别确保曲目的每位艺术家和专辑艺术家都已入库，并记录 ID
         for (var i = 0; i < parsedTrack.artists.length; i++) {
@@ -271,7 +271,7 @@ class TracksRepo {
           );
         }
 
-        // ====== 正式处理曲目 ======
+        // --- 正式处理曲目 ---
 
         // 计算排序规则
         final titleCollation = collationOf(parsedTrack.title);
@@ -366,7 +366,7 @@ class TracksRepo {
           }
         }
 
-        // ====== 后续事务：处理艺术家的顺序和内容变化 ======
+        // --- 后续事务：处理艺术家的顺序和内容变化 ---
 
         // 在曲目艺术家关联表中按曲目 ID select 出当前曲目原有的关联行
         final existingArtistRows =
@@ -407,7 +407,7 @@ class TracksRepo {
         }
       }
 
-      // ====== 处理文件未变化的曲目 ======
+      // --- 处理文件未变化的曲目 ---
       for (final pair in skippedUriBySourceKey.entries) {
         final sourceKey = pair.key;
         final uri = pair.value;
@@ -434,7 +434,7 @@ class TracksRepo {
         );
       }
 
-      // ====== 处理本次没扫描到的已有曲目 ======
+      // --- 处理本次没扫描到的已有曲目 ---
       for (final sourceKey in missedSourceKeys) {
         // 从曲目表中按 sourceKey select 出旧的曲目行
         final old = await (_db.select(
@@ -455,7 +455,7 @@ class TracksRepo {
         );
       }
 
-      // ====== 清除孤儿专辑和艺术家 ======
+      // --- 清除孤儿专辑和艺术家 ---
       await _pruneOrphans(candidateAlbumIds, candidateArtistIds);
     });
   }

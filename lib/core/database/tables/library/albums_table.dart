@@ -3,13 +3,13 @@ import 'package:linglun/core/database/tables/library/artists_table.dart';
 
 @TableIndex(name: 'albums_album_artist_id', columns: {#albumArtistId})
 class AlbumsTable extends Table {
-  // ====== 标识 ======
+  // --- 标识 ---
   IntColumn get id => integer().autoIncrement()();
 
   /// 识别依据（= '$标题\u0000$专辑艺术家标签内容'，同名不同艺术家专辑非同专辑）
   TextColumn get albumKey => text().unique()();
 
-  // ====== 标题 ======
+  // --- 标题 ---
   TextColumn get title => text()();
 
   /// 标题对应的分组

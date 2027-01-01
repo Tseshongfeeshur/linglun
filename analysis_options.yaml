@@ -2,35 +2,35 @@ include: package:flutter_lints/flutter.yaml
 
 linter:
   rules:
-    # ====== 常量与构造器 ======
+    # --- 常量与构造器 ---
     - prefer_const_constructors        # 构造函数可为 const 时优先使用 const
     - prefer_const_declarations        # 顶层/静态常量尽量声明为 const
     - unnecessary_type_name_in_constructor # 新构造器语法下省略冗余类名
 
-    # ====== 类型与局部变量 ======
+    # --- 类型与局部变量 ---
     - omit_local_variable_types        # 局部变量交给类型推断
     - prefer_final_locals              # 未重新赋值的局部变量优先使用 final
 
-    # ====== 异步与资源生命周期 ======
+    # --- 异步与资源生命周期 ---
     - avoid_void_async                 # 异步函数优先返回 Future<void> 而非 void，便于感知失败
     - cancel_subscriptions             # 提醒释放未取消的 StreamSubscription
     - close_sinks                      # 提醒关闭未释放的 Sink
     - discarded_futures                # 非 async 上下文丢弃 Future 时告警
     - unawaited_futures                # 未 await 且未显式 unawaited() 的 Future 告警
 
-    # ====== 异常与动态调用 ======
+    # --- 异常与动态调用 ---
     - avoid_catching_errors            # 避免用 catch 把 Error 当普通异常吞掉
     - avoid_dynamic_calls              # 禁止直接对 dynamic 调用成员
     - only_throw_errors                # 仅允许抛出 Error/Exception 等合规错误对象
     - use_rethrow_when_possible        # 重抛异常时优先用 rethrow 保留原始堆栈
 
-    # ====== 导入与代码风格 ======
+    # --- 导入与代码风格 ---
     - always_use_package_imports       # 统一使用 package: 导入，减少相对路径绕行
     - cascade_invocations              # 同一对象连续调用时优先使用级联
     - directives_ordering              # 检查 import/export 分组与字典序
     - prefer_single_quotes             # 字符串统一使用单引号
 
-    # ====== 死代码排查（按需临时开启） ======
+    # --- 死代码排查（按需临时开启） ---
     # - unreachable_from_main          # 标记从 main 不可达的符号；开发期易误伤生成代码与回调
 
 analyzer:

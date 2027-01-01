@@ -10,7 +10,7 @@ import 'package:pinyin/pinyin.dart';
 // - 数字、符号、其他文字归 '#'
 // - 开头的空白和符号会被跳过，用第一个字母或数字判断
 
-// ====== 文字识别 ======
+// --- 文字识别 ---
 
 /// 用于分组的文字系统分类，不是完整的 Unicode Script 判定。
 enum Script { latin, han, kana, hangul, cyrillic, other }
@@ -42,7 +42,7 @@ Script scriptOf(int c) {
   return Script.other;
 }
 
-// ====== 预处理 ======
+// --- 预处理 ---
 
 final _letterOrDigit = RegExp(r'[\p{L}\p{N}]', unicode: true);
 final _asciiLetter = RegExp(r'[a-z]');
@@ -164,7 +164,7 @@ String _toLatin(String s) {
   return out.toString();
 }
 
-// ====== 假名与韩文的分组表 ======
+// --- 假名与韩文的分组表 ---
 
 // 小写假名并入各自的行（ぁ→あ行，っ→た行，ゃ→や行，ゎ→わ行），ゔ 归あ行，
 // ん 归わ行。长音符 ー 和叠字符号 ゝ ゞ 不在表里，作首字符时归 '#'。
@@ -208,7 +208,7 @@ String _hangulGroup(int c) {
 // 表外的西里尔字母排在表内字母之后，按码点排。
 const _cyrillicOrder = 'АБВГҐДЂЕЄЖЗИІЇЈКЛЉМНЊОПРСТЋУФХЦЧЏШЩЪЫЬЭЮЯ';
 
-// ====== 对外接口 ======
+// --- 对外接口 ---
 
 /// 计算一个名字的分组键与组内排序键，扫描时调用
 Collation collationOf(String text) {
