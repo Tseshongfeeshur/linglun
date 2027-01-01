@@ -42,7 +42,28 @@ class AppShell extends ConsumerWidget {
                                 (largeDrawerWidth - mediumDrawerWidth) *
                                     progress),
               ),
-              child: shell,
+              child:
+                  Animate(
+                    target: layout == WindowLayout.desktop ? 1 : 0,
+                    child: shell,
+                  ).custom(
+                    duration: 300.ms,
+                    curve: Curves.easeInOutCubic,
+                    builder: (context, value, child) => Container(
+                      color: Theme.of(context).colorScheme.surfaceContainer,
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: 12 * value,
+                          top: 12 * value,
+                          bottom: 12 * value,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20 * value),
+                          child: shell,
+                        ),
+                      ),
+                    ),
+                  ),
             ),
             // 遮罩：只在手机布局下有颜色。它始终在树里，靠 IgnorePointer 决定是否拦截点击：
             // 手机且抽屉展开时才拦截（吸收对页面的点击），点击后由下面抽屉上的
