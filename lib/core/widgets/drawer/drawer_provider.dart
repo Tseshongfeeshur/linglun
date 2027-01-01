@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/widgets/drawer/drawer_state.dart';
 import 'package:linglun/core/layout/window_layout.dart';
+import 'package:linglun/core/widgets/drawer/drawer_state.dart';
 
 /// 抽屉展开状态：桌面默认展开，手机/平板默认收起（重启后回到默认，不持久化）。
 class _DrawerNotifier extends Notifier<DrawerState> {

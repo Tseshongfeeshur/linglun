@@ -4,10 +4,10 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:linglun/core/database/database.dart';
 import 'package:linglun/core/processor/search/search_key_of.dart';
-import 'package:linglun/core/text/collation.dart';
 import 'package:linglun/core/repositories/tracks_repo/album_key_of.dart';
 import 'package:linglun/core/repositories/tracks_repo/models/new_track_info.dart';
 import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
+import 'package:linglun/core/text/collation.dart';
 import 'package:linglun/core/text/collation_of.dart';
 
 /// 曲目数据的统一访问入口。负责维护曲目、艺术家、专辑及其关联表之间的一致性。
@@ -237,7 +237,7 @@ class TracksRepo {
       // ====== 处理本次重新解析成功的曲目 ======
       for (final parsedTrack in parsed) {
         // 供记录艺术家 ID
-        var artistIds = <int>[];
+        final artistIds = <int>[];
         int? albumArtistId;
 
         // 供记录专辑 ID
@@ -512,7 +512,7 @@ class TracksRepo {
       // 通过 ID 取专辑
       final albumById = {for (final i in albumRows) i.id: i};
       // 通过曲目 ID 取有序的艺术家 ID 列表
-      var artistIdByTrackId = <int, List<int>>{};
+      final artistIdByTrackId = <int, List<int>>{};
       for (final i in trackArtistRows) {
         artistIdByTrackId.putIfAbsent(i.trackId, () => []).add(i.artistId);
       }
@@ -645,13 +645,16 @@ class TracksRepo {
               _db.trackArtistLinksTable,
             ]),
           )
-          .listen((_) => reload(), onError: controller.addError);
-      reload(); // 首次加载
+          .listen((_) => unawaited(reload()), onError: controller.addError);
+      unawaited(reload()); // 首次加载
     };
 
-    controller.onCancel = () {
+    controller.onCancel = () async {
       cancelled = true;
-      return subscription?.cancel();
+      await subscription?.cancel();
+      if (!controller.isClosed) {
+        await controller.close();
+      }
     };
 
     return controller.stream;

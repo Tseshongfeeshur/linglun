@@ -1,7 +1,7 @@
 import 'package:flex_color_scheme/flex_color_scheme.dart';
+import 'package:linglun/app/theme/predictive_back_page_transitions_builder.dart';
 import 'package:material_ui/material_ui.dart'
     hide PredictiveBackPageTransitionsBuilder;
-import 'package:linglun/app/theme/predictive_back_page_transitions_builder.dart';
 
 const _keyColors = FlexKeyColors(
   useKeyColors: true, // 种子生成

@@ -38,7 +38,7 @@ enum AlbumsSort implements SortOption<AlbumInfo> {
 /// 返回排好序的新列表。
 List<AlbumInfo> sortAlbums(
   List<AlbumInfo> list,
-  SortState<AlbumsSort> sortState,
+  SortState<AlbumInfo, AlbumsSort> sortState,
 ) {
   // 不修改入参
   final result = [...list];

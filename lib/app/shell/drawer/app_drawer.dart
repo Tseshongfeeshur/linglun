@@ -1,8 +1,7 @@
 import 'package:linglun/app/shell/drawer/drawer_destination.dart';
 import 'package:linglun/core/layout/window_layout.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:linglun/core/widgets/reveal_icon.dart';
+import 'package:material_ui/material_ui.dart';
 
 final List<DrawerDestination> _items = [
   DrawerDestination(

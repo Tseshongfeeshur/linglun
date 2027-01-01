@@ -3,9 +3,9 @@ import 'package:linglun/core/processor/sort/sort_option.dart';
 import 'package:linglun/core/processor/sort/sort_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SortButton<T extends SortOption> extends StatelessWidget {
-  final SortState<T> sortState;
-  final ValueChanged<SortState<T>> setSort;
+class SortButton<E, T extends SortOption<E>> extends StatelessWidget {
+  final SortState<E, T> sortState;
+  final ValueChanged<SortState<E, T>> setSort;
 
   const new({super.key, required this.sortState, required this.setSort});
 

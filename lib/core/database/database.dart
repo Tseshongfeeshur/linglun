@@ -5,8 +5,8 @@ import 'package:linglun/core/database/tables/library/artists_table.dart';
 import 'package:linglun/core/database/tables/library/playlist_entries_table.dart';
 import 'package:linglun/core/database/tables/library/playlists_table.dart';
 import 'package:linglun/core/database/tables/library/track_artist_links_table.dart';
-import 'package:linglun/core/database/tables/library/tracks_table.dart';
 import 'package:linglun/core/database/tables/library/tracks_stats_table.dart';
+import 'package:linglun/core/database/tables/library/tracks_table.dart';
 import 'package:linglun/core/database/tables/sources/sources_table.dart';
 
 part 'database.g.dart';

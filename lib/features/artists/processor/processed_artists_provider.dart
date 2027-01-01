@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/processor/search/search_in_keys.dart';
 import 'package:linglun/core/processor/search/search_key_of.dart';
-import 'package:linglun/core/text/collation.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/artist_info.dart';
 import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/repositories/tracks_repo/sorted_tracks_provider.dart';
-import 'package:linglun/core/repositories/tracks_repo/models/artist_info.dart';
+import 'package:linglun/core/text/collation.dart';
 import 'package:linglun/features/artists/processor/search/artists_keyword_provider.dart';
 import 'package:linglun/features/artists/processor/sort/artists_sort_provider.dart';
 import 'package:linglun/features/artists/processor/sort/sort_artists.dart';

@@ -1,6 +1,6 @@
 import 'package:linglun/core/processor/sort/sort_state.dart';
-import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/processor/sort/tracks_sort/sort_tracks.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 
 sealed class TrackListItemType {}
 
@@ -23,7 +23,7 @@ class TrackListItem extends TrackListItemType {
 /// 返回的 List 保持原列表各组的先后顺序
 List<TrackListItemType> groupTracks(
   List<TrackInfo> sortedList,
-  SortState<TracksSort> sortState,
+  SortState<TrackInfo, TracksSort> sortState,
 ) {
   // 若无须分组则直接组装列表并返回
   if (!sortState.method.shouldBeGrouped) {

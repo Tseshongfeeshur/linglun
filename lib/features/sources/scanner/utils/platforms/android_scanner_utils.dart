@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
+import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
 import 'package:linglun/features/sources/scanner/utils/read_simple_tag.dart';
 import 'package:saf_util/saf_util.dart';
@@ -14,7 +14,7 @@ class AndroidScannerUtils extends PlatformScannerUtils {
   Stream<DiscoverEvent> discover(Set<String> rootUris) async* {
     final safUtil = SafUtil();
     // 用一个栈（List 末尾 push/pop）做非递归的深度优先遍历，避免深层目录递归。
-    var uris = rootUris.toList();
+    final uris = rootUris.toList();
 
     while (uris.isNotEmpty) {
       final uri = uris.last;
@@ -64,7 +64,7 @@ class AndroidScannerUtils extends PlatformScannerUtils {
   @override
   String getSourceKeyFromUri(String uri) {
     final segments = Uri.parse(uri).pathSegments;
-    var docIdIndex = segments.indexOf('document') + 1;
+    final docIdIndex = segments.indexOf('document') + 1;
     if (docIdIndex == 0) return uri;
     return segments[docIdIndex];
   }

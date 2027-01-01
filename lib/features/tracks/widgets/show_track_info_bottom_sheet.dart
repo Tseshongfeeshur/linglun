@@ -1,7 +1,7 @@
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/text/format_file_size.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 
 TextStyle _headStyle() => const TextStyle(fontWeight: FontWeight(500));
 TextStyle _descStyle(BuildContext context) => TextStyle(
@@ -14,7 +14,7 @@ TextStyle _descStyle(BuildContext context) => TextStyle(
 void showTrackInfoBottomSheet(
   BuildContext context,
   TrackInfo track,
-) => showModalBottomSheet(
+) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
   builder: (context) => SingleChildScrollView(

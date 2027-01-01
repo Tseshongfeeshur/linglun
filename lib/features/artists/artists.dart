@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/widgets/drawer/drawer_menu_button.dart';
 import 'package:linglun/core/widgets/empty_view.dart';
@@ -7,7 +8,6 @@ import 'package:linglun/features/artists/processor/search/artists_keyword_provid
 import 'package:linglun/features/artists/processor/sort/artists_sort_provider.dart';
 import 'package:linglun/features/artists/widgets/artists_list_view.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class Artists extends ConsumerWidget {
   const new({super.key});

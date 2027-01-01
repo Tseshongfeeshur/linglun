@@ -13,7 +13,7 @@ class SelectButton extends ConsumerWidget {
     required BuildContext context,
     required IconData icon,
     required String label,
-    required Function() onTap,
+    required void Function() onTap,
     bool warning = false,
   }) {
     return PopupMenuItem<void>(

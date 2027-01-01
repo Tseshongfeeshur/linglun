@@ -28,7 +28,7 @@ List<LetterIndexRailSlot> buildRailSlots(
   if (processedTracks.isEmpty) return [];
 
   // 统计各文字系统的曲目数（按曲目数，不是按分组数）。
-  var scriptCounts = <Script, int>{};
+  final scriptCounts = <Script, int>{};
 
   Script script;
   for (var i = 0; i < processedTracks.length; i++) {
@@ -49,7 +49,7 @@ List<LetterIndexRailSlot> buildRailSlots(
     }
   }
 
-  var result = <LetterIndexRailSlot>[];
+  final result = <LetterIndexRailSlot>[];
 
   // 同一文字系统的多个组在列表里是连续的（groupRank 保证，降序时也连续），
   // 所以折叠时只需与上一个被折叠的文字系统比较。

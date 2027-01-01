@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -80,7 +81,7 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
     });
 
     if (letterChanged) {
-      HapticFeedback.selectionClick();
+      unawaited(HapticFeedback.selectionClick());
       widget.itemScrollController.jumpTo(index: _slotContents[idx].index);
     }
   }
@@ -88,7 +89,7 @@ class _LetterIndexRailState extends State<LetterIndexRail> {
   // 气泡的纵向位置：跟随手指；超出栏两端时用指数衰减做"橡皮筋"式阻尼，
   // 越界距离趋近但不超过 8px。
   double hinterOffset(double y, double slotHeight, int slotCount) {
-    final minOffset = -hinterSize / 2;
+    const minOffset = -hinterSize / 2;
     final maxOffset = slotHeight * slotCount + railPadding * 2 - hinterSize / 2;
 
     final offset = y - hinterSize / 2;

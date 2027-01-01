@@ -33,7 +33,7 @@ enum ArtistsSort implements SortOption<ArtistInfo> {
 /// 返回排好序的新列表。
 List<ArtistInfo> sortArtists(
   List<ArtistInfo> list,
-  SortState<ArtistsSort> sortState,
+  SortState<ArtistInfo, ArtistsSort> sortState,
 ) {
   // 不修改入参
   final result = [...list];

@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
+import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/utils/platforms/android_scanner_utils.dart';
 import 'package:linglun/features/sources/scanner/utils/platforms/linux_scanner_utils.dart';
 

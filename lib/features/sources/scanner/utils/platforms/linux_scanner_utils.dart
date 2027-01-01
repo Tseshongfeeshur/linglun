@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:linglun/features/sources/scanner/simple_tag.dart';
 import 'package:linglun/features/sources/scanner/events/discover_event.dart';
+import 'package:linglun/features/sources/scanner/simple_tag.dart';
+import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
 import 'package:linglun/features/sources/scanner/utils/read_simple_tag.dart';
 import 'package:path/path.dart' as p;
-import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
 
 /// Linux 实现：直接用 dart:io 遍历目录，路径即 uri，也即 sourceKey。
 class LinuxScannerUtils extends PlatformScannerUtils {
@@ -16,7 +16,7 @@ class LinuxScannerUtils extends PlatformScannerUtils {
       // 遍历中遇到无权限的子目录时 list 流会发出错误。这里不让它中断整个遍历，
       // 而是先记下来：handleError 的回调里不能 yield，所以等当前根目录遍历完
       // 再统一发出（因此错误不是实时出现在进度界面上的）。
-      var errors = <FileDiscoveredError>[];
+      final errors = <FileDiscoveredError>[];
 
       await for (final item
           in dir.list(followLinks: false, recursive: true).handleError((

@@ -1,10 +1,10 @@
-import 'package:linglun/core/widgets/show_loading_dialog.dart';
-import 'package:linglun/features/sources/scan_provider.dart';
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:linglun/core/widgets/show_loading_dialog.dart';
+import 'package:linglun/features/sources/scan_provider.dart';
 import 'package:linglun/features/sources/scan_state.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 弹出阻塞式扫描对话框，由对话框决定是否写入仓库。
 Future<void> showScanningDialog(BuildContext context, Set<String> uris) async {
@@ -35,7 +35,7 @@ class _ScanningDialogFrameState extends ConsumerState<_ScanningDialogFrame> {
     super.initState();
     // 对话框一出现就开始扫描；对话框关闭 → scanProvider（autoDispose）销毁
     // → 扫描在下一个事件处停止，这就是"取消"。
-    ref.read(scanProvider.notifier).startScan(widget.urisToDiscover);
+    unawaited(ref.read(scanProvider.notifier).startScan(widget.urisToDiscover));
   }
 
   @override
@@ -232,7 +232,7 @@ class _SummaryTile extends StatelessWidget {
     subtitle: Text(subtitle, overflow: TextOverflow.ellipsis, maxLines: 2),
     onTap: lines.isEmpty
         ? null
-        : () => showDialog(
+        : () => showDialog<void>(
             context: context,
             builder: (context) => Dialog(
               child: ConstrainedBox(

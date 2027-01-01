@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/features/sources/sources_repo.dart';
 import 'package:linglun/core/database/database_provider.dart';
+import 'package:linglun/features/sources/sources_repo.dart';
 
 // 与仓库通信
 final sourcesRepoProvider = Provider<SourcesRepo>((ref) {

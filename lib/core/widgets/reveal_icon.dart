@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 圆角矩形"孔"裁剪器：inverted 为 false 时只保留孔内，为 true 时只保留孔外
 /// （用整个矩形减去孔，Path.combine 的差集）。

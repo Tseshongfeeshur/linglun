@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
-import 'package:linglun/core/widgets/cover/thumbnail/thumbnail_result.dart';
-import 'package:linglun/core/utils/task_limiter.dart';
-import 'package:path/path.dart' as p;
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_taglib/flutter_taglib.dart';
 import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
+import 'package:linglun/core/utils/task_limiter.dart';
+import 'package:linglun/core/widgets/cover/thumbnail/thumbnail_result.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 class ThumbnailCache {
@@ -201,7 +201,7 @@ class ThumbnailCache {
       _addFailingCount(key);
       return ThumbnailFailed();
     } finally {
-      _tasks.remove(key);
+      await _tasks.remove(key);
     }
   }
 

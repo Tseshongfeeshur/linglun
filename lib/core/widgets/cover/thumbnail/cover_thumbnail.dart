@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 import 'package:linglun/core/widgets/cover/empty_cover.dart';
+import 'package:linglun/core/widgets/cover/thumbnail/thumbnail_cache.dart';
 import 'package:linglun/core/widgets/cover/thumbnail/thumbnail_cache_provider.dart';
 import 'package:linglun/core/widgets/cover/thumbnail/thumbnail_result.dart';
-import 'package:linglun/core/widgets/cover/thumbnail/thumbnail_cache.dart';
-import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CoverThumbnail extends ConsumerStatefulWidget {
@@ -52,7 +54,7 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
   void initState() {
     super.initState();
     cache = ref.read(thumbnailCacheProvider);
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -60,7 +62,7 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
     super.didUpdateWidget(oldWidget);
     // 同一个 State 被复用来显示另一首歌时，才重新请求
     if (cache.keyOf(oldWidget.track) != cache.keyOf(widget.track)) {
-      _load();
+      unawaited(_load());
     }
   }
 
@@ -68,7 +70,7 @@ class _CoverThumbnailState extends ConsumerState<CoverThumbnail> {
   Widget build(BuildContext context) {
     Widget cover;
     switch (coverResult) {
-      case ThumbnailFound found:
+      case final ThumbnailFound found:
         cover = SizedBox(
           width: widget.size,
           height: widget.size,

@@ -8,7 +8,7 @@ class TaskLimiter {
   // 并行任务数
   var _running = 0;
   // 等待栈，后进先出，防止一直滑动时后等前
-  final _taskStack = <Completer>[];
+  final _taskStack = <Completer<void>>[];
 
   Future<T> run<T>(Future<T> Function() task) async {
     // 如果并行任务未满

@@ -1,22 +1,21 @@
+import 'dart:async';
+
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:linglun/core/widgets/cover/thumbnail/cover_thumbnail.dart';
+import 'package:linglun/core/processor/sort/tracks_sort/sort_tracks.dart';
+import 'package:linglun/core/processor/sort/tracks_sort/tracks_sort_provider.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
+import 'package:linglun/core/repositories/tracks_stats_repo/tracks_stats_provider.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/text/format_file_size.dart';
-import 'package:linglun/core/repositories/tracks_stats_repo/tracks_stats_provider.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
-import 'package:linglun/core/processor/sort/tracks_sort/sort_tracks.dart';
-import 'package:linglun/features/tracks/selector/select_provider.dart';
+import 'package:linglun/core/widgets/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/features/tracks/processor/group/group_tracks.dart';
-import 'package:linglun/core/processor/sort/tracks_sort/tracks_sort_provider.dart';
 import 'package:linglun/features/tracks/processor/group/letter_index_rail.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-
-import 'package:linglun/features/tracks/widgets/show_track_info_bottom_sheet.dart';
+import 'package:linglun/features/tracks/selector/select_provider.dart';
 import 'package:linglun/features/tracks/widgets/show_letter_selecting_dialog.dart';
-
-import 'package:linglun/core/repositories/tracks_repo/models/track_info.dart';
-
+import 'package:linglun/features/tracks/widgets/show_track_info_bottom_sheet.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 /// 曲库列表。分组模式下把 {组名: 曲目们} 压平成一维列表
@@ -54,26 +53,28 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
             itemCount: items.length,
             itemBuilder: (context, index) {
               switch (items[index]) {
-                case TrackListItem trackListItem:
+                case final TrackListItem trackListItem:
                   return _TrackListItem(
                     track: trackListItem.track,
                     isDense: widget.isDense,
                   );
-                case TrackListGroupHead trackListGroupHead:
+                case final TrackListGroupHead trackListGroupHead:
                   return _TrackListGroupHead(
                     letter: trackListGroupHead.group,
                     onTap: () async {
-                      var selectedLetter = await showLetterSelectingDialog(
+                      final selectedLetter = await showLetterSelectingDialog(
                         context,
                         items,
                         trackListGroupHead.group,
                       );
                       if (selectedLetter == null) return;
 
-                      itemScrollController.scrollTo(
-                        index: selectedLetter.index,
-                        duration: 400.ms,
-                        curve: Curves.easeInOutCubic,
+                      unawaited(
+                        itemScrollController.scrollTo(
+                          index: selectedLetter.index,
+                          duration: 400.ms,
+                          curve: Curves.easeInOutCubic,
+                        ),
                       );
                     },
                   );
@@ -104,7 +105,7 @@ class _TracksListViewState extends ConsumerState<TracksListView> {
 /// 组头。点击后弹出分组选择框，选中后跳转到该组。
 class _TrackListGroupHead extends StatelessWidget {
   final String letter;
-  final Function() onTap;
+  final void Function() onTap;
 
   const new({required this.letter, required this.onTap});
 
@@ -286,10 +287,12 @@ class _TrackListItem extends ConsumerWidget {
                 ref.read(selectProvider.notifier).select([track.sourceKey]);
               }
             }
-          : () {
-              ref
-                  .read(tracksStatsRepoProvider)
-                  .incrementPlayCount(track.sourceKey);
+          : () async {
+              unawaited(
+                ref
+                    .read(tracksStatsRepoProvider)
+                    .incrementPlayCount(track.sourceKey),
+              );
             },
       // 长按进入多选模式并选中
       onLongPress: () {

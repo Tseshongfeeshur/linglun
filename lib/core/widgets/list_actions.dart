@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/processor/search/keyword_notifier.dart';
 import 'package:linglun/core/processor/search/search_field.dart';
-import 'package:linglun/core/widgets/sort_button.dart';
 import 'package:linglun/core/processor/sort/sort_notifier.dart';
 import 'package:linglun/core/processor/sort/sort_option.dart';
 import 'package:linglun/core/processor/sort/sort_state.dart';
+import 'package:linglun/core/widgets/sort_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// AppBar 右侧的列表操作区：排序菜单、多选按钮、可展开的搜索框。
 /// 搜索框获得焦点或有文字时展开；窄屏展开时其他按钮折叠让位。
 /// 三者由同一个动画进度 progress（0~1）统一驱动。
-class ListActions<T extends SortOption> extends ConsumerStatefulWidget {
+class ListActions<E, T extends SortOption<E>> extends ConsumerStatefulWidget {
   final List<Widget> otherActions;
-  final NotifierProvider<SortNotifier<T>, SortState<T>> sortProvider;
+  final NotifierProvider<SortNotifier<E, T>, SortState<E, T>> sortProvider;
   final NotifierProvider<KeywordNotifier, String> keywordProvider;
 
   const new({
@@ -25,16 +25,15 @@ class ListActions<T extends SortOption> extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ListActions<T>> createState() => _ListActionsState<T>();
+  ConsumerState<ListActions<E, T>> createState() => _ListActionsState<E, T>();
 }
 
-class _ListActionsState<T extends SortOption>
+class _ListActionsState<E, T extends SortOption<E>>
     extends
-        // 若此处漏写泛型 <T>，则 widget 会退化为 ListActions<SortOption>，
-        // 导致 widget.sortProvider 被推断为
-        // NotifierProvider<SortNotifier<SortOption>, SortState<SortOption>>，丢失泛型，
-        // 从而 ref.watch(widget.sortProvider) 推导出 SortState<SortOption> 而非 SortState<T>。
-        ConsumerState<ListActions<T>> {
+        // 若此处漏写泛型，widget 会退化为 raw type，导致 widget.sortProvider
+        // 推断为 NotifierProvider<SortNotifier<dynamic, SortOption<dynamic>>, SortState<dynamic, SortOption<dynamic>>>，
+        // 丢失 E 和 T 的具体类型，从而使 ref.watch(widget.sortProvider) 无法推导为 SortState<E, T>。
+        ConsumerState<ListActions<E, T>> {
   late TextEditingController searchBarController;
   late FocusNode searchBarFocusNode;
   final double searchBarPadding = 8;
@@ -86,7 +85,7 @@ class _ListActionsState<T extends SortOption>
               _Collapsible(progress: progress, child: w),
             _Collapsible(
               progress: progress,
-              child: SortButton<T>(
+              child: SortButton<E, T>(
                 sortState: ref.watch(widget.sortProvider),
                 setSort: ref.read(widget.sortProvider.notifier).setSort,
               ),

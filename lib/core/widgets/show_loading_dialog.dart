@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 Future<T?> showLoadingDialog<T>(
@@ -37,7 +39,7 @@ class _LoadingDialogState<T> extends State<_LoadingDialog<T>> {
   @override
   void initState() {
     super.initState();
-    finishTask();
+    unawaited(finishTask());
   }
 
   @override

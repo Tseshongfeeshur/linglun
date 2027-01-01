@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/repositories/tracks_repo/tracks_provider.dart';
-import 'package:linglun/features/sources/scanner/events/parse_event.dart';
 import 'package:linglun/features/sources/scan_state.dart';
+import 'package:linglun/features/sources/scanner/events/parse_event.dart';
 import 'package:linglun/features/sources/scanner/scanner.dart';
 import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
 
@@ -39,7 +39,7 @@ class _ScanNotifier extends Notifier<ScanState> {
       }
 
       if (!ref.mounted) return;
-      var tracksToParse = state.discoverResult;
+      final tracksToParse = state.discoverResult;
 
       final parseStream = trackScanner.parse(
         scannerUtils,

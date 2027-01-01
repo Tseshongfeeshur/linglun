@@ -1,13 +1,14 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linglun/core/layout/window_layout.dart';
 import 'package:linglun/core/platforms/platform_file_utils.dart';
-import 'package:linglun/features/sources/sources_provider.dart';
 import 'package:linglun/core/widgets/drawer/drawer_menu_button.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
 import 'package:linglun/core/widgets/show_snack_bar.dart';
+import 'package:linglun/features/sources/scanner/utils/platforms/platform_scanner_utils.dart';
+import 'package:linglun/features/sources/sources_provider.dart';
 import 'package:linglun/features/sources/widgets/show_scanning_dialog.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 /// 歌曲来源页：勾选扫描哪些目录（系统音乐目录 + 自定义目录），
@@ -43,7 +44,7 @@ class _TrackSourcesState extends ConsumerState<Sources> {
     super.initState();
     fileUtils = createPlatformFileUtils();
     scannerUtils = createPlatformScannerUtils();
-    initPlatformPath();
+    unawaited(initPlatformPath());
   }
 
   @override
@@ -118,14 +119,14 @@ class _TrackSourcesState extends ConsumerState<Sources> {
                   leading: const Icon(Icons.add),
                   title: const Text('添加文件夹'),
                   onTap: () async {
-                    var uri = await fileUtils.getDirectory();
+                    final uri = await fileUtils.getDirectory();
                     if (uri == null) {
                       if (context.mounted) {
                         showSnackBar(context, Icons.warning, '未选择任何文件夹');
                       }
                       return;
                     }
-                    sourceRepo.ensureExists(uri, true);
+                    await sourceRepo.ensureExists(uri, true);
                   },
                 ),
                 ...data.entries

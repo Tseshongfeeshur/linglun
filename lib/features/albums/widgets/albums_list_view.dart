@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
-import 'package:linglun/core/widgets/cover/thumbnail/cover_thumbnail.dart';
 import 'package:linglun/core/layout/window_layout.dart';
+import 'package:linglun/core/repositories/tracks_repo/models/album_info.dart';
 import 'package:linglun/core/text/duration_formatting.dart';
 import 'package:linglun/core/text/format_track_count.dart';
-import 'package:linglun/core/repositories/tracks_repo/models/album_info.dart';
 import 'package:linglun/core/widgets/artists_text.dart';
+import 'package:linglun/core/widgets/cover/thumbnail/cover_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AlbumsListView extends StatelessWidget {

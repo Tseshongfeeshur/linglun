@@ -87,8 +87,9 @@ class _MarqueeTextState extends State<MarqueeText>
   void _syncAnimation(double textWidth, bool shouldScroll) {
     // 不该滚动 -> 停止
     if (!shouldScroll) {
-      _controller.stop();
-      _controller.reset();
+      _controller
+        ..stop()
+        ..reset();
       _pauseTimer?.cancel();
       return;
     }
@@ -125,8 +126,9 @@ class _MarqueeTextState extends State<MarqueeText>
     super.didUpdateWidget(oldWidget);
     // 如果文本变了立刻停止，交给下次 _syncAnimation 重新安排
     if (oldWidget.text.toPlainText() != widget.text.toPlainText()) {
-      _controller.stop();
-      _controller.reset();
+      _controller
+        ..stop()
+        ..reset();
       _pauseTimer?.cancel();
     }
   }
